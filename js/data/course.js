@@ -1,4 +1,5 @@
 // Lernpfad: Abschnitte → Kapitel → Lektionen
+import { N5_PREFS, CULTURE2 } from './course2.js';
 // Wort-Format: [kana, romaji, deutsch, kanji?]
 
 const N = {
@@ -567,6 +568,7 @@ const CULTURE = {
     ['Von wo aus regierten die Samurai 1185–1333 Japan?', 'Kamakura', ['Kyoto', 'Osaka', 'Edo'], 'Der Kaiserhof blieb in Kyoto, die Macht lag aber beim Shogun in Kamakura.'],
   ]),
 };
+Object.assign(CULTURE, CULTURE2);
 const cultureChapter = code => ({ id: 'k' + code + 'c', title: 'Kultur & Geschichte', jp: 'ぶんか', culture: true, lessons: [CULTURE[code]] });
 
 // Präfekturen = Kapitel der Reise (Lektions-IDs bleiben stabil → Fortschritt bleibt erhalten)
@@ -575,6 +577,7 @@ export const SECTIONS = [
   { id: 'p13', pref: 13, title: 'Tokio – Neonlichter & erste Schritte', jp: '東京', subtitle: 'Katakana, Begrüßen, Vorstellen, Zahlen, Restaurant', theme: 'tokyo',
     chapters: [...RAW[1].chapters, ...RAW[2].chapters, cultureChapter(13)] },
   { ...KANAGAWA, chapters: [...KANAGAWA.chapters, cultureChapter(14)] },
+  ...N5_PREFS.map(p => ({ ...p, chapters: [...p.chapters, ...(CULTURE[p.pref] ? [cultureChapter(p.pref)] : [])] })),
 ];
 SECTIONS.forEach((s, i) => { s.num = i + 1; });
 

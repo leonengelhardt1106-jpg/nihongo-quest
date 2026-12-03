@@ -114,7 +114,7 @@ addKind('draw', (ex, api) => {
     cancelAnimationFrame(anim);
     const per = 520, t0 = performance.now();
     const step = now => {
-      const t = (now - t0) / per, i = from + Math.floor(t);
+      const t = Math.max(0, (now - t0) / per), i = from + Math.floor(t);
       if (i >= to) { anim = 0; paint(); cb?.(); return; }
       paint(() => {
         ctx.strokeStyle = '#ffcd75'; ctx.lineWidth = W;

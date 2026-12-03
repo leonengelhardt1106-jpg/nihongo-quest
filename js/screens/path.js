@@ -16,9 +16,11 @@ const TYPE_INFO = {
   words: ['Wörter & Sätze', 'Neue Wörter und Sätze für deine Reise – mit Hören, Satzbau und Tippen.'],
   vocab: ['Vokabel-Check', '10–15 Wörter, die du zuletzt gelernt hast – zufällig abgefragt. Mind. 70 % zum Bestehen. So bleiben die Wörter wirklich hängen.'],
   test: ['Etappentest', 'Zeig, was du kannst: mind. 70 % zum Bestehen. Danach ist die Etappe geschafft.'],
+  kanji: ['Kanji', 'Neue Kanji: Bedeutung, On-/Kun-Lesung, Strichfolge nachfahren, Beispielwörter – und am Ende frei schreiben.'],
+  exam: ['Große Prüfung', '30 gemischte Aufgaben aus allem bisher Gelernten. Mind. 70 % zum Bestehen.'],
   culture: ['Kultur & Geschichte', 'Lerne die Präfektur kennen: Geschichte, Sehenswürdigkeiten und Kurioses – mit Quiz.'],
 };
-const DECO = { sakura: ['tree', 'tree', 'lantern'], neon: ['lantern', 'lantern', 'tree'], tokyo: ['tower', 'lantern', 'tree'], wave: ['wave', 'tree', 'lantern'] };
+const DECO = { sakura: ['tree', 'tree', 'lantern'], neon: ['lantern', 'lantern', 'tree'], tokyo: ['tower', 'lantern', 'tree'], wave: ['wave', 'tree', 'lantern'], fuji: ['fuji', 'tree', 'lantern'], temple: ['torii', 'lantern', 'tree'], beach: ['wave', 'tree', 'star'] };
 const SEC = Object.fromEntries(SECTIONS.map(s => [s.pref, s]));
 
 const secDone = sec => sec.chapters.every(c => c.lessons.every(l => S.lessonDone(l.id)));
@@ -90,6 +92,7 @@ export function renderPath(root, app) {
           : l.type === 'mix' ? spr('star', 4)
           : l.type === 'culture' ? spr('fuji', 3)
           : l.type === 'vocab' ? el('span.jp.node-ch', '単')
+          : l.type === 'exam' ? el('span.jp.node-ch', '試')
           : el('span.jp.node-ch', glyph(l));
         const perfect = done && S.state.lessons[l.id]?.best === 100;
         const btn = el(`button.node.${state}.t-${l.type}`, { onclick: () => popup(l, state, app, num), 'aria-label': l.title }, face);
@@ -136,7 +139,7 @@ function watchScene(bg) {
   }, { passive: true });
 }
 
-const glyph = l => l.type === 'kana' ? KANA[l.new[0]].char : (l.words[0]?.[3] || l.words[0]?.[0] || '★')[0];
+const glyph = l => l.type === 'kana' ? KANA[l.new[0]].char : l.type === 'kanji' ? l.kanji[0] : (l.words?.[0]?.[3] || l.words?.[0]?.[0] || '★')[0];
 
 function regionDivider(id, first) {
   const r = regionOf(id);
@@ -161,6 +164,9 @@ function scenery(theme) {
   if (theme === 'neon') box.append(spr('lantern', 4, 'bloom-w'), spr('lantern', 4, 'bloom-w'), spr('lantern', 4, 'bloom-w'));
   if (theme === 'tokyo') box.append(spr('tower', 5, 'bloom-r'), spr('lantern', 4, 'bloom-w'), spr('fuji', 3));
   if (theme === 'wave') box.append(spr('fuji', 4), spr('wave', 4, 'bloom-c'), spr('wave', 3, 'bloom-c'));
+  if (theme === 'fuji') box.append(spr('fuji', 5), spr('tree', 3), spr('tree', 3));
+  if (theme === 'temple') box.append(spr('torii', 5, 'bloom-r'), spr('lantern', 4, 'bloom-w'), spr('tree', 3, 'bloom-r'));
+  if (theme === 'beach') box.append(spr('wave', 4, 'bloom-c'), spr('tree', 4), spr('star', 3, 'bloom-w'));
   return box;
 }
 
@@ -176,7 +182,7 @@ function popup(l, state, app, num) {
   const pos = l.chapter.lessons.indexOf(l) + 1;
   let close;
   const go = () => { close(); startLesson(l, () => app.refresh()); };
-  const chips = l.new ? l.new.map(id => KANA[id].char) : (l.words || []).map(w => w[0]);
+  const chips = l.new ? l.new.map(id => KANA[id].char) : l.type === 'kanji' ? [...l.kanji] : (l.words || []).map(w => w[0]);
   const body = el('div.lesson-pop.theme-' + l.section.theme,
     el('small', `Kapitel ${num} · ${l.section.jp} · ${l.chapter.title} · Feld ${pos}/${l.chapter.lessons.length}`),
     el('h2', l.title),

@@ -7,6 +7,11 @@ import { scheduleSync } from '../sync.js';
 import { el, bar, confetti } from '../ui.js';
 import { runSession, resultScreen, levelUpFx, exKana, exTypeKana, exWord, wordKinds, exSent, exNum, exTime, parseSent, WORDS, SENTS, W, itemLabel, shuffle, pick, rand, soundOk } from '../engine.js';
 import { checkAchievements, announce } from '../achieve.js';
+import { KANJI } from '../data/dojo.js';
+import { GALL, GVERBS, GADJ } from '../data/grammar.js';
+import * as D from '../drill.js';
+import { exDraw, hasStrokes } from '../draw.js';
+import { exConj, VFORMS, AFORMS } from '../grammar.js';
 
 const KQ = ['k2r', 'r2k', 'listen'];
 
@@ -17,6 +22,7 @@ function buildKana(l) {
   const intro = many ? [...Array(6)].map((_, i) => news[Math.floor(i * news.length / 6)]) : news;
   intro.forEach((id, i) => {
     q.push({ kind: 'intro', item: id });
+    if (!many && hasStrokes(KANA[id].char)) q.push(exDraw(KANA[id].char, id, 'trace'));
     if (i % 2 === 1) q.push(exKana('k2r', intro[i - (Math.random() < 0.5 ? 0 : 1)], pool));
   });
   if (intro.length % 2 === 1) q.push(exKana(intro.length > 1 ? 'r2k' : 'k2r', intro[intro.length - 1], pool));
@@ -88,6 +94,59 @@ const NQ = ['numRead', 'numListen', 'numType'];
 const TQ = ['timeRead', 'timeListen', 'timeType', 'timeRead'];
 const sid = a => parseSent(a).id;
 
+// Konjugation: spec 'たべる のむ:masu masen' → n Übungen (erste als Auswahl, dann tippen)
+const conjPairs = spec => { if (!spec) return []; const [vs, fs] = spec.split(':'); return vs.split(' ').filter(v => GALL.has(v)).flatMap(v => fs.split(' ').map(f => [v, f])); };
+function conjEx(spec, n, mcShare = 0.4) {
+  const combos = shuffle(conjPairs(spec)).slice(0, n);
+  return combos.map(([v, f], k) => exConj(GALL.get(v), f, k < Math.round(combos.length * mcShare)));
+}
+const chapterConj = ch => ch.lessons.map(l => l.conj).filter(Boolean);
+const chapterKanji = ch => [...new Set(ch.lessons.filter(l => l.type === 'kanji').flatMap(l => [...l.kanji]))].filter(k => KANJI[k]);
+const kanjiUpTo = idx => [...new Set(LESSONS.slice(0, idx + 1).filter(l => l.type === 'kanji').flatMap(l => [...l.kanji]))].filter(k => KANJI[k]);
+const kanjiQ = (k, pool) => rand([D.exKanjiMeaning, D.exKanjiPick, D.exKanjiReading])(k, pool.length >= 4 ? pool : Object.keys(KANJI));
+const FIRST_KANJI = () => LESSONS.find(l => l.type === 'kanji');
+const KANJI_NOTE = { title: 'Kanji: Bedeutung & zwei Lesungen', text: 'Ein Kanji steht für eine BEDEUTUNG – und hat meist mehrere Lesungen:\n\n• Kun-Lesung (訓, japanisch) – steht oft allein oder mit Hiragana dahinter: 山 やま (Berg), 食べる たべる\n• On-Lesung (音, chinesisch) – meist in Zusammensetzungen aus mehreren Kanji: 富士山 ふじさん, 食事 しょくじ\n\nIn der App: On in カタカナ, Kun in ひらがな. Der Teil in Klammern – た(べる) – wird mit Hiragana geschrieben (Okurigana).\n\nStrichfolge: von oben nach unten, von links nach rechts, waagerecht vor senkrecht. Fahr die Striche nach – so prägt sich das Zeichen ein!' };
+
+// Kanji-Lektion: Vorstellen, Strichfolge nachfahren, Bedeutung/Lesung üben, Beispielwörter, am Ende frei schreiben
+function buildKanji(l) {
+  const ks = [...l.kanji].filter(k => KANJI[k]);
+  const kpool = ks.length >= 4 ? ks : [...new Set([...ks, ...kanjiUpTo(l.index)])];
+  const q = l === FIRST_KANJI() ? [{ kind: 'note', tag: 'Neu: Kanji', ...KANJI_NOTE }] : [];
+  const big = ks.length > 7;
+  ks.forEach((k, i) => {
+    q.push({ kind: 'kintro', k });
+    if (hasStrokes(k) && (!big || i % 2 === 0)) q.push(exDraw(k, 'j:' + k, 'trace'));
+    if (i % 2 === 1) q.push(D.exKanjiMeaning(ks[i - (Math.random() < 0.5 ? 0 : 1)], kpool));
+  });
+  const rest = shuffle(ks).slice(0, 8).map((k, i) => [D.exKanjiPick, D.exKanjiReading, D.exKanjiMeaning][i % 3](k, kpool));
+  const words = (l.words || []).map(wordId).filter(id => WORDS.has(id) && W(id)[3]);
+  const wq = [];
+  words.forEach(id => { if (!S.state.items[id]) wq.push({ kind: 'word', item: id }); wq.push(D.exWordReadingMc(id, words)); });
+  pick(ks.filter(hasStrokes), 2).forEach(k => wq.push(exDraw(k, 'j:' + k, 'free')));
+  return [...q, ...shuffle(rest), ...wq];
+}
+
+// Große Prüfung (N5-Probeprüfung, Einstufungstest beim Springen): Stoff aus allen Lektionen bis idx
+export function buildExam(idx, n = 30) {
+  const pool = kanaUpTo(idx), wpool = wordsUpTo(idx).map(wordId), spool = sentsUpTo(idx).map(sid);
+  const kj = kanjiUpTo(idx), conj = LESSONS.slice(0, idx + 1).map(l => l.conj).filter(Boolean).join(' / ');
+  const specs = LESSONS.slice(0, idx + 1).map(l => l.conj).filter(Boolean);
+  const q = [];
+  const share = { kana: pool.length ? 0.2 : 0, words: 0.3, sents: spool.length ? 0.2 : 0, kanji: kj.length ? 0.15 : 0, conj: specs.length ? 0.15 : 0 };
+  const tot = Object.values(share).reduce((a, b) => a + b, 0);
+  const cnt = k => Math.round(n * share[k] / tot);
+  pick(pool, cnt('kana')).forEach(id => q.push(exKana(rand(KQ), id, pool)));
+  pick(wpool, cnt('words')).forEach(id => q.push(exWord(rand(wordKinds(id)), id, wpool, pool)));
+  pick(spool, cnt('sents')).forEach((id, k) => q.push(exSent(SQ[k % SQ.length], id, spool)));
+  pick(kj, cnt('kanji')).forEach(k => q.push(kanjiQ(k, kj)));
+  for (let k = 0; k < cnt('conj'); k++) { const sp = rand(specs); const [pair] = shuffle(conjPairs(sp)); if (pair) q.push(exConj(GALL.get(pair[0]), pair[1], k % 2 === 0)); }
+  return shuffle(q);
+}
+function buildExamLesson(l) {
+  const notes = (l.notes || []).map(x => ({ kind: 'note', title: x.title, text: x.text }));
+  return [{ kind: 'note', tag: 'Prüfung', title: l.title, text: '30 gemischte Aufgaben aus allem, was du bisher gelernt hast: Kana, Wörter, Sätze, Kanji und Grammatik.\nZum Bestehen brauchst du 70 % beim ersten Versuch.\n\nがんばって！' }, ...buildExam(l.index - 1, 30), ...notes];
+}
+
 function buildWords(l) {
   const pool = kanaUpTo(l.index), wpool = wordsUpTo(l.index).map(wordId), spool = sentsUpTo(l.index).map(sid);
   const q = (l.notes || []).map(n => ({ kind: 'note', title: n.title, text: n.text }));
@@ -108,7 +167,8 @@ function buildWords(l) {
     sq.push(exSent(SQ[n % 4], id, spool));
   });
   if (sents.length >= 2) sq.push(exSent('sentType', rand(sents), spool));
-  return [...warmUp(l), ...q, ...shuffle(rest), ...sq];
+  const cq = conjEx(l.conj, Math.min(6, conjPairs(l.conj).length));
+  return [...warmUp(l), ...q, ...shuffle(rest), ...cq, ...sq];
 }
 
 // Tests fragen nur Wörter ab, die wirklich schon vorkamen
@@ -134,19 +194,28 @@ function buildWordTest(l) {
   pick(sents, nums.length ? 5 : 8).forEach((id, k) => q.push(exSent(SQ[k % SQ.length], id, spool)));
   pick(nums, 4).forEach((o, k) => q.push(exNum(NQ[k % 3], o.n, o.yen)));
   pick(chapterTimes(ch), 4).forEach(([h, m], k) => q.push(exTime(TQ[k % 4], h, m)));
+  const cs = chapterConj(ch);
+  if (cs.length) for (let k = 0; k < 3; k++) { const [pair] = shuffle(conjPairs(rand(cs))); if (pair) q.push(exConj(GALL.get(pair[0]), pair[1], k === 0)); }
+  const kj = chapterKanji(ch);
+  pick(kj, 4).forEach(k => q.push(kanjiQ(k, kj)));
   return [{ kind: 'note', tag: 'Kapiteltest', title: ch.title + ' – Test', text: `${q.length} Aufgaben aus dem ganzen Kapitel – Wörter, Sätze${nums.length ? ' und Zahlen' : ''}.\nZum Bestehen brauchst du mindestens 70 % beim ersten Versuch.\n\nJeder Fehler wird erklärt. がんばって！` }, ...shuffle(q)];
 }
 
 export const currentIndex = () => { const i = LESSONS.findIndex(l => !S.lessonDone(l.id)); return i < 0 ? LESSONS.length - 1 : i; };
-export const dueItems = () => Object.keys(S.state.items).filter(id => S.isDue(id) && (KANA[id] || WORDS.has(id) || SENTS.has(id)));
+export const dueItems = () => Object.keys(S.state.items).filter(id => S.isDue(id) && (KANA[id] || WORDS.has(id) || SENTS.has(id) || (id.startsWith('j:') && KANJI[id.slice(2)]) || (id.startsWith('g:') && (VFORMS[id.slice(2)] || AFORMS[id.slice(2)]))));
 
 function buildReview() {
   const idx = Math.max(0, currentIndex() - 1);
   const pool = kanaUpTo(idx), wpool = wordsUpTo(idx).map(wordId);
   const due = dueItems().sort((a, b) => S.weakness(b) - S.weakness(a)).slice(0, 15);
   const spool = sentsUpTo(idx).map(sid);
+  const known = new Set(wordsUpTo(idx).map(w => w[0]));
+  const conjFor = f => { const list = (AFORMS[f] ? GADJ : GVERBS).filter(w => known.has(w[0]) && !(w[4] === 'aru' && !['masu', 'masen', 'mashita', 'masendeshita', 'te', 'ta', 'nai', 'nakatta', 'dict'].includes(f))); return exConj(rand(list.length ? list : (AFORMS[f] ? GADJ : GVERBS).slice(0, 20)), f, Math.random() < 0.3); };
+  const kj = kanjiUpTo(idx);
   return shuffle(due.map(id => KANA[id]
     ? (soundOk(id) && Math.random() < 0.25 ? exTypeKana(id) : exKana(rand(KQ), id, [...new Set([...pool, id])]))
+    : id.startsWith('j:') ? kanjiQ(id.slice(2), kj)
+    : id.startsWith('g:') ? conjFor(id.slice(2))
     : SENTS.has(id) ? exSent(rand(SQ), id, spool)
     : exWord(rand(wordKinds(id)), id, wpool, pool)));
 }
@@ -189,8 +258,8 @@ function buildCulture(l) {
 }
 
 export function startLesson(lesson, done) {
-  const build = { kana: buildKana, mix: buildMix, test: buildTest, words: buildWords, culture: buildCulture, vocab: buildVocab }[lesson.type];
-  const isTest = lesson.type === 'test' || lesson.type === 'vocab', isVocab = lesson.type === 'vocab';
+  const build = { kana: buildKana, mix: buildMix, test: buildTest, words: buildWords, culture: buildCulture, vocab: buildVocab, kanji: buildKanji, exam: buildExamLesson }[lesson.type];
+  const isTest = lesson.type === 'test' || lesson.type === 'vocab' || lesson.type === 'exam', isVocab = lesson.type === 'vocab';
   runSession({
     queue: build(lesson), requeue: !isTest, section: lesson.section,
     onEnd(res, ctl) {

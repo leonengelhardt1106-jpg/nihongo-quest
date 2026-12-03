@@ -151,3 +151,5 @@ Reihenfolge / Stand:
 5. Offen: Grammatik-Engine (Verb-/Adjektiv-Konjugation, Übung 'conj') + Inhalte Präfekturen 4–8 (Shizuoka, Yamanashi, Aichi, Kyoto, Nara = N5 komplett) mit Kanji-Lektionen (Typ 'kanji': neue Kanji ansehen+nachfahren+Bedeutung/Lesung) + Kultur; danach N4 (9–18) soweit möglich.
 6. Offen: Musik (Chiptune-Sequencer, japanische Tonleitern + gemeinfreie Lieder, Schalter in Einstellungen, leiser bei Sprachausgabe).
 7. Offen: Lernzeit-Schätzung (in PLAN + Nutzerbericht), alles testen, auf main mergen, pushen, Bericht.
+8. NEU (Nutzerwunsch): **Romaji statt jap. Tastatur** überall erlauben (z. B. „kakkoii“ für かっこいい; auch Sätze, Katakana-Ziel, Kanji-Ziel über Lesung). Einstellung „Romaji-Eingabe erlauben“ (Standard an).
+9. NEU (Nutzerwunsch): **Springen** zu späterem Kapitel/Etappe: Knopf im Pfad-Popup (gesperrte Felder) + Karte → Einstufungstest (Stoff davor, ~20 Fragen, ≥ 80 %) → Bestätigung („wirklich springen?“) → alles davor als geschafft markieren (skipped) → **Flugzeug-Animation** (nur transform/opacity) → zum Ziel scrollen.

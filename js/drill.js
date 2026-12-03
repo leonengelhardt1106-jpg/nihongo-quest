@@ -289,4 +289,20 @@ addKind('dtype', (ex, api) => {
   }
 });
 
+// ---------- Neues Kanji vorstellen ----------
+addKind('kintro', (ex, api) => {
+  const K = KANJI[ex.k], exs = examples(ex.k).slice(0, 3), r0 = K.kun[0] ? kunPlain(K.kun[0]) : readingsOf(ex.k)[0];
+  api.body.append(el('div.card.intro.kintro',
+    el('div.tag.tag-new', '✦ Neues Kanji'),
+    el('div.big.jp.kanji-big', ex.k),
+    el('div.meaning', K.de),
+    el('div.kj-reads',
+      K.on.length && el('div', el('small', 'On '), el('b.jp', K.on.join('・'))),
+      K.kun.length && el('div', el('small', 'Kun '), el('b.jp', K.kun.map(kunShow).join('・')))),
+    exs.length && el('div.kj-ex', exs.map(w => el('button.kj-exw', { onclick: () => speak(w[0]) }, el('b.jp', w[3]), el('span.jp', w[0]), el('small', w[2])))),
+    speakBtn(r0)));
+  say(r0);
+  api.next();
+});
+
 export { kunShow, readShow, readingsOf };

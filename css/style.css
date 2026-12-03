@@ -395,6 +395,10 @@ details ol { padding-left: 22px; } details li { margin: 4px 0; }
 .sec-banner.st-done .sec-shape svg { filter: drop-shadow(0 0 6px rgba(255,205,117,.8)); }
 .sec-banner.st-ready { filter: saturate(.55) brightness(.85); }
 .sec-jp { text-shadow: 0 0 14px rgba(255,255,255,.45); }
+.theme-fuji.sec-banner { background: linear-gradient(135deg, var(--B), var(--t) 55%, var(--g)); }
+.theme-temple.sec-banner { background: linear-gradient(135deg, var(--p), var(--r) 55%, var(--o)); }
+.theme-beach.sec-banner { background: linear-gradient(135deg, var(--t), var(--b) 55%, var(--y)); }
+.track.theme-fuji .node.current, .track.theme-beach .node.current { background: var(--c); }
 .theme-wave.sec-banner { background: linear-gradient(135deg, var(--B), var(--n) 55%, var(--t)); }
 .track.theme-wave .node.current { background: var(--c); }
 .chap-head.culture { border-bottom-color: var(--y); } .chap-head.culture b { color: var(--y); }
@@ -585,6 +589,14 @@ details ol { padding-left: 22px; } details li { margin: 4px 0; }
 .sc-tokyo { background: linear-gradient(180deg, #070a22 0%, #121845 45%, #2a2160 75%, #4a2a6e 100%); }
 .sc-wave { background: linear-gradient(180deg, #121c46 0%, #24387a 45%, #3f6fb5 75%, #7fb3e0 100%); }
 .sc-night { background: linear-gradient(180deg, #070918 0%, #10163a 50%, #1c2350 100%); }
+.sc-fuji { background: linear-gradient(180deg, #1d2a5e 0%, #3f5aa6 38%, #9fb0e0 66%, #f5c39a 88%, #ffd9a8 100%); }
+.sc-temple { background: linear-gradient(180deg, #1c1030 0%, #4a1f45 35%, #9a3a3a 65%, #f07a3a 88%, #ffb35a 100%); }
+.sc-beach { background: linear-gradient(180deg, #14205a 0%, #2a5fa6 40%, #f08a6a 75%, #ffd38a 100%); }
+.sc-sun-hi { bottom: 48%; opacity: .8; }
+.sc-clouds i { position: absolute; left: -30%; width: 90px; height: 14px; background: rgba(255,255,255,.55); box-shadow: 30px -8px 0 2px rgba(255,255,255,.45), 60px 0 0 rgba(255,255,255,.4);
+  animation: cloudMove linear infinite; will-change: transform; }
+@keyframes cloudMove { to { transform: translateX(160vw); } }
+.sc-leaves i { background: #f06a3a; box-shadow: 0 0 6px rgba(240,120,60,.8); }
 .sc-boss { background: linear-gradient(180deg, #12030a 0%, #2c0716 45%, #5a1226 80%, #8a2a2a 100%); }
 .sc-sun { position: absolute; left: 50%; bottom: 30%; width: 120px; height: 120px; margin-left: -60px; border-radius: 50%; background: radial-gradient(circle, #ffd38a 0 42%, rgba(255,180,120,.45) 43%, rgba(255,150,120,0) 70%); }
 .sc-moon { position: absolute; right: 14%; top: 12%; width: 38px; height: 38px; background: #f4f4f4; box-shadow: 0 0 22px 6px rgba(220,235,255,.35);

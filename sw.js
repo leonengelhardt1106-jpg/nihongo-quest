@@ -9,6 +9,7 @@ const FILES = [
   'js/data/kana.js', 'js/data/course.js', 'js/data/prefs.js', 'js/data/landmarks.js', 'js/fx.js', 'js/screens/map.js', 'js/screens/scene.js', 'js/screens/words.js',
   'js/screens/path.js', 'js/screens/lesson.js', 'js/screens/dojo.js', 'js/screens/profile.js',
   'js/data/dojo.js', 'js/data/strokes.js', 'js/drill.js', 'js/draw.js',
+  'js/grammar.js', 'js/data/grammar.js', 'js/data/course2.js',
 ];
 
 self.addEventListener('install', e => {

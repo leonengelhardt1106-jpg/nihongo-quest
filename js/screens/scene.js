@@ -76,6 +76,37 @@ const BUILD = {
       el('div.sc-sea', { html: `<svg class="sc-svg" viewBox="0 0 ${VW * 2} ${VH}" preserveAspectRatio="xMinYMax slice" shape-rendering="crispEdges">${rect(0, 68, VW * 2, 30, '#1d3a7a') + waves + rect(0, 78, VW * 2, 20, '#172f66')}</svg>` }),
     ];
   },
+  fuji() { // Shizuoka/Yamanashi: Morgenrot, großer Fuji, Teefelder, ziehende Wolken
+    const r = rng(51);
+    let tea = '';
+    for (let y = 74; y < VH; y += 3) tea += rect(0, y, VW, 2, y % 2 ? '#2f7a4a' : '#38b764') + rect(0, y + 2, VW, 1, '#1d4a33');
+    return [
+      el('div.sc-sun.sc-sun-hi'),
+      el('div.sc-land', { html: svg(mountain(120, 70, 44, '#3a4a8c', '#f4f4f4') + ridge(r, 70, 4, '#2a3a6a') + tea) }),
+      el('div.sc-clouds', [0, 1, 2].map(k => el('i', { style: { top: (12 + k * 11) + '%', animationDelay: -(k * 9) + 's', animationDuration: (38 + k * 10) + 's' } }))),
+    ];
+  },
+  temple() { // Kyoto/Nara: Herbstabend, Pagode, Ahornbäume, fallende Blätter
+    const r = rng(61);
+    let pg = '';
+    for (let t = 0; t < 5; t++) { const y = 70 - t * 7, w = 16 - t * 2; pg += rect(180 - w, y, w * 2, 2, '#2a0f20') + rect(180 - w + 3, y + 2, (w - 3) * 2, 5, '#3a1528'); }
+    pg += rect(179, 30, 2, 8, '#2a0f20');
+    return [
+      el('div.sc-sun'),
+      el('div.sc-land', { html: svg(ridge(r, 64, 6, '#5a2340') + pg + ridge(r, 74, 3, '#3a1530') + blossoms(r, 80, '#e0503a', '#f0a03a') + ridge(r, 84, 2, '#24101e', 4)) }),
+      el('div.sc-petals.sc-leaves', [...Array(10)].map((_, k) => el('i', { style: { left: (k * 10 + 4) + '%', animationDelay: -(k * 1.9) + 's', animationDuration: (10 + (k % 4) * 2) + 's' } }))),
+    ];
+  },
+  beach() { // Kyūshū/Okinawa: Sonnenuntergang am Meer, Palmen
+    let waves = '', palms = '';
+    for (let x = 0; x < VW * 2; x += 14) waves += rect(x, 71, 7, 1, '#bff7ff') + rect(x + 3, 75, 5, 1, '#73eff7');
+    for (const px of [30, 46, 205]) { palms += rect(px, 60, 2, 22, '#2a1830'); for (let k = -6; k <= 6; k += 2) palms += rect(px + k, 59 - Math.abs(k) / 2, 3, 2, '#24402a'); }
+    return [
+      el('div.sc-sun'),
+      el('div.sc-sea', { html: `<svg class="sc-svg" viewBox="0 0 ${VW * 2} ${VH}" preserveAspectRatio="xMinYMax slice" shape-rendering="crispEdges">${rect(0, 68, VW * 2, 30, '#1f6f9a') + waves + rect(0, 80, VW * 2, 20, '#f0c98a')}</svg>` }),
+      el('div.sc-land', { html: svg(palms) }),
+    ];
+  },
   night() { // Weiter oben: Sternennacht über den Bergen
     const r = rng(33);
     return [
