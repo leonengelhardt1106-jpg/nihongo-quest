@@ -152,6 +152,7 @@ const AD = `あたらしい|atarashii|neu|新しい|i
 からい|karai|scharf|辛い|i
 うるさい|urusai|laut, nervig||i
 いい|ii|gut||ii
+かっこいい|kakkoii|cool, gutaussehend||ii
 きれい|kirei|schön, sauber||na
 しずか|shizuka|ruhig, leise|静か|na
 にぎやか|nigiyaka|belebt|賑やか|na

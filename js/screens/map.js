@@ -208,7 +208,7 @@ function fxFor(kind) {
 }
 
 // ---------- Karten-Fenster ----------
-// statusOf(code) → 'done' | 'current' | 'ready' | 'later'; info(code) → { text, go? }
+// statusOf(code) → 'done' | 'current' | 'ready' | 'later'; info(code) → { text, go?, jump? }
 const ZOOMS = [6, 9, 12, 15];
 let zoomIdx = 2;
 export function openMap({ statusOf, info, curCode }) {
@@ -274,6 +274,7 @@ export function openMap({ statusOf, info, curCode }) {
         el('b', el('span.jp', p.jp), ' ' + p.de, st === 'done' ? ' ✓' : st === 'current' ? ' ★' : ''),
         el('p.wp-known', '✨ Bekannt für: ' + L.t),
         el('p.wp-st', inf.text)),
+      inf.jump ? el('button.btn.blue', { onclick: () => { close(); inf.jump(); } }, '✈️ Springen') : '',
       inf.go ? el('button.btn.green', { onclick: () => { close(); inf.go(); } }, 'Hin!') : '');
   }
   function sizeWorld() {

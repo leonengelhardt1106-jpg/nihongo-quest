@@ -178,6 +178,47 @@ export function kanaToRomaji(str) {
   return out;
 }
 export const sentRomaji = t => t.toks.map(x => PARTICLE_R[x[0]] || ROMA.get(x[0]) || kanaToRomaji(x[0])).join(' ');
+
+// ---------- Romaji-Eingabe (ohne japanische Tastatur) ----------
+// Normalisiert Lautschrift: Hepburn/Kunrei, Makrons, ou/oo, ee/ei, nn … zählen gleich
+export function canon(s) {
+  s = s.toLowerCase().normalize('NFC').replace(/[\s\-'’.・,。、!?！？]/g, '');
+  s = s.replace(/[āâ]/g, 'aa').replace(/[īî]/g, 'ii').replace(/[ūû]/g, 'uu').replace(/[ēê]/g, 'ee').replace(/[ōô]/g, 'ou');
+  s = s.replace(/tch/g, 'cch').replace(/jy/g, 'j').replace(/chy/g, 'ch');
+  s = s.replace(/shi/g, 'si').replace(/sh/g, 'sy').replace(/chi/g, 'ti').replace(/ch/g, 'ty').replace(/c/g, 't');
+  s = s.replace(/tsu/g, 'tu').replace(/fu/g, 'hu').replace(/ji/g, 'zi').replace(/j/g, 'zy').replace(/du/g, 'zu').replace(/di/g, 'zi');
+  s = s.replace(/m(?=[bpm])/g, 'n').replace(/oo/g, 'ou').replace(/ee/g, 'ei').replace(/nn(?=[^aiueoy]|$)/g, 'n');
+  return s;
+}
+export const hasLatin = v => /[a-zāīūēōâîûêô]/i.test(v);
+export const kbdRomaji = () => S.state.settings.kbd === 'romaji';
+// Stimmt eine Romaji-Eingabe mit einer der Kana-Lösungen (oder Romaji-Formen) überein?
+export function romajiOk(v, kana = [], roma = []) {
+  const c = canon(v);
+  return kana.some(k => k && !/[一-龯々]/.test(k) && canon(kanaToRomaji(k)) === c) || roma.some(r => r && canon(r) === c);
+}
+// Romaji-Formen eines Satzes: Partikel gesprochen (wa/e/o) und geschrieben (ha/he/wo)
+export const sentRomajiForms = t => t.variants.flatMap(vt => {
+  const kana = vt.map(x => x.find(a => !/[一-龯々]/.test(a)) || x[0]);
+  return [kana.map(k => PARTICLE_R[k] || ROMA.get(k) || kanaToRomaji(k)).join(''), kanaToRomaji(kana.join(''))];
+});
+const longless = s => s.replace(/([aiueo])\1/g, '$1').replace(/ou/g, 'o').replace(/ei/g, 'e');
+export function romajiLines(typed, kana) {
+  const a = canon(typed), b = canon(kanaToRomaji(kana)), out = [];
+  if (longless(a) === longless(b)) out.push('Fast! Achte auf die langen Vokale (ā/aa, ō/ou, ū/uu, ē/ei, ī/ii) – lang und kurz sind verschiedene Wörter.');
+  else if (a.replace(/(.)\1/g, '$1') === b.replace(/(.)\1/g, '$1')) out.push('Fast! Achte auf das kleine っ/ッ – es verdoppelt den Konsonanten (z. B. kitte, gakkō).');
+  out.push('Silbe für Silbe: ' + morae(kana).map(m => `${m} ${m === 'ー' ? '(lang)' : /[っッ]/.test(m) ? '(doppelt)' : kanaToRomaji(m) || m}`).join(' · '));
+  return out;
+}
+const KBD_TIP ='⌨️ Ohne japanische Tastatur? Romaji zählen auch – z. B. „kakkoii“ für かっこいい.';
+// Tippaufgaben, bei denen Romaji die Lösung verraten würden, werden zu Auswahlaufgaben
+export const NOKBD = {};
+export function noKbd(ex) {
+  if (ex.kind === 'type' && KANA[ex.item]) return { ...exKana('r2k', ex.item, Object.keys(KANA).filter(x => KANA[x].script === KANA[ex.item].script)), retry: ex.retry, tries: ex.tries };
+  return NOKBD[ex.kind]?.(ex) || ex;
+}
+// Knopf, um eine Tippaufgabe ohne japanische Tastatur als Auswahl zu lösen
+const swapBtn = (ex, api) => el('button.btn.ghost.small.hintbtn', { onclick: () => api.swap(noKbd(ex)) }, '⌨️ Keine japanische Tastatur? Stattdessen auswählen');
 const PART = {
   'は': 'は (wa) markiert das Thema: „Was X betrifft …“', 'を': 'を (o) markiert das Objekt – das, was man möchte/tut',
   'の': 'の (no) verbindet wie „von“: わたし の なまえ = mein Name', 'か': 'か am Satzende macht eine Frage',
@@ -298,7 +339,7 @@ export function exTime(q, h, m) {
 // ---------- Höraufgaben pausieren ----------
 const sayAuto = t => say(t);
 const LISTEN = { listen: 'r2k', listenWord: 'reverse' };
-const typeInput = () => el('input.jp-input.jp', { type: 'text', lang: 'ja', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'done', placeholder: 'ここに にゅうりょく' });
+export const typeInput = (ph = 'ここに にゅうりょく') => el('input.jp-input.jp', { type: 'text', lang: kbdRomaji() ? 'en' : 'ja', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'done', placeholder: kbdRomaji() ? 'Romaji oder かな' : ph });
 export const listenQ = q => q in LISTEN;
 // Wandelt eine Höraufgabe in eine gleichwertige Leseaufgabe um (bei Pause)
 export function noAudio(ex) {
@@ -442,11 +483,11 @@ R.type = (ex, api) => {
   } else {
     const w = W(ex.item);
     prompt = `Schreibe auf Japanisch${ex.kata ? ' (Katakana)' : ''}:`;
-    box = el('div.q', el('div.big.de', '„' + w[2] + '“'), api.romaji && el('div.romaji', w[1]));
+    box = el('div.q', el('div.big.de', '„' + w[2] + '“'), api.romaji && !kbdRomaji() && el('div.romaji', w[1]));
   }
-  const inp = el('input.jp-input.jp', { type: 'text', lang: 'ja', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'done', placeholder: 'ここに にゅうりょく' });
-  const tip = el('p.small.kbd-tip', '🌐 Mit der japanischen Tastatur tippen (Kana oder Romaji – „ka“ wird automatisch zu か).');
-  api.body.append(el('h2.prompt', prompt), box, inp, tip);
+  const inp = typeInput();
+  const tip = el('p.small.kbd-tip', isK ? '🌐 Mit der japanischen Tastatur tippen („ka“ wird automatisch zu か).' : kbdRomaji() ? KBD_TIP : '🌐 Japanische Tastatur (Kana) – oder einfach Romaji tippen, z. B. „kakkoii“.');
+  api.body.append(el('h2.prompt', prompt), box, inp, tip, isK ? swapBtn(ex, api) : '');
   api.action('Prüfen', check);
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); check(); } });
   inp.focus();
@@ -454,15 +495,17 @@ R.type = (ex, api) => {
     if (api.locked) return;
     const v = norm(inp.value);
     if (!v) { shake(inp); return; }
-    if (/[a-z]/i.test(v)) {
-      tip.textContent = '⚠️ Das sind lateinische Buchstaben. Wechsle mit 🌐 zur japanischen Tastatur (Einstellungen → Allgemein → Tastatur → Tastaturen → Japanisch hinzufügen).';
+    const latin = hasLatin(v);
+    if (latin && isK) {
+      tip.textContent = '⚠️ Das sind lateinische Buchstaben – hier geht es ums Kana-Zeichen. Wechsle mit 🌐 zur japanischen Tastatur oder tippe unten auf „Stattdessen auswählen“.';
       tip.classList.add('warn'); shake(inp); return;
     }
     api.locked = true; inp.disabled = true; inp.blur();
     const goals = [ex.target, ...ex.alts].map(norm);
-    const ok = goals.includes(v);
+    const ok = latin ? romajiOk(v, [ex.target], [W(ex.item)[1]]) : goals.includes(v);
     const lines = [];
-    if (!ok) {
+    if (!ok && latin) lines.push(...romajiLines(v, ex.target), 'Deine Eingabe: ' + v);
+    else if (!ok) {
       if (ex.kata && toKatakana(v) === norm(ex.target)) lines.push('Das ist Hiragana – hier brauchst du Katakana (Fremdwort / Katakana-Übung).');
       else if (!ex.kata && toHiragana(v) === norm(ex.target)) lines.push('Das ist Katakana – hier ist Hiragana gefragt.');
       else lines.push(...diffExplain(v, ex.target));
@@ -539,9 +582,11 @@ R.sentType = (ex, api) => {
   const t = SE(ex.item);
   const hint = el('div.romaji');
   const inp = typeInput();
-  const tip = el('p.small.kbd-tip', '🌐 Ganzen Satz mit der japanischen Tastatur tippen. Kanji und Kana zählen beide.');
+  const tip = el('p.small.kbd-tip', kbdRomaji() ? '⌨️ Ganzen Satz in Romaji (oder Kana) tippen, z. B. „watashi wa gakusei desu“.' : '🌐 Ganzen Satz mit der japanischen Tastatur tippen. Kanji und Kana zählen beide – Romaji auch.');
+  // Tipp: mit Romaji-Tastatur nur die Wörter (gemischt) zeigen, sonst wäre es die Lösung
+  const words = () => shuffle(t.toks.map(x => PARTICLE_R[x[0]] || ROMA.get(x[0]) || kanaToRomaji(x[0]))).join(' · ');
   api.body.append(el('h2.prompt', 'Schreibe auf Japanisch:'), el('div.q', el('div.big.de.sentde', '„' + t.de + '“'), hint), inp, tip,
-    el('button.btn.ghost.small.hintbtn', { onclick: () => { hint.textContent = sentRomaji(t); } }, '💡 Tipp: Romaji zeigen'));
+    el('button.btn.ghost.small.hintbtn', { onclick: () => { hint.textContent = kbdRomaji() ? 'Wörter: ' + words() : sentRomaji(t); } }, kbdRomaji() ? '💡 Tipp: Wörter zeigen' : '💡 Tipp: Romaji zeigen'));
   api.action('Prüfen', check);
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); check(); } });
   inp.focus();
@@ -549,13 +594,14 @@ R.sentType = (ex, api) => {
     if (api.locked) return;
     const v = norm(inp.value);
     if (!v) { shake(inp); return; }
-    if (/[a-z]/i.test(v)) { tip.textContent = '⚠️ Das sind lateinische Buchstaben – bitte mit 🌐 zur japanischen Tastatur wechseln.'; tip.classList.add('warn'); shake(inp); return; }
+    const latin = hasLatin(v);
     api.locked = true; inp.disabled = true; inp.blur();
-    const ok = t.variants.some(vt => variantRe(vt).test(v));
+    const ok = latin ? romajiOk(v, [], sentRomajiForms(t)) : t.variants.some(vt => variantRe(vt).test(v));
     const lines = [];
     if (!ok) {
-      if (/^[぀-ヿ]+$/.test(v)) lines.push(...diffExplain(v, sentKana(t)));
-      lines.push('Deine Eingabe: ' + v, 'Mit Kanji: ' + sentKanji(t));
+      if (latin) lines.push('In Romaji: ' + sentRomaji(t), 'Partikel: は → wa, を → o, へ → e.');
+      else if (/^[぀-ヿ]+$/.test(v)) lines.push(...diffExplain(v, sentKana(t)));
+      lines.push('Deine Eingabe: ' + inp.value.trim(), 'Mit Kanji: ' + sentKanji(t));
       if (t.note) lines.push('💡 ' + t.note);
     }
     api.grade(ok, { items: [ex.item], solution: sentSol(ex.item), lines, override: !ok, say: sentKanji(t) });
@@ -568,8 +614,8 @@ R.num = (ex, api) => {
   const read = numRead(n, yen);
   if (q === 'numType') {
     const inp = typeInput();
-    const tip = el('p.small.kbd-tip', '🌐 In Hiragana tippen – keine Ziffern.');
-    api.body.append(el('h2.prompt', 'Schreibe die Zahl in Hiragana:'), el('div.q', el('div.big.latin', numDigits(n, yen))), inp, tip);
+    const tip = el('p.small.kbd-tip', kbdRomaji() ? '⌨️ Lesung in Romaji tippen, z. B. „sanbyaku“ – keine Ziffern.' : '🌐 In Hiragana tippen (oder Romaji) – keine Ziffern.');
+    api.body.append(el('h2.prompt', 'Schreibe die Zahl auf Japanisch:'), el('div.q', el('div.big.latin', numDigits(n, yen))), inp, tip);
     api.action('Prüfen', check);
     inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); check(); } });
     inp.focus();
@@ -577,11 +623,12 @@ R.num = (ex, api) => {
       if (api.locked) return;
       const v = norm(inp.value);
       if (!v) { shake(inp); return; }
-      if (/[0-9a-z０-９]/i.test(v)) { tip.textContent = '⚠️ Bitte die Lesung in Hiragana schreiben (z. B. さんびゃく), keine Ziffern/Buchstaben.'; tip.classList.add('warn'); shake(inp); return; }
+      if (/[0-9０-９]/.test(v)) { tip.textContent = '⚠️ Bitte die Lesung schreiben (z. B. さんびゃく / sanbyaku), keine Ziffern.'; tip.classList.add('warn'); shake(inp); return; }
       api.locked = true; inp.disabled = true; inp.blur();
+      const latin = hasLatin(v);
       const goals = [read, numKana(n), numKanji(n) + (yen ? '円' : ''), numKanji(n), numKana(n) + (yen ? '円' : '')].map(norm);
-      const ok = goals.includes(v);
-      api.grade(ok, { items: [], solution: `${numDigits(n, yen)} = ${read}`, lines: ok ? [] : [...numExplain(n), 'Deine Eingabe: ' + v], override: !ok, say: read });
+      const ok = latin ? romajiOk(v, [read, numKana(n)]) : goals.includes(v);
+      api.grade(ok, { items: [], solution: `${numDigits(n, yen)} = ${read} (${kanaToRomaji(read)})`, lines: ok ? [] : [...numExplain(n), 'Deine Eingabe: ' + v], override: !ok, say: read });
     }
     return;
   }
@@ -610,7 +657,7 @@ R.num = (ex, api) => {
 R.time = (ex, api) => {
   const { h, m, q } = ex, read = timeKana(h, m), clock = el('div.clock.latin', el('span', timeDigits(h, m)), el('small', 'Uhr'));
   if (q === 'timeType') {
-    const inp = typeInput(), tip = el('p.small.kbd-tip', '🌐 In Hiragana tippen, z. B. しちじ はん');
+    const inp = typeInput(), tip = el('p.small.kbd-tip', kbdRomaji() ? '⌨️ In Romaji tippen, z. B. „shichiji han“' : '🌐 In Hiragana tippen, z. B. しちじ はん (Romaji gehen auch)');
     api.body.append(el('h2.prompt', 'Wie spät ist es? Schreibe auf Japanisch:'), el('div.q', clock), inp, tip);
     api.action('Prüfen', check);
     inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); check(); } });
@@ -619,11 +666,11 @@ R.time = (ex, api) => {
       if (api.locked) return;
       const v = norm(inp.value).replace(/です$/, '');
       if (!v) { shake(inp); return; }
-      if (/[0-9a-z０-９]/i.test(v)) { tip.textContent = '⚠️ Bitte in Hiragana schreiben (z. B. くじ), keine Ziffern/Buchstaben.'; tip.classList.add('warn'); shake(inp); return; }
+      if (/[0-9０-９]/.test(v)) { tip.textContent = '⚠️ Bitte die Uhrzeit ausschreiben (z. B. くじ / kuji), keine Ziffern.'; tip.classList.add('warn'); shake(inp); return; }
       api.locked = true; inp.disabled = true; inp.blur();
       const goals = [read, timeKanji(h, m), m === 30 && HR[h] + 'じさんじゅっぷん', m % 10 === 0 && m && read.replace('じゅっぷん', 'じっぷん')].filter(Boolean).map(norm);
-      const ok = goals.includes(v);
-      api.grade(ok, { items: [], solution: `${timeDigits(h, m)} = ${read}`, lines: ok ? [] : [...timeExplain(h, m), 'Deine Eingabe: ' + v], override: !ok, say: read });
+      const ok = hasLatin(v) ? romajiOk(v.replace(/desu$/i, ''), goals) : goals.includes(v);
+      api.grade(ok, { items: [], solution: `${timeDigits(h, m)} = ${read} (${kanaToRomaji(read)})`, lines: ok ? [] : [...timeExplain(h, m), 'Deine Eingabe: ' + v], override: !ok, say: read });
     }
     return;
   }
@@ -710,6 +757,7 @@ export function runSession(opts) {
     if (gen && i >= queue.length) queue.push(gen());
     if (i >= queue.length) return finish();
     if (audioPaused()) queue[i] = noAudio(queue[i]);
+    if (kbdRomaji()) queue[i] = noKbd(queue[i]);
     const ex = queue[i];
     if (!fast) { const f = i / queue.length; fill.style.transform = `scaleX(${f})`; runner.style.transform = `translateX(${Math.round(f * (runner.parentNode.clientWidth - 8))}px)`; }
     closePop();
@@ -720,6 +768,7 @@ export function runSession(opts) {
       action(label, fn) { const b = el('button.btn.green.wide', { onclick: fn }, label); foot.append(b); return b; },
       grade: (ok, info) => grade(ex, ok, info),
       rerender: () => { toast('🔇 15 Minuten keine Höraufgaben – stattdessen Lesen.'); next(); },
+      swap: nx => { if (api.locked || nx === ex) return; queue[i] = nx; toast('Tipp: Im Profil kannst du „Tastatur: Romaji“ einstellen.'); next(); },
     };
     if (window.__nq) window.__nq.ex = ex;
     if (ex.warm) body.append(el('div.warm-chip', '↻ Aufwärmen – ein Wort von früher'));

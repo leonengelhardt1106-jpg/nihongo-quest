@@ -66,6 +66,8 @@ const SFX = {
   achievement: () => { seq([74, 79, 81, 86], 0.06, { type: 'triangle', vol: 0.12 }); tone(91, 0.26, 0.3, { vol: 0.05 }); },
   fail: () => seq([69, 65, 64, null, 52], 0.12, { type: 'triangle', vol: 0.12 }),
   tick: () => tone(96, 0, 0.02, { vol: 0.03 }),
+  fly: () => { noise(0, 1.6, 0.03); tone(55, 0, 1.4, { type: 'triangle', vol: 0.05, slide: 12 }); seq([72, 76, 79, 84], 0.1, { type: 'triangle', vol: 0.06 }); },
+  land: () => { noise(0, 0.25, 0.04); seq([79, 84, 88, null, 91], 0.08, { vol: 0.09 }); },
   unlock: () => { noise(0, 0.08, 0.05); tone(67, 0.05, 0.08); tone(74, 0.12, 0.2); },
 };
 

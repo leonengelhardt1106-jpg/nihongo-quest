@@ -5,7 +5,7 @@ import { wordId } from './data/course.js';
 import * as S from './store.js';
 import { speak, say } from './audio.js';
 import { el, shake } from './ui.js';
-import { addKind, WORDS, W, shuffle, pick, rand, morae, norm, kanaToRomaji, diffExplain, speakBtn, noListenBtn } from './engine.js';
+import { addKind, WORDS, W, shuffle, pick, rand, morae, norm, kanaToRomaji, diffExplain, speakBtn, noListenBtn, canon, romajiLines, romajiOk, hasLatin, kbdRomaji, NOKBD } from './engine.js';
 
 export const SCRIPTS = { hira: 'Hiragana', kata: 'Katakana', kanji: 'Kanji' };
 export const SCRIPT_JP = { hira: 'ひらがな', kata: 'カタカナ', kanji: '漢字' };
@@ -14,24 +14,7 @@ const isKataStr = s => /^[ァ-ヺー]+$/.test(s);
 const hasKanji = s => /[一-龯々]/.test(s);
 export const kanjiOf = s => [...s].filter(c => KANJI[c]);
 
-// ---------- Romaji vergleichen (Hepburn, Kunrei, Makrons, ou/oo … zählen gleich) ----------
-export function canon(s) {
-  s = s.toLowerCase().normalize('NFC').replace(/[\s\-'’.・,]/g, '');
-  s = s.replace(/[āâ]/g, 'aa').replace(/[īî]/g, 'ii').replace(/[ūû]/g, 'uu').replace(/[ēê]/g, 'ee').replace(/[ōô]/g, 'ou');
-  s = s.replace(/tch/g, 'cch').replace(/jy/g, 'j').replace(/chy/g, 'ch');
-  s = s.replace(/shi/g, 'si').replace(/sh/g, 'sy').replace(/chi/g, 'ti').replace(/ch/g, 'ty').replace(/c/g, 't');
-  s = s.replace(/tsu/g, 'tu').replace(/fu/g, 'hu').replace(/ji/g, 'zi').replace(/j/g, 'zy').replace(/du/g, 'zu').replace(/di/g, 'zi');
-  s = s.replace(/m(?=[bpm])/g, 'n').replace(/oo/g, 'ou').replace(/ee/g, 'ei').replace(/nn(?=[^aiueoy]|$)/g, 'n');
-  return s;
-}
-const longless = s => s.replace(/([aiueo])\1/g, '$1').replace(/ou/g, 'o').replace(/ei/g, 'e');
-function romajiLines(typed, kana) {
-  const a = canon(typed), b = canon(kanaToRomaji(kana)), out = [];
-  if (longless(a) === longless(b)) out.push('Fast! Achte auf die langen Vokale (ā/aa, ō/ou, ū/uu, ē/ei, ī/ii) – lang und kurz sind verschiedene Wörter.');
-  else if (a.replace(/(.)\1/g, '$1') === b.replace(/(.)\1/g, '$1')) out.push('Fast! Achte auf das kleine っ/ッ – es verdoppelt den Konsonanten (z. B. kitte, gakkō).');
-  out.push('Silbe für Silbe: ' + morae(kana).map(m => `${m} ${m === 'ー' ? '(lang)' : kanaToRomaji(m) || m}`).join(' · '));
-  return out;
-}
+export { canon };
 
 // ---------- Schreibweisen eines Wortes ----------
 const VOW = { a: 'あ', i: 'い', u: 'う', e: 'え', o: 'お' };
@@ -168,7 +151,7 @@ export function exWordRead(id, s) {
 // Schreiben: Romaji + Deutsch → in Schrift s tippen
 export function exWordWrite(id, s) {
   const w = W(id);
-  return { kind: 'dtype', input: 'jp', script: s, prompt: `Schreibe in ${SCRIPTS[s]}:`,
+  return { kind: 'dtype', input: 'jp', script: s, prompt: `Schreibe in ${SCRIPTS[s]}:`, noRomaji: true,
     show: { text: s === 'kanji' ? w[0] : w[1], cls: s === 'kanji' ? 'jp' : 'latin', sub: '„' + w[2] + '“' },
     goals: goalsFor(w, s), items: [id], solution: wSol(id, s), say: w[0], lines: s === 'kanji' ? [...wLines(w), 'Tipp: Lesung tippen und mit der Leertaste/Kandidatenleiste in Kanji umwandeln.'] : wLines(w) };
 }
@@ -182,12 +165,12 @@ export function exWordListen(id, s, pool) {
     return { ...base, prompt: 'Welches Wort hörst du?', listen: w[0], alt: { ...base, prompt: 'Welches Wort ist das?', show: { text: w[0], cls: 'jp', sub: '„' + w[2] + '“' } } };
   }
   const write = exWordWrite(id, s);
-  return { ...write, prompt: `Was hörst du? Schreibe in ${SCRIPTS[s]}:`, show: null, listen: w[0], alt: write };
+  return { ...write, prompt: `Was hörst du? Schreibe in ${SCRIPTS[s]}:`, show: null, listen: w[0], alt: write, noRomaji: false, kana: w[0], romaji: w[1] };
 }
 // Umschreiben: Form in Schrift a zeigen → in Schrift b tippen
 export function exWordConvert(id, a, b) {
   const w = W(id);
-  return { kind: 'dtype', input: 'jp', script: b, prompt: `Schreibe in ${SCRIPTS[b]}:`, show: { text: form(w, a), cls: 'jp', sub: '„' + w[2] + '“' },
+  return { kind: 'dtype', input: 'jp', script: b, prompt: `Schreibe in ${SCRIPTS[b]}:`, noRomaji: true, show: { text: form(w, a), cls: 'jp', sub: '„' + w[2] + '“' },
     peek: a === 'kanji' ? w[0] : null, goals: goalsFor(w, b), items: [id], solution: wSol(id, b), say: w[0],
     lines: [...wLines(w), b === 'kata' && a !== 'kata' ? 'Katakana: gleiche Laute, eckige Form – lange Vokale oft mit ー.' : b === 'hira' && a === 'kata' ? 'In Hiragana schreibt man ー meist als Vokal aus (コーヒー → こーひー oder こおひい).' : ''].filter(Boolean) };
 }
@@ -234,6 +217,51 @@ addKind('dmc', (ex, api) => {
   }
 });
 
+// ---------- Ohne japanische Tastatur: Schreibaufgabe → Auswahl der richtigen Schreibweise ----------
+const DAKU = { か: 'が', き: 'ぎ', く: 'ぐ', け: 'げ', こ: 'ご', さ: 'ざ', し: 'じ', す: 'ず', せ: 'ぜ', そ: 'ぞ', た: 'だ', ち: 'ぢ', つ: 'づ', て: 'で', と: 'ど', は: 'ば', ひ: 'び', ふ: 'ぶ', へ: 'べ', ほ: 'ぼ' };
+const SIMILAR = ['ぬめ', 'われね', 'るろ', 'さちき', 'はほ', 'いり', 'あお', 'シツ', 'ソン', 'クタ', 'アマ', 'ウワ', 'ヌス', 'コユ', 'チテ', 'ルレ', 'フワ', 'ノメ'];
+const SMALLBIG = { ゃ: 'や', ゅ: 'ゆ', ょ: 'よ', ャ: 'ヤ', ュ: 'ユ', ョ: 'ヨ' };
+function nearMisses(word, bad) {
+  const ch = [...word], out = new Set();
+  const put = arr => { const x = arr.join(''); if (x && !bad.has(x)) out.add(x); };
+  ch.forEach((c, i) => {
+    const h = toHiragana(c), isK = c !== h, conv = isK ? toKatakana : x => x;
+    const d = DAKU[h] || Object.keys(DAKU).find(k => DAKU[k] === h);
+    if (d) put([...ch.slice(0, i), conv(d), ...ch.slice(i + 1)]);
+    const sim = SIMILAR.find(g => g.includes(c));
+    if (sim) for (const o of sim) if (o !== c) put([...ch.slice(0, i), o, ...ch.slice(i + 1)]);
+    if ('っッー'.includes(c)) put([...ch.slice(0, i), ...ch.slice(i + 1)]);
+    if (SMALLBIG[c]) put([...ch.slice(0, i), SMALLBIG[c], ...ch.slice(i + 1)]);
+    if (i > 0 && 'うい'.includes(c) && !'っッ'.includes(ch[i - 1])) put([...ch.slice(0, i), ...ch.slice(i + 1)]);
+  });
+  if (!/[っッ]/.test(word) && ch.length > 2) { const i = 1 + Math.floor(Math.random() * (ch.length - 2)); put([...ch.slice(0, i), /[ァ-ヺ]/.test(word) ? 'ッ' : 'っ', ...ch.slice(i)]); }
+  return shuffle([...out]);
+}
+function kanjiMisses(word, bad) {
+  const out = new Set(), ks = kanjiOf(word);
+  for (const k of shuffle(ks)) {
+    const sib = shuffle(Object.keys(KANJI).filter(c => c !== k && (KANJI[c].group === KANJI[k].group || readingsOf(c).some(r => readingsOf(k).includes(r)))));
+    for (const c of sib.slice(0, 3)) { const x = word.replace(k, c); if (!bad.has(x)) out.add(x); }
+  }
+  for (const id of shuffle(wordPool('kanji'))) { if (out.size >= 6) break; const x = W(id)[3]; if (!bad.has(x) && kanjiOf(x).some(c => ks.includes(c))) out.add(x); }
+  return shuffle([...out]);
+}
+export function dtypeMc(ex) {
+  const right = ex.goals[0], bad = new Set(ex.goals.map(norm));
+  let wrong = (ex.script === 'kanji' ? kanjiMisses(right, bad) : nearMisses(right, bad)).slice(0, 3);
+  if (wrong.length < 3) {
+    const conv = ex.script === 'kata' ? toKatakana : x => x;
+    for (const id of shuffle(wordPool(ex.script === 'kanji' ? 'kanji' : 'hira'))) { if (wrong.length >= 3) break; const x = ex.script === 'kanji' ? W(id)[3] : conv(W(id)[0]); if (!bad.has(x) && !wrong.includes(x)) wrong.push(x); }
+  }
+  const why = x => ex.script === 'kanji' ? `${x} ist eine falsche Schreibweise – richtig: ${right}.` : (diffExplain(x, right)[0] || `${x} ist falsch geschrieben.`);
+  const opts = shuffle([{ l: right, ok: true }, ...wrong.map(x => ({ l: x, why: why(x) }))]).map(o => ({ ...o, jp: true }));
+  const mc = { kind: 'dmc', prompt: ex.prompt.replace(/^(Was hörst du\? )?Schreibe in (.+):$/, (m, l, s) => `${l ? 'Was hörst du? ' : ''}Welche Schreibweise in ${s} ist richtig?`), show: ex.show, listen: ex.listen, opts,
+    items: ex.items, solution: ex.solution, lines: ex.lines, say: ex.say, retry: ex.retry, tries: ex.tries };
+  if (ex.alt) mc.alt = dtypeMc(ex.alt);
+  return mc;
+}
+NOKBD.dtype = ex => ex.input === 'jp' && ex.noRomaji ? dtypeMc(ex) : ex;
+
 // ---------- Darstellung: Eintippen (Romaji, Lesung oder japanisch) ----------
 const JP_PH = { hira: 'ひらがな で', kata: 'カタカナ で', kanji: 'かんじ で' };
 addKind('dtype', (ex, api) => {
@@ -243,14 +271,18 @@ addKind('dtype', (ex, api) => {
   const roma = ex.input === 'romaji';
   const inp = el('input.jp-input' + (roma ? '.latin.romaji-input' : '.jp'), { type: 'text', lang: roma ? 'en' : 'ja', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'done',
     placeholder: roma ? 'z. B. sushi' : ex.input === 'reading' ? 'よみかた / romaji' : JP_PH[ex.script] || 'ここに にゅうりょく' });
+  const romaOk = ex.input === 'jp' && !ex.noRomaji;
+  if (romaOk && kbdRomaji()) inp.placeholder = 'Romaji oder かな';
   const tip = el('p.small.kbd-tip', roma ? '⌨️ Mit der normalen (lateinischen) Tastatur tippen. Lange Vokale: ō oder ou, ū oder uu.'
     : ex.input === 'reading' ? '⌨️ Lesung in Hiragana (japanische Tastatur) oder in Romaji tippen.'
+    : romaOk ? `🌐 In ${SCRIPTS[ex.script] || 'Kana'} tippen – ohne japanische Tastatur gehen auch Romaji.`
     : ex.script === 'kanji' ? '🌐 Japanische Tastatur: Lesung tippen und in Kanji umwandeln.' : `🌐 Japanische Tastatur – in ${SCRIPTS[ex.script] || 'Kana'} schreiben.`);
+  const swap = ex.input === 'jp' && ex.noRomaji && el('button.btn.ghost.small.hintbtn', { onclick: () => api.swap(dtypeMc(ex)) }, '⌨️ Keine japanische Tastatur? Stattdessen auswählen');
   const extra = el('div.romaji');
   const helpers = [];
   if (ex.reveal) helpers.push(el('button.btn.ghost.small.hintbtn', { onclick: e => { extra.textContent = ex.reveal; e.target.remove(); } }, '💡 Bedeutung zeigen'));
   if (ex.peek) helpers.push(el('button.btn.ghost.small.hintbtn', { onclick: e => { extra.textContent = 'Lesung: ' + ex.peek; e.target.remove(); } }, '💡 Lesung zeigen'));
-  api.body.append(el('h2.prompt', ex.prompt), box, extra, inp, tip, ...helpers);
+  api.body.append(el('h2.prompt', ex.prompt), box, extra, inp, tip, ...helpers, swap || '');
   if (ex.listen) { speak(ex.listen); api.body.append(noListenBtn(api)); }
   api.action('Prüfen', check);
   inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); check(); } });
@@ -262,10 +294,13 @@ addKind('dtype', (ex, api) => {
     if (!v) { shake(inp); return; }
     const latin = /[a-zāīūēō]/i.test(v), kana = /[぀-ヿ一-龯]/.test(v);
     if (roma && kana) return warn('⚠️ Hier bitte Romaji (lateinische Buchstaben) tippen – wechsle mit 🌐 zur normalen Tastatur.');
-    if (ex.input === 'jp' && latin) return warn('⚠️ Das sind lateinische Buchstaben. Wechsle mit 🌐 zur japanischen Tastatur.');
+    if (ex.input === 'jp' && latin && ex.noRomaji) return warn('⚠️ Das sind lateinische Buchstaben – hier geht es um die Schreibweise. Wechsle mit 🌐 zur japanischen Tastatur oder tippe auf „Stattdessen auswählen“.');
     api.locked = true; inp.disabled = true; inp.blur();
     let ok, lines = [];
-    if (roma || (ex.input === 'reading' && latin)) {
+    if (romaOk && latin) {
+      ok = romajiOk(v, ex.goals, [ex.romaji]);
+      if (!ok) lines = romajiLines(v, ex.kana || ex.goals[0]);
+    } else if (roma || (ex.input === 'reading' && latin)) {
       const c = canon(v);
       ok = c === canon(ex.romaji) || c === canon(kanaToRomaji(ex.kana));
       if (!ok) lines = romajiLines(v, ex.kana);

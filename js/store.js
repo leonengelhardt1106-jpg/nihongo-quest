@@ -27,7 +27,7 @@ function fresh() {
     dojo: {},          // mode -> { best, at }
     achievements: {},  // id -> ts
     inventory: {},     // für Arena (Phase 4)
-    settings: { romaji: 'auto', sound: true, music: true, rate: 0.85, goal: 30, outline: true, updatedAt: 0 },
+    settings: { romaji: 'auto', kbd: 'jp', sound: true, music: true, rate: 0.85, goal: 30, outline: true, updatedAt: 0 },
     updatedAt: 0,
   };
 }
@@ -97,9 +97,15 @@ export function lessonDone(id) { return !!state.lessons[id]?.done; }
 export function recordLesson(id, score, passed) {
   const l = state.lessons[id] || { done: false, best: 0, plays: 0, at: 0 };
   l.plays++; l.best = Math.max(l.best, score); l.at = Date.now();
-  if (passed) l.done = true;
+  if (passed) { l.done = true; delete l.skipped; }
   state.lessons[id] = l;
 }
+// Springen: Lektionen als erledigt (übersprungen) markieren – sie lassen sich jederzeit nachholen
+export function skipLessons(ids) {
+  const t = Date.now();
+  ids.forEach(id => { const l = state.lessons[id]; if (!l?.done) state.lessons[id] = { best: 0, plays: 0, ...(l || {}), done: true, skipped: true, at: t }; });
+}
+export const lessonSkipped = id => !!state.lessons[id]?.skipped;
 
 // ---------- Wiederholung (Leitner-Boxen) ----------
 const BOX_DAYS = [0, 1, 2, 4, 8, 16, 32, 64];
@@ -149,6 +155,8 @@ export function merge(local, remote) {
   for (const id in remote.lessons || {}) {
     const a = out.lessons[id], b = remote.lessons[id];
     out.lessons[id] = !a ? b : { done: a.done || b.done, best: Math.max(a.best, b.best), plays: Math.max(a.plays, b.plays), at: Math.max(a.at, b.at) };
+    // übersprungen nur, solange kein Gerät die Lektion wirklich abgeschlossen hat
+    if (a && (a.skipped || b.skipped) && (a.skipped || !a.done) && (b.skipped || !b.done)) out.lessons[id].skipped = true;
   }
   out.items = { ...(local.items || {}) };
   for (const id in remote.items || {}) {

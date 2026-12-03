@@ -291,6 +291,34 @@ export function startLesson(lesson, done) {
   });
 }
 
+// Einstufungstest zum Springen: Stoff aller Lektionen vor dem Ziel, mind. 80 % → Nachfrage → Sprung
+export function startPlacement(target, skip, onJump, done) {
+  const n = Math.min(40, 20 + Math.floor(skip.length / 6));
+  const place = target.section.title.split(' – ')[0];
+  const intro = { kind: 'note', tag: 'Einstufungstest', title: `✈️ Sprung nach ${place}`, text: `${n} gemischte Aufgaben aus allem vor „${target.chapter.title}“ – Kana, Wörter, Sätze, Kanji und Grammatik.\nMit mindestens 80 % beim ersten Versuch darfst du springen.\n\nTipp: Nicht raten! Wenn du etwas nicht weißt, ist der Sprung (noch) zu früh – das ist völlig okay.` };
+  runSession({
+    queue: [intro, ...buildExam(target.index - 1, n)], requeue: false, section: target.section,
+    onEnd(res, ctl) {
+      if (!res) { S.save(); ctl.close(); done(); return; }
+      const acc = res.graded ? res.firstTry / res.graded : 1, pct = Math.round(acc * 100), passed = acc >= 0.8;
+      const r = reward(passed ? 20 : 5, passed ? 10 : 0);
+      if (!passed) sfx('fail');
+      resultScreen(ctl, {
+        title: passed ? 'Einstufung bestanden!' : 'Noch nicht ganz',
+        sub: passed ? `Willst du wirklich nach ${place} („${target.chapter.title}“) springen? ${skip.length} Lektionen davor werden übersprungen – du kannst sie jederzeit nachholen.`
+          : `Für den Sprung brauchst du 80 % – du hattest ${pct} %. Lerne noch ein Stück weiter und versuche es später nochmal.`,
+        sprite: passed ? 'plane' : 'tamaSad', win: passed,
+        stats: [['Genauigkeit', pct + '%', passed ? 'gold' : ''], ['XP', '+' + r.xp, 'blue'], ['Münzen', '+' + r.coins, 'gold']],
+        extra: [mistakesBlock(res)],
+        buttons: passed
+          ? [['✈️ Ja, wirklich springen!', () => { ctl.close(); onJump(); }, 'green'], ['Nein, doch nicht', () => { ctl.close(); done(); }, 'ghost']]
+          : [['Weiter', () => { ctl.close(); done(); }, 'green']],
+      });
+      afterFx(r);
+    },
+  });
+}
+
 export function startReview(done) {
   const queue = buildReview();
   if (!queue.length) { done(); return; }

@@ -68,7 +68,7 @@ function conjKana(v, cls, f) {
 }
 function conjAdjKana(a, cls, f) {
   if (cls === 'na') return a + { aneg: 'じゃない', apast: 'だった', apastneg: 'じゃなかった', ate: 'で', adv: 'に' }[f];
-  const st = cls === 'ii' ? 'よ' : a.slice(0, -1);
+  const st = cls === 'ii' ? a.slice(0, -2) + 'よ' : a.slice(0, -1);
   return st + { aneg: 'くない', apast: 'かった', apastneg: 'くなかった', ate: 'くて', adv: 'く' }[f];
 }
 // Kana-Ergebnis in Kanji-Schreibweise übertragen (gemeinsames Okurigana-Ende)

@@ -1,5 +1,6 @@
 // Pixel-Partikel mit Bloom: Low-Res-Canvas (1/3), pixelig hochskaliert, additive Mischung → leuchtende Funken
 import { sfx } from './audio.js';
+import { el, spr } from './ui.js';
 
 const PX = 3;
 const GREEN = ['#a7f070', '#38b764', '#73eff7', '#f4f4f4', '#a7f070'];
@@ -170,4 +171,20 @@ export function celebrate(node, { ms = 3600, perfect = false } = {}) {
     ensure();
     setTimeout(launch, R(260, 520));
   })();
+}
+
+// Flug-Animation beim Springen: Himmel, Wolken, Flugzeug mit Kondensstreifen, Ankunft (nur transform/opacity)
+export function flight(from, to, jp, done) {
+  const clouds = [...Array(7)].map((_, i) => el('i.fl-cloud', { style: { top: (6 + i * 13) + '%', width: (56 + (i % 3) * 34) + 'px', height: (14 + (i % 3) * 6) + 'px', animationDuration: (1.5 + (i % 3) * 0.55) + 's', animationDelay: (-i * 0.41) + 's' } }));
+  const ov = el('div.flight',
+    el('div.fl-sky'), ...clouds,
+    el('div.fl-route', el('span', from), el('b', '✈'), el('span', to)),
+    el('div.fl-path', el('div.fl-bob', el('div.fl-trail'), spr('plane', 9))),
+    el('div.fl-land', el('div.jp.fl-jp', jp), el('b', `Willkommen in ${to}!`), el('small.jp.fl-yo', 'ようこそ！')));
+  document.body.append(ov);
+  sfx('fly');
+  requestAnimationFrame(() => ov.classList.add('in'));
+  setTimeout(() => { ov.classList.add('arrive'); sfx('land'); }, 2300);
+  setTimeout(() => { done?.(); ov.classList.add('out'); }, 3600);
+  setTimeout(() => ov.remove(), 4200);
 }

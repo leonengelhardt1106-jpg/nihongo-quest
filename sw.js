@@ -1,6 +1,6 @@
 // Service Worker: macht die App offline nutzbar.
 // WICHTIG: Bei jeder Änderung VERSION erhöhen, sonst sehen Geräte die neue Version nicht.
-const VERSION = 'nq-v5';
+const VERSION = 'nq-v6';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'fonts/dotgothic16-latin.woff2', 'fonts/dotgothic16-latin-ext.woff2',

@@ -150,12 +150,14 @@ export const YAMANASHI = {
 おもしろい|omoshiroi|interessant, lustig|面白い
 むずかしい|muzukashii|schwierig|難しい
 さむい|samui|kalt (Wetter)|寒い
-あたらしい|atarashii|neu|新しい`, [
+あたらしい|atarashii|neu|新しい
+かっこいい|kakkoii|cool, gutaussehend`, [
         ['にほんご|日本語 は むずかしい|難しい です', 'Japanisch ist schwierig.'],
+        ['この くるま|車 は かっこいい です', 'Dieses Auto ist cool.'],
         ['きょう|今日 は さむく|寒く ない です', 'Heute ist es nicht kalt.', ['きょう|今日 は さむく|寒く ありません']],
         ['りょこう|旅行 は たのしい|楽しい です', 'Die Reise macht Spaß.'],
         ['あたらしい|新しい ホテル です', 'Das ist ein neues Hotel.'],
-      ], G.iadj, { conj: 'たのしい さむい むずかしい たかい いい:aneg' }),
+      ], G.iadj, { conj: 'たのしい さむい むずかしい たかい いい かっこいい:aneg' }),
       L('p19c1l2', 'な-Adjektive', `しずか|shizuka|ruhig, leise|静か
 にぎやか|nigiyaka|belebt|賑やか
 ゆうめい|yūmei|berühmt|有名

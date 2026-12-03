@@ -4,8 +4,9 @@ import { SECTIONS, LESSONS } from '../data/course.js';
 import { PREFS } from '../data/prefs.js';
 import * as S from '../store.js';
 import { sfx } from '../audio.js';
-import { el, spr, modal, bar } from '../ui.js';
-import { startLesson, startReview, currentIndex, dueItems } from './lesson.js';
+import { el, spr, modal, bar, toast } from '../ui.js';
+import { startLesson, startReview, startPlacement, currentIndex, dueItems } from './lesson.js';
+import { flight } from '../fx.js';
 import { PREF, regionOf, prefShape, openMap } from './map.js';
 import { sceneBg } from './scene.js';
 
@@ -41,7 +42,7 @@ export function renderPath(root, app) {
     return st === 'later' ? { text: 'Noch nicht erreicht – diese Präfektur kommt in einem späteren Update.' }
       : st === 'done' ? { text: 'Geschafft! Hier kannst du jederzeit wiederholen.', go }
       : st === 'current' ? { text: 'Du bist gerade hier. Weiter so!', go }
-      : { text: 'Bereit – schalte vorher die Präfekturen davor frei.', go };
+      : { text: 'Bereit – schalte vorher die Präfekturen davor frei. Zu leicht? Mit einem Einstufungstest kannst du hierher springen.', go, jump: () => askJump(s.chapters[0].lessons[0], app) };
   };
   const showMap = () => openMap({ statusOf, info, curCode: curSec.pref });
 
@@ -79,14 +80,15 @@ export function renderPath(root, app) {
       el('div.sec-num', `Kapitel ${num} · ${regionOf(region).de}`),
       el('div.sec-jp.jp', sec.jp),
       el('h2', sec.title), el('p', sec.subtitle),
-      el('div.sec-prog', bar(doneCount / secLessons.length), el('small', `${doneCount} / ${secLessons.length}`))));
+      el('div.sec-prog', bar(doneCount / secLessons.length), el('small', `${doneCount} / ${secLessons.length}`)),
+      st === 'ready' && el('button.btn.small.blue.jump-btn', { onclick: e => { e.stopPropagation(); askJump(secLessons[0], app); } }, '✈️ Hierher springen')));
     sec.chapters.forEach((ch, ci) => {
       const chDone = ch.lessons.every(l => S.lessonDone(l.id));
       blocks.push(el('div.chap-head' + (ch.culture ? '.culture' : ''), { 'data-theme': sec.theme }, el('span.chap-n', ch.culture ? '📜' : `Etappe ${ci + 1}`), el('b', ch.title), el('span.jp.chap-jp', ch.jp), chDone && spr('check', 3)));
       const rows = [];
       ch.lessons.forEach(l => {
         const done = S.lessonDone(l.id), open = l.index <= cur, isCur = l.index === cur && !allDone;
-        const state = done ? 'done' : isCur ? 'current' : open ? 'open' : 'locked';
+        const state = done ? 'done' : isCur ? 'current' : open ? 'open' : 'locked', skipped = done && S.lessonSkipped(l.id);
         const face = !open ? spr('lock', 4)
           : l.type === 'test' ? spr('torii', 3)
           : l.type === 'mix' ? spr('star', 4)
@@ -95,7 +97,7 @@ export function renderPath(root, app) {
           : l.type === 'exam' ? el('span.jp.node-ch', '試')
           : el('span.jp.node-ch', glyph(l));
         const perfect = done && S.state.lessons[l.id]?.best === 100;
-        const btn = el(`button.node.${state}.t-${l.type}`, { onclick: () => popup(l, state, app, num), 'aria-label': l.title }, face);
+        const btn = el(`button.node.${state}.t-${l.type}${skipped ? '.skipped' : ''}`, { onclick: () => popup(l, state, app, num), 'aria-label': l.title }, face, skipped && el('span.skip-badge', '✈'));
         const off = OFFSETS[n % OFFSETS.length];
         const row = el('div.node-row', { style: { transform: `translateX(${off}px)` } },
           isCur && el('div.start-bubble', 'START'), isCur && el('div.node-glow'), btn, perfect && el('span.crown', spr('star', 2)),
@@ -183,15 +185,44 @@ function popup(l, state, app, num) {
   let close;
   const go = () => { close(); startLesson(l, () => app.refresh()); };
   const chips = l.new ? l.new.map(id => KANA[id].char) : l.type === 'kanji' ? [...l.kanji] : (l.words || []).map(w => w[0]);
+  const skipped = state === 'done' && S.lessonSkipped(l.id);
+  const first = l.chapter.lessons[0], jumpTarget = state === 'locked' && first.index > currentIndex() ? first : null;
   const body = el('div.lesson-pop.theme-' + l.section.theme,
     el('small', `Kapitel ${num} · ${l.section.jp} · ${l.chapter.title} · Feld ${pos}/${l.chapter.lessons.length}`),
     el('h2', l.title),
     el('div.tag', kind),
     el('p', desc),
     chips.length > 0 && el('div.chips', chips.slice(0, 16).map(c => el('span.chip.jp', c)), chips.length > 16 && el('span.chip', `+${chips.length - 16}`)),
-    best != null && el('p.small', `Bestes Ergebnis: ${best} %`),
+    best != null && !skipped && el('p.small', `Bestes Ergebnis: ${best} %`),
+    skipped && el('p.small', '✈️ Übersprungen – hier kannst du die Lektion jederzeit nachholen.'),
     state === 'locked'
-      ? el('p.locked-note', '🔒 Schließe zuerst die Felder darunter ab.')
-      : el('button.btn.wide.' + (state === 'done' ? 'blue' : 'green'), { onclick: go }, state === 'done' ? 'Wiederholen (+XP)' : 'Los!'));
+      ? [el('p.locked-note', '🔒 Schließe zuerst die Felder darunter ab.'),
+        jumpTarget && el('div.jump-box', el('p.small', `Zu leicht? Mach einen Einstufungstest über alles davor – mit 80 % kannst du direkt zur Etappe „${jumpTarget.chapter.title}“ springen.`),
+          el('button.btn.wide.blue', { onclick: () => { close(); askJump(jumpTarget, app); } }, '✈️ Hierher springen'))]
+      : el('button.btn.wide.' + (state === 'done' ? 'blue' : 'green'), { onclick: go }, skipped ? 'Nachholen (+XP)' : state === 'done' ? 'Wiederholen (+XP)' : 'Los!'));
   close = modal(body, { sheet: true });
+}
+
+// ---------- Springen: Einstufungstest → Nachfrage → Flug ----------
+function askJump(target, app) {
+  const cur = currentIndex();
+  const skip = LESSONS.slice(cur, target.index).filter(l => !S.lessonDone(l.id));
+  if (!skip.length) { toast('Hier bist du schon!'); return; }
+  sfx('click');
+  let close;
+  const place = target.section.title.split(' – ')[0];
+  const body = el('div.lesson-pop.jump-pop.theme-' + target.section.theme,
+    el('small', 'Springen'),
+    el('h2', `✈️ Nach ${place}`),
+    el('p', `Ziel: Etappe „${target.chapter.title}“. Dafür würdest du ${skip.length} Lektionen überspringen.`),
+    el('p.small', 'So geht’s: Du machst einen Einstufungstest über alles, was davor kommt. Mit mindestens 80 % darfst du springen – vorher fragen wir dich nochmal, ob du wirklich willst. Übersprungene Lektionen kannst du jederzeit nachholen.'),
+    el('button.btn.wide.green', { onclick: () => { close(); startPlacement(target, skip, () => doJump(target, skip, app), () => app.refresh(true)); } }, 'Einstufungstest starten'),
+    el('button.btn.wide.ghost', { onclick: () => close() }, 'Abbrechen'));
+  close = modal(body, { sheet: true });
+}
+function doJump(target, skip, app) {
+  const from = LESSONS[currentIndex()].section;
+  S.skipLessons(skip.map(l => l.id));
+  S.save();
+  flight(from.title.split(' – ')[0], target.section.title.split(' – ')[0], target.section.jp, () => app.refresh());
 }

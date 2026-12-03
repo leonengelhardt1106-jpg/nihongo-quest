@@ -46,6 +46,7 @@ export function renderProfile(root, app) {
   const seg = (key, opts) => el('div.seg.small', opts.map(([v, l]) => el('button' + (st[key] === v ? '.on' : ''), { onclick: () => { S.setSetting(key, v); sfx('click'); app.refresh(true); } }, l)));
   root.append(el('h3.tbl-title', 'Einstellungen'), el('div.card.settings',
     setRow('Romaji (Lautschrift)', seg('romaji', [['auto', 'Auto'], ['on', 'An'], ['off', 'Aus']]), 'Auto: in den ersten Abschnitten sichtbar, später aus.'),
+    setRow('Tastatur', seg('kbd', [['jp', 'Japanisch'], ['romaji', 'Romaji']]), 'Romaji: ohne japanische Tastatur lernen – du tippst z. B. „kakkoii“ statt かっこいい. Aufgaben, bei denen es um die Schreibweise geht, werden dann zur Auswahl. Romaji werden aber immer akzeptiert.'),
     setRow('Tagesziel', seg('goal', [[10, '10'], [20, '20'], [30, '30'], [50, '50 XP']])),
     setRow('Soundeffekte', seg('sound', [[true, 'An'], [false, 'Aus']])),
     setRow('Pixel-Umrandung', seg('outline', [[true, 'An'], [false, 'Aus']]), 'Dünne schwarze Kontur um alle Figuren.'),

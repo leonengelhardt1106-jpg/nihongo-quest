@@ -146,10 +146,12 @@ Nutzer: „Mach erstmal alles geplantes zuende … alle phasen und alles was ich
 Reihenfolge / Stand:
 1. ✅ Dojo-Bildschirm (js/screens/dojo.js), Übungen js/drill.js (dmc/dtype, canon-Romaji), Tabs Lernpfad/Dojo/Wörter/Profil, kana.js+soon.js gelöscht, sw.js nq-v5, CSS.
 2. ✅ Schreiben: js/draw.js (Kind 'draw', Modi watch/trace/free, Strichprüfung Form/Richtung/Reihenfolge), Daten js/data/strokes.js aus KanjiVG (CC BY-SA 3.0, Skript scratchpad/strokes.mjs – bei neuen Kanji neu ausführen: `node strokes.mjs kj-src.txt` mit cat course.js dojo.js > kj-src.txt). Dojo-Modus „Zeichnen“ + „Schreiben üben“ in Kanji-/Kana-Detail.
-3. ⏳ Test scratchpad/dojotest.js (alle Modi × Kombis) → Fehler fixen → commit/push wip-dojo.
-4. Offen: Kana-Lektionen im Pfad: Nachfahren (trace) neuer Zeichen; Profil: KanjiVG-Hinweis; Erfolg „Pinsel“ (extra.draw).
-5. Offen: Grammatik-Engine (Verb-/Adjektiv-Konjugation, Übung 'conj') + Inhalte Präfekturen 4–8 (Shizuoka, Yamanashi, Aichi, Kyoto, Nara = N5 komplett) mit Kanji-Lektionen (Typ 'kanji': neue Kanji ansehen+nachfahren+Bedeutung/Lesung) + Kultur; danach N4 (9–18) soweit möglich.
+3. ✅ Dojo getestet (scratchpad/dojotest.js, 108 Läufe, 0 Fehler).
+4. Teilweise: Kana-Lektionen mit Nachfahren ✅; offen: Profil KanjiVG-Hinweis, Erfolge „Pinsel“ (extra.draw) + „N5 bestanden“.
+5. ✅ N5 komplett: js/grammar.js (conjugate, Kind 'conj'), js/data/grammar.js (GVERBS/GADJ/GALL), js/data/course2.js (Shizuoka p22, Yamanashi p19, Aichi p23, Kyoto p26, Nara p29 + N5-Probeprüfung p29n5, alle 99 N5-Kanji, Kultur). Pfadtest scratchpad/pathtest.js (`node pathtest.js p p22 p29`, Ausgabe path.log).
+   ⏳ N4 (Präfekturen 9–18) als js/data/course3.js: Osaka 27 (einfache Form, と思う), Hyōgo 28 (たことがある, たり), Hiroshima 34 (ので/から), Okayama 33 (あげる/くれる/もらう), Fukuoka 40 (Potential), Kumamoto 43 (なければ), Ōita 44 (たら/ば/と), Miyazaki 45 (そう/よう), Kagoshima 46 (Volitional/つもり), Okinawa 47 (てしまう/ておく/てみる) + N4-Prüfung; ~165 N4-Kanji in dojo.js + strokes.mjs neu.
 6. Offen: Musik (Chiptune-Sequencer, japanische Tonleitern + gemeinfreie Lieder, Schalter in Einstellungen, leiser bei Sprachausgabe).
 7. Offen: Lernzeit-Schätzung (in PLAN + Nutzerbericht), alles testen, auf main mergen, pushen, Bericht.
-8. NEU (Nutzerwunsch): **Romaji statt jap. Tastatur** überall erlauben (z. B. „kakkoii“ für かっこいい; auch Sätze, Katakana-Ziel, Kanji-Ziel über Lesung). Einstellung „Romaji-Eingabe erlauben“ (Standard an).
-9. NEU (Nutzerwunsch): **Springen** zu späterem Kapitel/Etappe: Knopf im Pfad-Popup (gesperrte Felder) + Karte → Einstufungstest (Stoff davor, ~20 Fragen, ≥ 80 %) → Bestätigung („wirklich springen?“) → alles davor als geschafft markieren (skipped) → **Flugzeug-Animation** (nur transform/opacity) → zum Ziel scrollen.
+8. ✅ Romaji-Eingabe: engine.js canon/romajiOk/romajiLines/noKbd/NOKBD, api.swap; Einstellung settings.kbd 'jp'|'romaji' (Profil „Tastatur“). Romaji zählen in Wort-/Satz-/Zahl-/Uhrzeit-/Lesungs-Aufgaben; wo es um die Schreibweise geht (Kana-Zeichen, Schreiben/Umschreiben) → Knopf „Stattdessen auswählen“ bzw. im Romaji-Modus automatisch Auswahl (drill.js dtypeMc mit Beinahe-Fehlern). Test scratchpad/romatest.js.
+9. ✅ Springen: path.js askJump/doJump (Popup gesperrter Felder, Banner-Knopf, Karte „✈️ Springen“), lesson.js startPlacement (buildExam, ≥ 80 %, Nachfrage), store.js skipLessons/lessonSkipped (+merge), fx.js flight() + CSS .flight. Test scratchpad/jumptest.js.
+
