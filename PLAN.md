@@ -155,3 +155,24 @@ Reihenfolge / Stand:
 8. ✅ Romaji-Eingabe: engine.js canon/romajiOk/romajiLines/noKbd/NOKBD, api.swap; Einstellung settings.kbd 'jp'|'romaji' (Profil „Tastatur“). Romaji zählen in Wort-/Satz-/Zahl-/Uhrzeit-/Lesungs-Aufgaben; wo es um die Schreibweise geht (Kana-Zeichen, Schreiben/Umschreiben) → Knopf „Stattdessen auswählen“ bzw. im Romaji-Modus automatisch Auswahl (drill.js dtypeMc mit Beinahe-Fehlern). Test scratchpad/romatest.js.
 9. ✅ Springen: path.js askJump/doJump (Popup gesperrter Felder, Banner-Knopf, Karte „✈️ Springen“), lesson.js startPlacement (buildExam, ≥ 80 %, Nachfrage), store.js skipLessons/lessonSkipped (+merge), fx.js flight() + CSS .flight. Test scratchpad/jumptest.js.
 
+
+## ⏸ PAUSE (Nutzerwunsch) – Stand beim Anhalten
+Nutzer: „Mach erstmal Schluss … nicht bis N1, lass es beim aktuellen Stand. Sobald es weitergehen soll, sag ich Bescheid. Feinschliff kommt auch erst dann.“
+→ Erst weitermachen, wenn der Nutzer es sagt. Dann Reihenfolge:
+1. **N4 fertig einbinden** (Inhalt ist geschrieben, aber NOCH NICHT im Kurs!):
+   - js/data/course3.js: OSAKA p27, HYOGO p28, HIROSHIMA p34, OKAYAMA p33, FUKUOKA p40, NAGASAKI p42, KUMAMOTO p43, OITA p44, KAGOSHIMA p46, OKINAWA p47 (+ N4-Prüfung p47n4), Export N4_PREFS. Reihenfolge = Route in prefs.js (Miyazaki 45 kommt erst NACH Okinawa → N3).
+   - Fehlt noch: `CULTURE3` (Kultur-Etappen für 27, 28, 34, 33, 40, 42, 43, 44, 46, 47 – Format wie CULTURE2 in course2.js, Sprites nur: torii tama coin flame star sword kappa fuji tree lantern tower plane wave heart).
+   - In course.js einbinden wie N5_PREFS (…N4_PREFS.map(p => ({ ...p, chapters: [...p.chapters, cultureChapter] }))), sw.js FILES + VERSION erhöhen.
+   - Prüfskript schreiben: alle conj-Verben in GALL (js/data/grammar.js) vorhanden? (fehlen vermutlich u. a. いのる おる ひく わける やく かさねる くばる そめる うける おちる まにあう はれる ほす さわる きめる かよう とおる ふむ しかる ほめる かける はる ならべる もどる), alle KL-Kanji in KANJI, keine doppelten IDs.
+   - N4-Kanji (159, Gruppen „N4 · …“ in js/data/dojo.js – schon drin und im Dojo sichtbar) → Strichdaten: `cat js/data/course*.js js/data/dojo.js > kj-src.txt; node strokes.mjs kj-src.txt` (scratchpad; ggf. Skript neu schreiben: KanjiVG von raw.githubusercontent.com).
+   - Neue Grammatikformen in js/grammar.js sind fertig + getestet (nakereba naide tari temo nagara sugiru takoto teshimau teoku temiru sou; Adjektiv asou asugi aba).
+   - Danach pathtest p27…p47.
+2. Musik (Chiptune + gemeinfreie Lieder), Profil: KanjiVG-Hinweis, Erfolge „Pinsel“/„N5 bestanden“.
+3. N3 → N1 (Präfekturen ab Miyazaki 45 nach Norden bis Hokkaidō + Endboss N1).
+4. Feinschliff (Nutzer beauftragt separat, Max-Aufwand).
+
+Lernzeit-Schätzung (für den Bericht): bei ~30–45 Min./Tag
+- N5 (bis Nara, jetzt komplett in der App): ca. 4–6 Monate
+- N4: + ca. 5–7 Monate → ca. 1 Jahr gesamt
+- N3: + ca. 8–12 Monate · N2: + ca. 1–1,5 Jahre · N1: + ca. 1,5–2 Jahre
+- → fließend (N1) realistisch 4–5 Jahre bei täglicher Übung; Gesprächsfähigkeit im Alltag nach ~1–1,5 Jahren.

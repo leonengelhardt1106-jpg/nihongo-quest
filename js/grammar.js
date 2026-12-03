@@ -30,6 +30,31 @@ export const VFORMS = {
   tara: ['Konditional 〜たら', 'wenn / nachdem …'],
   pass: ['Passiv (〜れる / 〜られる)', 'wird … (getan)'],
   caus: ['Kausativ (〜せる / 〜させる)', 'lässt / bringt jemanden dazu …'],
+  nakereba: ['muss (〜なければ)', '〜なければ ならない = muss … tun'],
+  naide: ['〜ないで', '〜ないで ください = bitte nicht …'],
+  tari: ['〜たり', '〜たり 〜たり する = u. a. … und … tun'],
+  temo: ['〜ても', 'auch wenn …; 〜ても いい = darf …'],
+  nagara: ['〜ながら', 'während (gleichzeitig) …'],
+  sugiru: ['〜すぎる', 'zu viel …'],
+  takoto: ['〜たことがある', 'hat schon einmal … getan'],
+  teshimau: ['〜てしまう', '… komplett / leider …'],
+  teoku: ['〜ておく', 'im Voraus … (vorbereitend)'],
+  temiru: ['〜てみる', '… (aus)probieren'],
+  sou: ['〜そう (Verb)', 'sieht aus, als ob gleich …'],
+};
+// Abgeleitete Formen: [Grundform, Umwandlung, Regel]
+const DERIVED = {
+  nakereba: ['nai', s => s.replace(/ない$/, 'なければ'), 'ない-Form: ない → なければ (+ ならない / いけない = muss).'],
+  naide: ['nai', s => s + 'で', 'ない-Form + で (+ ください = bitte nicht).'],
+  tari: ['ta', s => s + 'り', 'た-Form + り (zwei oder mehr Beispiele, am Ende する).'],
+  temo: ['te', s => s + 'も', 'て-Form + も.'],
+  nagara: ['masu', s => s.replace(/ます$/, 'ながら'), 'ます-Stamm (ます weg) + ながら.'],
+  sugiru: ['masu', s => s.replace(/ます$/, 'すぎる'), 'ます-Stamm (ます weg) + すぎる.'],
+  takoto: ['ta', s => s + 'ことがある', 'た-Form + ことがある.'],
+  teshimau: ['te', s => s + 'しまう', 'て-Form + しまう.'],
+  teoku: ['te', s => s + 'おく', 'て-Form + おく.'],
+  temiru: ['te', s => s + 'みる', 'て-Form + みる.'],
+  sou: ['masu', s => s.replace(/ます$/, 'そう'), 'ます-Stamm (ます weg) + そう.'],
 };
 export const AFORMS = {
   aneg: ['verneint (〜くない / 〜じゃない)', 'ist nicht …'],
@@ -37,12 +62,16 @@ export const AFORMS = {
   apastneg: ['verneinte Vergangenheit (〜くなかった / 〜じゃなかった)', 'war nicht …'],
   ate: ['て-Form (〜くて / 〜で)', 'verbindet: „… und …“'],
   adv: ['Adverb (〜く / 〜に)', 'z. B. はやく = schnell (Art und Weise)'],
+  asou: ['〜そう (Adjektiv)', 'sieht … aus'],
+  asugi: ['〜すぎる (Adjektiv)', 'zu …'],
+  aba: ['〜ければ / 〜なら', 'wenn (es) … ist'],
 };
 export const CLASS_DE = { u: 'Gruppe 1 (u-Verb)', ru: 'Gruppe 2 (る-Verb)', suru: 'unregelmäßig (する)', kuru: 'unregelmäßig (くる)', iku: 'Gruppe 1 – Sonderfall いく', aru: 'Gruppe 1 – Sonderfall ある', i: 'い-Adjektiv', na: 'な-Adjektiv', ii: 'い-Adjektiv – Sonderfall いい' };
 
 // Verb in Kana konjugieren
 function conjKana(v, cls, f) {
   if (f === 'dict') return v;
+  if (DERIVED[f]) return DERIVED[f][1](conjKana(v, cls, DERIVED[f][0]));
   if (cls === 'suru' || cls === 'kuru') {
     const base = v.slice(0, -2), k = cls === 'kuru';
     const m = {
@@ -67,9 +96,9 @@ function conjKana(v, cls, f) {
   }[f];
 }
 function conjAdjKana(a, cls, f) {
-  if (cls === 'na') return a + { aneg: 'じゃない', apast: 'だった', apastneg: 'じゃなかった', ate: 'で', adv: 'に' }[f];
+  if (cls === 'na') return a + { aneg: 'じゃない', apast: 'だった', apastneg: 'じゃなかった', ate: 'で', adv: 'に', asou: 'そう', asugi: 'すぎる', aba: 'なら' }[f];
   const st = cls === 'ii' ? a.slice(0, -2) + 'よ' : a.slice(0, -1);
-  return st + { aneg: 'くない', apast: 'かった', apastneg: 'くなかった', ate: 'くて', adv: 'く' }[f];
+  return st + { aneg: 'くない', apast: 'かった', apastneg: 'くなかった', ate: 'くて', adv: 'く', asou: cls === 'ii' ? 'さそう' : 'そう', asugi: 'すぎる', aba: 'ければ' }[f];
 }
 // Kana-Ergebnis in Kanji-Schreibweise übertragen (gemeinsames Okurigana-Ende)
 function toKanji(kana, kanji, res, cls) {
@@ -95,9 +124,10 @@ function rule(word, f) {
   const head = `${kana} = ${CLASS_DE[cls]}.`;
   if (f in AFORMS) {
     if (cls === 'na') return [head, 'な-Adjektive verhalten sich wie Nomen: きれい → きれいじゃない (nicht schön), きれいだった (war schön), きれいで (schön und …), きれいに (schön, Adverb).'];
-    if (cls === 'ii') return [head, 'いい wird beim Konjugieren zu よ-: よくない, よかった, よくて, よく.'];
-    return [head, 'い-Adjektive: い weg + くない (nicht), かった (war), くなかった (war nicht), くて (und), く (Adverb). Höflich einfach です anhängen.'];
+    if (cls === 'ii') return [head, 'いい wird beim Konjugieren zu よ-: よくない, よかった, よくて, よく, よさそう, よければ.'];
+    return [head, 'い-Adjektive: い weg + くない (nicht), かった (war), くなかった (war nicht), くて (und), く (Adverb), そう (sieht … aus), すぎる (zu …), ければ (wenn). Höflich einfach です anhängen.'];
   }
+  if (DERIVED[f]) return [...rule(word, DERIVED[f][0]), DERIVED[f][2]];
   if (cls === 'ru') return [head, 'る-Verben: る weg und Endung anhängen – たべる → たべます, たべない, たべて, たべた, たべられる.', 'Erkennen: endet auf -iru/-eru (aber Achtung, manche -iru/-eru sind u-Verben: かえる, はいる, はしる, しる, きる (schneiden)).'];
   if (cls === 'suru' || cls === 'kuru') return [head, 'Nur zwei Verben sind unregelmäßig: する (します, しない, して, した, できる) und くる (きます, こない, きて, きた, こられる).'];
   const lines = [head];

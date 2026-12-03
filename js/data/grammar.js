@@ -64,6 +64,12 @@ const V = `あう|au|treffen|会う|u
 わかる|wakaru|verstehen|分かる|u
 わたる|wataru|überqueren|渡る|u
 わらう|warau|lachen|笑う|u
+ならぶ|narabu|Schlange stehen|並ぶ|u
+こまる|komaru|in Schwierigkeiten sein|困る|u
+みがく|migaku|putzen (Zähne)|磨く|u
+ひかる|hikaru|leuchten|光る|u
+はこぶ|hakobu|tragen, transportieren|運ぶ|u
+とどく|todoku|ankommen (Paket)|届く|u
 あける|akeru|öffnen|開ける|ru
 あげる|ageru|geben (an andere)||ru
 あびる|abiru|(Dusche) nehmen|浴びる|ru
@@ -99,6 +105,7 @@ const V = `あう|au|treffen|会う|u
 みる|miru|sehen, ansehen|見る|ru
 やめる|yameru|aufhören|辞める|ru
 わすれる|wasureru|vergessen|忘れる|ru
+おくれる|okureru|sich verspäten|遅れる|ru
 する|suru|machen, tun||suru
 くる|kuru|kommen|来る|kuru
 もってくる|motte kuru|mitbringen|持って来る|kuru

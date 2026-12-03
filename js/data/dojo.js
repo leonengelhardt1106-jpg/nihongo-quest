@@ -1,4 +1,4 @@
-// Dojo-Daten: N5-Kanji (Bedeutung, On-/Kun-Lesung) und Extra-Wörter je Schrift.
+// Dojo-Daten: N5- und N4-Kanji (Bedeutung, On-/Kun-Lesung) und Extra-Wörter je Schrift.
 // Kanji-Zeile: 'Kanji|Bedeutung|On (Katakana, ・-getrennt)|Kun (Hiragana, Punkt = Okurigana-Grenze)'
 const K = {
   'Zahlen & Geld': `一|eins|イチ・イツ|ひと・ひと.つ
@@ -100,6 +100,165 @@ const K = {
 白|weiß|ハク|しろ・しろ.い
 電|Elektrizität|デン|
 車|Auto; Wagen|シャ|くるま`,
+  'N4 · Familie & Leute': `家|Haus; Familie|カ・ケ|いえ・うち
+族|Stamm; Familie|ゾク|
+親|Eltern; vertraut|シン|おや・した.しい
+兄|älterer Bruder|ケイ・キョウ|あに
+弟|jüngerer Bruder|ダイ・テイ|おとうと
+姉|ältere Schwester|シ|あね
+妹|jüngere Schwester|マイ|いもうと
+私|ich; privat|シ|わたし
+自|selbst|ジ・シ|みずか.ら
+者|Person (…-er)|シャ|もの
+員|Mitglied; Angestellter|イン|
+主|Herr; Haupt-|シュ|ぬし・おも
+医|Medizin; Arzt|イ|`,
+  'N4 · Zeit & Jahreszeiten': `春|Frühling|シュン|はる
+夏|Sommer|カ|なつ
+秋|Herbst|シュウ|あき
+冬|Winter|トウ|ふゆ
+朝|Morgen|チョウ|あさ
+昼|Mittag; Tag|チュウ|ひる
+夕|Abend|セキ|ゆう
+夜|Nacht|ヤ|よる・よ
+早|früh; schnell|ソウ|はや.い
+曜|Wochentag|ヨウ|
+代|Zeitalter; Gebühr; Ersatz|ダイ・タイ|か.わる
+世|Welt; Generation|セ・セイ|よ
+界|Welt; Grenze|カイ|`,
+  'N4 · Orte & Gebäude': `地|Erde; Ort|チ・ジ|
+場|Platz; Ort|ジョウ|ば
+町|Stadt (klein)|チョウ|まち
+市|Stadt; Markt|シ|いち
+県|Präfektur|ケン|
+京|Hauptstadt|キョウ・ケイ|
+田|Reisfeld|デン|た
+野|Feld; Wildnis|ヤ|の
+海|Meer|カイ|うみ
+院|Institut; Tempel|イン|
+館|Gebäude; Halle|カン|
+堂|Halle|ドウ|
+屋|Laden; Dach|オク|や
+室|Raum, Zimmer|シツ|
+台|Sockel; Zählwort Maschinen|ダイ・タイ|
+図|Plan; Zeichnung|ズ・ト|はか.る
+公|öffentlich|コウ|おおやけ
+建|bauen|ケン|た.てる`,
+  'N4 · Bewegung & Reise': `動|bewegen|ドウ|うご.く
+運|tragen; Glück|ウン|はこ.ぶ
+転|rollen; drehen|テン|ころ.ぶ
+走|rennen|ソウ|はし.る
+歩|gehen (zu Fuß)|ホ|ある.く
+起|aufstehen|キ|お.きる
+着|ankommen; anziehen|チャク|き.る・つ.く
+帰|zurückkehren|キ|かえ.る
+送|schicken|ソウ|おく.る
+止|anhalten|シ|と.まる・と.める
+急|eilig; plötzlich|キュウ|いそ.ぐ
+通|durchgehen; pendeln|ツウ|とお.る・かよ.う
+去|vergehen; verlassen|キョ・コ|さ.る
+待|warten|タイ|ま.つ
+旅|Reise|リョ|たび`,
+  'N4 · Denken & Lernen': `思|denken|シ|おも.う
+考|überlegen|コウ|かんが.える
+知|wissen|チ|し.る
+使|benutzen|シ|つか.う
+作|machen|サク・サ|つく.る
+持|halten; haben|ジ|も.つ
+開|öffnen|カイ|あ.く・あ.ける・ひら.く
+始|anfangen|シ|はじ.まる・はじ.める
+終|enden|シュウ|お.わる
+集|sammeln|シュウ|あつ.まる・あつ.める
+習|lernen (bei jdm.)|シュウ|なら.う
+教|lehren|キョウ|おし.える
+勉|sich anstrengen|ベン|
+研|schleifen; forschen|ケン|
+究|erforschen|キュウ|
+試|versuchen|シ|ため.す
+験|Prüfung; Wirkung|ケン|
+答|Antwort|トウ|こた.える
+問|Frage; Problem|モン|と.う
+題|Thema; Titel|ダイ|
+質|Qualität; Frage|シツ|
+説|erklären|セツ|と.く
+用|benutzen; Angelegenheit|ヨウ|もち.いる
+注|gießen; Achtung|チュウ|そそ.ぐ`,
+  'N4 · Arbeit & Handel': `仕|dienen|シ|つか.える
+事|Sache; Angelegenheit|ジ|こと
+業|Geschäft; Branche|ギョウ|
+工|Handwerk; Bau|コウ・ク|
+品|Ware; Qualität|ヒン|しな
+物|Ding|ブツ・モツ|もの
+売|verkaufen|バイ|う.る
+料|Gebühr; Material|リョウ|
+計|messen; planen|ケイ|はか.る
+銀|Silber|ギン|
+借|leihen (sich)|シャク|か.りる
+貸|verleihen|タイ|か.す
+発|aufbrechen; ausstoßen|ハツ|
+特|besonders|トク|`,
+  'N4 · Essen & Natur': `飯|Mahlzeit; Reis|ハン|めし
+肉|Fleisch|ニク|
+魚|Fisch|ギョ|さかな・うお
+牛|Rind|ギュウ|うし
+鳥|Vogel|チョウ|とり
+犬|Hund|ケン|いぬ
+茶|Tee|チャ・サ|
+味|Geschmack|ミ|あじ
+風|Wind; Stil|フウ・フ|かぜ
+洋|Ozean; westlich|ヨウ|
+光|Licht|コウ|ひか.る・ひかり`,
+  'N4 · Farben & Eigenschaften': `赤|rot|セキ|あか・あか.い
+青|blau|セイ|あお・あお.い
+黒|schwarz|コク|くろ・くろ.い
+色|Farbe|ショク・シキ|いろ
+強|stark|キョウ|つよ.い
+重|schwer; wichtig|ジュウ|おも.い
+軽|leicht (Gewicht)|ケイ|かる.い
+多|viel|タ|おお.い
+少|wenig|ショウ|すく.ない・すこ.し
+近|nah|キン|ちか.い
+広|weit; breit|コウ|ひろ.い
+低|niedrig|テイ|ひく.い
+明|hell|メイ|あか.るい
+暗|dunkel|アン|くら.い
+暑|heiß (Wetter)|ショ|あつ.い
+寒|kalt (Wetter)|カン|さむ.い
+真|wahr; Mitte|シン|ま
+正|richtig|セイ・ショウ|ただ.しい
+悪|schlecht|アク|わる.い
+楽|Freude; Musik|ガク・ラク|たの.しい
+無|nichts; ohne|ム・ブ|な.い
+有|haben; existieren|ユウ|あ.る
+不|un-, nicht|フ・ブ|
+同|gleich|ドウ|おな.じ
+別|getrennt; anders|ベツ|わか.れる`,
+  'N4 · Kultur & Medien': `文|Satz; Schrift|ブン・モン|ふみ
+字|Schriftzeichen|ジ|
+漢|China (Han)|カン|
+英|England; Englisch|エイ|
+映|spiegeln; projizieren|エイ|うつ.る
+画|Bild; Strich|ガ・カク|
+写|abbilden; kopieren|シャ|うつ.す
+音|Ton; Klang|オン|おと
+歌|Lied; singen|カ|うた・うた.う
+紙|Papier|シ|かみ
+服|Kleidung|フク|`,
+  'N4 · Körper & Geist': `体|Körper|タイ|からだ
+心|Herz; Geist|シン|こころ
+力|Kraft|リョク・リキ|ちから
+病|Krankheit|ビョウ|やまい
+死|Tod; sterben|シ|し.ぬ
+頭|Kopf|トウ・ズ|あたま
+顔|Gesicht|ガン|かお
+声|Stimme|セイ|こえ
+意|Sinn; Absicht|イ|
+元|Ursprung|ゲン・ガン|もと
+理|Vernunft; Logik|リ|
+度|Grad; Mal|ド|たび
+以|ab; mit (…)|イ|
+方|Richtung; Art; Person|ホウ|かた
+切|schneiden|セツ|き.る`,
 };
 
 export const KANJI_GROUPS = Object.keys(K);
