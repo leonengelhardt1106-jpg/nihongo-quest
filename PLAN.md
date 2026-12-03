@@ -140,3 +140,14 @@ Offen (Reihenfolge):
 2. app.js: TABS = Lernpfad, Dojo (道), Wörter (辞), Profil; alte Tab-Werte arena/kana/kanji → 'dojo'. soon.js + kana.js löschen.
 3. sw.js: VERSION 'nq-v5', FILES: + js/data/dojo.js, js/screens/dojo.js, − soon.js, kana.js. CSS: Kanji-Gitter, Schrift-Chips, Romaji-Input; .theme-arena/.boss-list weg.
 4. Playwright-Test (alle Modi × Schriften-Kombis, 0 JS-Fehler), Screenshots prüfen, dann auf main mergen + pushen, Nutzer kurz auf Deutsch berichten.
+
+## AUFTRAG RUNDE 4 (nach Limit-Reset, Nutzer ist unterwegs – selbstständig weiterarbeiten!)
+Nutzer: „Mach erstmal alles geplantes zuende … alle phasen und alles was ich brauche um japanisch zu meistern. am ende … estimate wie lange ich brauche (Jahr o. ä.). Ich möchte ausschließlich mit der website/dem game japanisch lernen, also muss alles wichtige dabei sein. Schreib lessons braucht man auch.“ Feinschliff macht der Nutzer später separat (Max-Aufwand). Zwischendurch **Screenshots per SendUserFile** schicken.
+Reihenfolge / Stand:
+1. ✅ Dojo-Bildschirm (js/screens/dojo.js), Übungen js/drill.js (dmc/dtype, canon-Romaji), Tabs Lernpfad/Dojo/Wörter/Profil, kana.js+soon.js gelöscht, sw.js nq-v5, CSS.
+2. ✅ Schreiben: js/draw.js (Kind 'draw', Modi watch/trace/free, Strichprüfung Form/Richtung/Reihenfolge), Daten js/data/strokes.js aus KanjiVG (CC BY-SA 3.0, Skript scratchpad/strokes.mjs – bei neuen Kanji neu ausführen: `node strokes.mjs kj-src.txt` mit cat course.js dojo.js > kj-src.txt). Dojo-Modus „Zeichnen“ + „Schreiben üben“ in Kanji-/Kana-Detail.
+3. ⏳ Test scratchpad/dojotest.js (alle Modi × Kombis) → Fehler fixen → commit/push wip-dojo.
+4. Offen: Kana-Lektionen im Pfad: Nachfahren (trace) neuer Zeichen; Profil: KanjiVG-Hinweis; Erfolg „Pinsel“ (extra.draw).
+5. Offen: Grammatik-Engine (Verb-/Adjektiv-Konjugation, Übung 'conj') + Inhalte Präfekturen 4–8 (Shizuoka, Yamanashi, Aichi, Kyoto, Nara = N5 komplett) mit Kanji-Lektionen (Typ 'kanji': neue Kanji ansehen+nachfahren+Bedeutung/Lesung) + Kultur; danach N4 (9–18) soweit möglich.
+6. Offen: Musik (Chiptune-Sequencer, japanische Tonleitern + gemeinfreie Lieder, Schalter in Einstellungen, leiser bei Sprachausgabe).
+7. Offen: Lernzeit-Schätzung (in PLAN + Nutzerbericht), alles testen, auf main mergen, pushen, Bericht.

@@ -4,26 +4,24 @@ import { sfx, unlockAudio, audioPaused, pauseMinutesLeft, resumeAudio, onAudioPa
 import { autoSync, onStatus, getConfig } from './sync.js';
 import { el, clear, spr, toast, confirmBox } from './ui.js';
 import { renderPath } from './screens/path.js';
-import { renderKana } from './screens/kana.js';
+import { renderDojo } from './screens/dojo.js';
 import { renderProfile } from './screens/profile.js';
 import { renderWords } from './screens/words.js';
-import { renderArena, renderKanji } from './screens/soon.js';
 
 const TABS = [
   ['path', 'Lernpfad', () => spr('torii', 2), renderPath],
-  ['arena', 'Arena', () => spr('sword', 3), renderArena],
-  ['kana', 'Kana', () => el('span.tab-glyph.jp', 'あ'), renderKana],
+  ['dojo', 'Dojo', () => el('span.tab-glyph.jp', '道'), renderDojo],
   ['words', 'Wörter', () => el('span.tab-glyph.jp', '辞'), renderWords],
-  ['kanji', 'Kanji', () => el('span.tab-glyph.jp', '漢'), renderKanji],
   ['profile', 'Profil', () => spr('tama', 2), renderProfile],
 ];
+const OLD_TABS = { arena: 'dojo', kana: 'dojo', kanji: 'dojo' };
 
 const main = document.getElementById('main');
 const head = document.getElementById('top');
 const nav = document.getElementById('tabs');
 
 const app = {
-  tab: (() => { try { return localStorage.getItem('nq-tab') || 'path'; } catch { return 'path'; } })(),
+  tab: (() => { try { const t = localStorage.getItem('nq-tab') || 'path'; return OLD_TABS[t] || t; } catch { return 'path'; } })(),
   pathScrolled: false,
   refresh(keep = false) {
     const y = main.scrollTop;
