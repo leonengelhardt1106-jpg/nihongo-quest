@@ -105,8 +105,9 @@ export function recordLesson(id, score, passed) {
 const BOX_DAYS = [0, 1, 2, 4, 8, 16, 32, 64];
 export function review(itemId, correct) {
   const it = state.items[itemId] || { b: 0, due: 0, seen: 0, wrong: 0, last: 0 };
+  const due = it.due <= Date.now(); // nur fällige Items steigen auf (max. 1 Stufe pro Fälligkeit)
   it.seen++; it.last = Date.now();
-  if (correct) it.b = Math.min(it.b + 1, BOX_DAYS.length - 1);
+  if (correct) { if (due) it.b = Math.min(it.b + 1, BOX_DAYS.length - 1); else return void (state.items[itemId] = it); }
   else { it.wrong++; it.b = Math.max(0, Math.min(it.b, 1)); }
   it.due = Date.now() + BOX_DAYS[it.b] * 86400000 - 3600000;
   state.items[itemId] = it;

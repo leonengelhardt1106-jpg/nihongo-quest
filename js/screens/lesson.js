@@ -1,0 +1,159 @@
+// Lektionen: Aufgaben zusammenstellen, Belohnungen, Ergebnis
+import { KANA } from '../data/kana.js';
+import { LESSONS, kanaUpTo, wordsUpTo, chapterKana, chapterWords, wordId } from '../data/course.js';
+import * as S from '../store.js';
+import { sfx } from '../audio.js';
+import { scheduleSync } from '../sync.js';
+import { el, bar, confetti } from '../ui.js';
+import { runSession, resultScreen, levelUpFx, exKana, exTypeKana, exWord, wordKinds, WORDS, W, shuffle, pick, rand, soundOk } from '../engine.js';
+import { checkAchievements, announce } from '../achieve.js';
+
+const KQ = ['k2r', 'r2k', 'listen'];
+
+function buildKana(l) {
+  const pool = kanaUpTo(l.index), wpool = wordsUpTo(l.index).map(wordId);
+  const q = (l.notes || []).map(n => ({ kind: 'note', title: n.title, text: n.text }));
+  const news = l.new, many = news.length > 8;
+  const intro = many ? [...Array(6)].map((_, i) => news[Math.floor(i * news.length / 6)]) : news;
+  intro.forEach((id, i) => {
+    q.push({ kind: 'intro', item: id });
+    if (i % 2 === 1) q.push(exKana('k2r', intro[i - (Math.random() < 0.5 ? 0 : 1)], pool));
+  });
+  if (intro.length % 2 === 1) q.push(exKana(intro.length > 1 ? 'r2k' : 'k2r', intro[intro.length - 1], pool));
+  if (many) q.push({ kind: 'grid', title: 'Alle neuen Zeichen', items: news, text: 'Tippe ein Zeichen an, um es zu hören. Das Muster ist immer gleich – du musst nicht alle sofort können, das Wiederholen kommt von selbst.' });
+  const focus = many ? [...new Set([...intro, ...pick(news, 6)])] : news;
+  const rest = [];
+  const pairPool = focus.length >= 3 ? focus : [...new Set([...focus, ...pick(pool, 4)])];
+  if (pairPool.length >= 3) rest.push({ kind: 'pairs', items: pick(pairPool, Math.min(5, pairPool.length)) });
+  shuffle(focus).slice(0, 6).forEach(id => rest.push(exKana(rand(KQ), id, pool)));
+  pick(focus.filter(soundOk), 2).forEach(id => rest.push(exTypeKana(id)));
+  const words = pick((l.words || []).map(wordId), 3);
+  const wq = [];
+  words.forEach((id, n) => {
+    if (!S.state.items[id]) wq.push({ kind: 'word', item: id });
+    const kinds = wordKinds(id);
+    wq.push(exWord(n === 0 ? 'meaning' : n === 1 ? (kinds.includes('build') ? 'build' : 'reverse') : 'type', id, wpool, pool));
+  });
+  return [...q, rest[0], ...shuffle(rest.slice(1)), ...wq].filter(Boolean);
+}
+
+function buildMix(l) {
+  const pool = kanaUpTo(l.index), wpool = wordsUpTo(l.index).map(wordId);
+  const words = (l.words || []).map(wordId);
+  const q = [], rest = [];
+  words.forEach(id => {
+    if (!S.state.items[id]) { q.push({ kind: 'word', item: id }); q.push(exWord('meaning', id, wpool, pool)); }
+    else rest.push(exWord(rand(['meaning', 'reverse', 'listenWord']), id, wpool, pool));
+  });
+  if (words.length >= 4) q.push({ kind: 'pairs', items: pick(words, Math.min(5, words.length)) });
+  shuffle(words).forEach((id, n) => rest.push(exWord(n % 3 === 0 ? 'type' : rand(wordKinds(id, false)), id, wpool, pool)));
+  const weak = [...pool].sort((a, b) => S.weakness(b) - S.weakness(a)).slice(0, 4);
+  weak.forEach(id => rest.push(exKana(rand(KQ), id, pool)));
+  return [...q, ...shuffle(rest).slice(0, Math.max(6, 16 - q.length))];
+}
+
+function buildTest(l) {
+  const ch = l.chapter, pool = kanaUpTo(l.index), wpool = wordsUpTo(l.index).map(wordId);
+  const kana = chapterKana(ch), words = chapterWords(ch).map(wordId);
+  const q = [];
+  pick(kana, 8).forEach(id => q.push(exKana(rand(KQ), id, pool)));
+  pick(kana.filter(soundOk), 2).forEach(id => q.push(exTypeKana(id)));
+  pick(words, 5).forEach(id => q.push(exWord(rand(wordKinds(id)), id, wpool, pool)));
+  return [{ kind: 'note', tag: 'Kapiteltest', title: ch.title + ' – Test', text: '15 Aufgaben aus dem ganzen Kapitel.\nZum Bestehen brauchst du mindestens 70 % beim ersten Versuch.\n\nKeine Sorge: Auch hier wird jeder Fehler erklärt. がんばって！ (Viel Erfolg!)' }, ...shuffle(q)];
+}
+
+export const currentIndex = () => { const i = LESSONS.findIndex(l => !S.lessonDone(l.id)); return i < 0 ? LESSONS.length - 1 : i; };
+export const dueItems = () => Object.keys(S.state.items).filter(id => S.isDue(id) && (KANA[id] || WORDS.has(id)));
+
+function buildReview() {
+  const idx = Math.max(0, currentIndex() - 1);
+  const pool = kanaUpTo(idx), wpool = wordsUpTo(idx).map(wordId);
+  const due = dueItems().sort((a, b) => S.weakness(b) - S.weakness(a)).slice(0, 15);
+  return shuffle(due.map(id => KANA[id]
+    ? (soundOk(id) && Math.random() < 0.25 ? exTypeKana(id) : exKana(rand(KQ), id, [...new Set([...pool, id])]))
+    : exWord(rand(wordKinds(id)), id, wpool, pool)));
+}
+
+// Belohnung verbuchen → { xp, coins, levelUp, goalBonus, achievements }
+export function reward(xp, coins, extra = {}) {
+  const goalBefore = S.goalReachedToday();
+  const lv = S.addXp(xp);
+  S.addCoins(coins);
+  let goalBonus = false;
+  if (!goalBefore && S.goalReachedToday()) { S.addCoins(10); goalBonus = true; }
+  const ach = checkAchievements(extra);
+  S.save();
+  scheduleSync();
+  return { xp, coins: coins + (goalBonus ? 10 : 0), levelUp: lv.levelUp ? lv.level : 0, goalBonus, ach };
+}
+
+export function goalBlock(r) {
+  const g = S.state.settings.goal, d = S.dayXp();
+  return el('div.r-goal', el('small', `Tagesziel: ${Math.min(d, g)} / ${g} XP`), bar(d / g, 'gold'),
+    r.goalBonus && el('p.gold-text', '🎉 Tagesziel erreicht! +10 Münzen'));
+}
+function afterFx(r) {
+  if (r.levelUp) setTimeout(() => levelUpFx(r.levelUp), 700);
+  announce(r.ach);
+}
+function mistakesBlock(res) {
+  const ids = [...new Set(res.wrongItems)];
+  if (!ids.length) return null;
+  return el('div.r-mist', el('small', 'Das wiederholen wir bald nochmal:'),
+    el('div.chips', ids.slice(0, 12).map(id => el('span.chip.jp', KANA[id] ? `${KANA[id].char} ${KANA[id].romaji}` : `${W(id)[0]} = ${W(id)[2]}`))));
+}
+
+export function startLesson(lesson, done) {
+  const build = { kana: buildKana, mix: buildMix, test: buildTest }[lesson.type];
+  const isTest = lesson.type === 'test';
+  runSession({
+    queue: build(lesson), requeue: !isTest, section: lesson.section,
+    onEnd(res, ctl) {
+      if (!res) { S.save(); ctl.close(); done(); return; }
+      const acc = res.graded ? res.firstTry / res.graded : 1;
+      const passed = !isTest || acc >= 0.7;
+      const perfect = res.mistakes === 0;
+      const replay = S.lessonDone(lesson.id);
+      S.recordLesson(lesson.id, Math.round(acc * 100), passed);
+      const xp = isTest ? (passed ? 20 : 5) : 10 + (perfect ? 5 : 0);
+      const coins = isTest ? (passed ? (replay ? 3 : 15) : 0) : (replay ? 2 : 5 + (perfect ? 5 : 0));
+      const r = reward(xp, coins, { perfect: perfect && res.graded >= 5 });
+      if (passed) { sfx('done'); confetti(perfect ? 60 : 30); } else sfx('fail');
+      const chapterDone = isTest && passed && !replay;
+      resultScreen(ctl, {
+        title: isTest ? (passed ? 'Test bestanden!' : 'Noch nicht bestanden') : perfect ? 'Perfekte Lektion!' : 'Lektion geschafft!',
+        sub: isTest && !passed ? `Du brauchst 70 % – du hattest ${Math.round(acc * 100)} %. Die Fehler unten nochmal ansehen und dann neu versuchen!`
+          : chapterDone ? `Kapitel „${lesson.chapter.title}“ abgeschlossen! Sein Arena-Boss ist jetzt bereit (Arena folgt in Phase 4).` : null,
+        sprite: isTest && passed ? 'torii' : 'tama',
+        stats: [['Genauigkeit', Math.round(acc * 100) + '%', perfect ? 'gold' : ''], ['XP', '+' + r.xp, 'blue'], ['Münzen', '+' + r.coins, 'gold']],
+        extra: [goalBlock(r), mistakesBlock(res)],
+        buttons: [
+          isTest && !passed && ['Nochmal versuchen', () => { ctl.close(); startLesson(lesson, done); }, 'blue'],
+          ['Weiter', () => { ctl.close(); done(); }, 'green'],
+        ].filter(Boolean),
+      });
+      afterFx(r);
+    },
+  });
+}
+
+export function startReview(done) {
+  const queue = buildReview();
+  if (!queue.length) { done(); return; }
+  runSession({
+    queue, requeue: true, section: LESSONS[currentIndex()].section,
+    onEnd(res, ctl) {
+      if (!res) { S.save(); ctl.close(); done(); return; }
+      const acc = res.graded ? res.firstTry / res.graded : 1;
+      const r = reward(5 + Math.round(res.firstTry / 3), 3, { perfect: res.mistakes === 0 && res.graded >= 5 });
+      sfx('done');
+      resultScreen(ctl, {
+        title: 'Wiederholung fertig!', sub: 'Regelmäßiges Wiederholen bringt Wörter ins Langzeitgedächtnis.',
+        stats: [['Genauigkeit', Math.round(acc * 100) + '%'], ['XP', '+' + r.xp, 'blue'], ['Münzen', '+' + r.coins, 'gold']],
+        extra: [goalBlock(r), mistakesBlock(res)],
+        buttons: [['Weiter', () => { ctl.close(); done(); }]],
+      });
+      afterFx(r);
+    },
+  });
+}

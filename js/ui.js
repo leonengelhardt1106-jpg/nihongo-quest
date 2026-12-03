@@ -1,0 +1,266 @@
+// UI-Helfer: Elemente, Toast, Modal, Effekte, Pixel-Sprites
+
+export function el(sel, props, ...kids) {
+  const [tag, ...cls] = sel.split('.');
+  const n = document.createElement(tag || 'div');
+  if (cls.length) n.className = cls.join(' ');
+  if (props == null || typeof props !== 'object' || props instanceof Node || Array.isArray(props)) { kids.unshift(props); props = {}; }
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k === 'class') n.className += (n.className ? ' ' : '') + v;
+    else if (k === 'html') n.innerHTML = v;
+    else if (k === 'style' && typeof v === 'object') Object.assign(n.style, v);
+    else if (k === 'value' || k === 'checked' || k === 'disabled') n[k] = v;
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  add(n, kids);
+  return n;
+}
+function add(n, kids) {
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    n.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+}
+export const clear = n => { while (n.firstChild) n.firstChild.remove(); return n; };
+
+// ---------- Toast ----------
+let toastBox;
+export function toast(content, { ms = 2600, kind = '', onclick } = {}) {
+  if (!toastBox) { toastBox = el('div.toasts'); document.body.append(toastBox); }
+  const t = el('div.toast' + (kind ? '.' + kind : ''), { onclick: () => { onclick?.(); t.remove(); } }, content);
+  toastBox.append(t);
+  setTimeout(() => t.classList.add('out'), ms);
+  setTimeout(() => t.remove(), ms + 400);
+  return t;
+}
+
+// ---------- Modal / Bottom-Sheet ----------
+export function modal(content, { sheet = false, onClose } = {}) {
+  const box = el('div.modal-box' + (sheet ? '.sheet' : ''));
+  const bg = el('div.modal-bg', { onclick: e => { if (e.target === bg) close(); } }, box);
+  add(box, [content]);
+  document.body.append(bg);
+  requestAnimationFrame(() => bg.classList.add('in'));
+  let closed = false;
+  function close() {
+    if (closed) return; closed = true;
+    bg.classList.remove('in');
+    setTimeout(() => bg.remove(), 200);
+    onClose?.();
+  }
+  return close;
+}
+export function confirmBox(text, yesLabel = 'Ja', noLabel = 'Abbrechen') {
+  return new Promise(res => {
+    let close;
+    const body = el('div.confirm', el('p', text), el('div.row',
+      el('button.btn.ghost', { onclick: () => { close(); res(false); } }, noLabel),
+      el('button.btn.red', { onclick: () => { close(); res(true); } }, yesLabel)));
+    close = modal(body, { onClose: () => res(false) });
+  });
+}
+
+// ---------- Effekte (iPad hat keinen Vibrationsmotor → visuelles Feedback) ----------
+export function shake(node) {
+  if (!node) return;
+  node.classList.remove('shake'); void node.offsetWidth; node.classList.add('shake');
+  setTimeout(() => node.classList.remove('shake'), 450);
+}
+export function flash(color = 'rgba(177,62,83,.35)') {
+  const f = el('div.flash', { style: { background: color } });
+  document.body.append(f);
+  setTimeout(() => f.remove(), 350);
+}
+const BURST = ['#ffcd75', '#a7f070', '#73eff7', '#ef7d57', '#f4f4f4', '#41a6f6', '#b13e53'];
+export function confetti(n = 40, x = innerWidth / 2, y = innerHeight / 3) {
+  const box = el('div.confetti');
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, d = 80 + Math.random() * 260;
+    box.append(el('i', { style: {
+      left: x + 'px', top: y + 'px', background: BURST[i % BURST.length],
+      '--dx': Math.cos(a) * d + 'px', '--dy': Math.sin(a) * d * 0.7 + 'px', '--fall': 120 + Math.random() * 260 + 'px',
+      animationDelay: Math.random() * 0.12 + 's',
+    } }));
+  }
+  document.body.append(box);
+  setTimeout(() => box.remove(), 1700);
+}
+
+// ---------- Pixel-Sprites ----------
+const PAL = {
+  k: '#1a1c2c', p: '#5d275d', r: '#b13e53', o: '#ef7d57', y: '#ffcd75', l: '#a7f070', g: '#38b764', t: '#257179',
+  n: '#29366f', B: '#3b5dc9', b: '#41a6f6', c: '#73eff7', w: '#f4f4f4', s: '#94b0c2', d: '#566c86', D: '#333c57',
+};
+const SPRITES = {
+  torii: [
+    'kk............kk',
+    'kkkkkkkkkkkkkkkk',
+    '.rrrrrrrrrrrrrr.',
+    '...or..or..or...',
+    '.rrrrrrrrrrrrrr.',
+    '...or......or...',
+    '...or......or...',
+    '...or......or...',
+    '...or......or...',
+    '...or......or...',
+    '...or......or...',
+    '..kkkk....kkkk..',
+  ],
+  tama: [
+    '..k.......k.....',
+    '.kok.....kok....',
+    '.kookkkkkook.kk.',
+    '.kwwwwwwwwwk.kwk',
+    'kwwwwwwwwwwwkkwk',
+    'kwkkwwwwkkwwkwwk',
+    'kwwwwwwwwwwwkwwk',
+    'kwoowwkwwoowkwwk',
+    '.kwwwkwkwwwwkwk.',
+    '..krrrrrrrrkwwk.',
+    '.kwwwwyywwwwwk..',
+    '.kwwwwyywwwwwk..',
+    'kwwwwwwwwwwwwk..',
+    'kwwwwwwwwwwwwk..',
+    'kwkwwkwwwwwkwk..',
+    '.kkkkkkkkkkkkk..',
+  ],
+  coin: [
+    '..kkkk..',
+    '.kyyyyk.',
+    'kywyyyok',
+    'kywyyyok',
+    'kyyyyyok',
+    'kyyyyook',
+    '.kooook.',
+    '..kkkk..',
+  ],
+  flame: [
+    '...r....',
+    '...rr...',
+    '..rorr..',
+    '.rroor..',
+    '.rooorr.',
+    'rooyoor.',
+    'royyyoor',
+    'royyyyor',
+    '.ryyyyr.',
+    '..rrrr..',
+  ],
+  flameOff: [
+    '...d....',
+    '...dd...',
+    '..dsdd..',
+    '.ddssd..',
+    '.dsssdd.',
+    'dsswssd.',
+    'dswwwssd',
+    'dswwwwsd',
+    '.dwwwwd.',
+    '..dddd..',
+  ],
+  star: [
+    '....y....',
+    '....y....',
+    '...yyy...',
+    'yyyyyyyyy',
+    '.yyyyyyy.',
+    '..yyyyy..',
+    '..yy.yy..',
+    '.yy...yy.',
+    '.y.....y.',
+  ],
+  lock: [
+    '..ssss..',
+    '.s....s.',
+    '.s....s.',
+    'oyyyyyyo',
+    'oyykkyyo',
+    'oyykkyyo',
+    'oyyyyyyo',
+    'oooooooo',
+  ],
+  speaker: [
+    '...w.....',
+    '..ww..w..',
+    'wwsw...w.',
+    'wssw.w.w.',
+    'wssw.w.w.',
+    'wwsw...w.',
+    '..ww..w..',
+    '...w.....',
+  ],
+  sword: [
+    '........w',
+    '.......ws',
+    '......ws.',
+    '.....ws..',
+    'y...ws...',
+    '.y.ws....',
+    '..yo.....',
+    '.oyy.....',
+    'o..y.....',
+  ],
+  kappa: [
+    '.....kkkkkk.....',
+    '....kccsscck....',
+    '..kGGGGGGGGGGk..',
+    '.kgGgGgGgGgGgGk.',
+    '.kggggggggggggk.',
+    '.kgwkggggggwkgk.',
+    '.kggggggggggggk.',
+    '.kgggyyyyyygggk.',
+    '.kggyyooooyyggk.',
+    '..kgggyyyygggk..',
+    '...kggggggggk...',
+    '..kGttttttttGk..',
+    '.kgGttttttttGgk.',
+    '.kgGttttttttGgk.',
+    '..kGGGGGGGGGGk..',
+    '...kgk....kgk...',
+  ],
+  check: [
+    '.......l',
+    '......ll',
+    'l....ll.',
+    'll..ll..',
+    '.llll...',
+    '..ll....',
+  ],
+  heart: [
+    '.rr.rr.',
+    'rwrrrrr',
+    'rrrrrrr',
+    '.rrrrr.',
+    '..rrr..',
+    '...r...',
+  ],
+};
+PAL.G = '#38b764'; PAL.g = '#a7f070'; // Kappa: dunkles/helles Grün
+
+const cache = {};
+export function sprite(name, px = 3) {
+  const key = name + px;
+  if (cache[key]) return cache[key];
+  const rows = SPRITES[name]; if (!rows) return '';
+  const w = Math.max(...rows.map(r => r.length)), h = rows.length;
+  let rects = '';
+  rows.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length) {
+      const c = row[x];
+      if (c === '.') { x++; continue; }
+      let e = x; while (e < row.length && row[e] === c) e++;
+      rects += `<rect x="${x}" y="${y}" width="${e - x}" height="1" fill="${PAL[c]}"/>`;
+      x = e;
+    }
+  });
+  return (cache[key] = `<svg class="spr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w * px}" height="${h * px}" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`);
+}
+export const spr = (name, px, cls = '') => el('span.sprite' + (cls ? '.' + cls : ''), { html: sprite(name, px) });
+
+// Fortschrittsbalken (Pixel)
+export function bar(pct, cls = '') {
+  return el('div.pbar' + (cls ? '.' + cls : ''), el('div.pfill', { style: { width: Math.max(0, Math.min(100, pct * 100)) + '%' } }));
+}
