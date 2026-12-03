@@ -48,6 +48,7 @@ export function renderProfile(root, app) {
     setRow('Romaji (Lautschrift)', seg('romaji', [['auto', 'Auto'], ['on', 'An'], ['off', 'Aus']]), 'Auto: in den ersten Abschnitten sichtbar, später aus.'),
     setRow('Tagesziel', seg('goal', [[10, '10'], [20, '20'], [30, '30'], [50, '50 XP']])),
     setRow('Soundeffekte', seg('sound', [[true, 'An'], [false, 'Aus']])),
+    setRow('Pixel-Umrandung', seg('outline', [[true, 'An'], [false, 'Aus']]), 'Dünne schwarze Kontur um alle Figuren.'),
     setRow('Musik', seg('music', [[true, 'An'], [false, 'Aus']]), 'Chiptune-Musik kommt in Phase 5.'),
     setRow('Sprechtempo', el('div.row', seg('rate', [[0.6, 'Langsam'], [0.85, 'Normal'], [1, 'Schnell']]),
       el('button.btn.ghost.small', { onclick: () => speak('こんにちは。にほんごを べんきょう しましょう。') }, 'Test')),

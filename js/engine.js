@@ -3,7 +3,8 @@ import { KANA, confusionNote, toHiragana, toKatakana } from './data/kana.js';
 import { LESSONS, wordId } from './data/course.js';
 import * as S from './store.js';
 import { sfx, speak, say, audioPaused, pauseAudio } from './audio.js';
-import { el, clear, spr, shake, flash, confirmBox, confetti, toast } from './ui.js';
+import { el, clear, spr, sprite, shake, flash, confirmBox, confetti, toast } from './ui.js';
+import { sparksAt, celebrate, calmFx, lightRays } from './fx.js';
 
 // ---------- Hilfsfunktionen ----------
 export const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -231,6 +232,38 @@ export function exNum(q, n, yen) {
   return { kind: 'num', q, n, yen: !!yen, others };
 }
 
+// ---------- Uhrzeit ----------
+const HR = ['', 'いち', 'に', 'さん', 'よ', 'ご', 'ろく', 'しち', 'はち', 'く', 'じゅう', 'じゅういち', 'じゅうに'];
+const HR_NAIVE = { 4: 'よん', 7: 'なな', 9: 'きゅう' };
+const MIN1 = ['', 'いっぷん', 'にふん', 'さんぷん', 'よんぷん', 'ごふん', 'ろっぷん', 'ななふん', 'はっぷん', 'きゅうふん'];
+const ONE = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう'];
+const TENS = ['', 'じゅう', 'にじゅう', 'さんじゅう', 'よんじゅう', 'ごじゅう'];
+function minKana(m, naive) {
+  if (!m) return '';
+  if (m === 30 && !naive) return 'はん';
+  const t = Math.floor(m / 10), o = m % 10;
+  if (naive) return (t ? TENS[t] : '') + ONE[o] + 'ふん';
+  return o ? (t ? TENS[t] : '') + MIN1[o] : (t > 1 ? ONE[t] : '') + 'じゅっぷん';
+}
+export const timeKana = (h, m, naive) => (naive && HR_NAIVE[h] || HR[h]) + 'じ' + minKana(m, naive);
+const timeDigits = (h, m) => h + ':' + String(m).padStart(2, '0');
+const timeKanji = (h, m) => numKanji(h) + '時' + (m ? (m === 30 ? '半' : numKanji(m) + '分') : '');
+function timeExplain(h, m, picked) {
+  const out = [`${timeDigits(h, m)} = ${HR[h]}じ (${h} Uhr)` + (m ? ` + ${minKana(m)} (${m === 30 ? 'halb' : m + ' Min.'})` : '')];
+  if (HR_NAIVE[h]) out.push(`Achtung: ${h} Uhr heißt ${HR[h]}じ – nicht ${HR_NAIVE[h]}じ!`);
+  if (m === 30) out.push('はん (半) = halb: :30 sagt man meist はん – さんじゅっぷん ist auch richtig.');
+  else if (m && minKana(m) !== minKana(m, true)) out.push('Minuten: 1, 3, 4, 6, 8, 10 → いっぷん, さんぷん, よんぷん, ろっぷん, はっぷん, じゅっぷん – sonst ふん (にふん, ごふん, ななふん, きゅうふん).');
+  if (picked) out.push('Deine Wahl: ' + picked);
+  return out;
+}
+export function exTime(q, h, m) {
+  const near = [[h, m + 5], [h, m - 5], [h + 1, m], [h - 1, m], [h, (m + 30) % 60], [h + 2, m], [h, m + 10]]
+    .filter(([a, b]) => a >= 1 && a <= 12 && b >= 0 && b < 60 && !(a === h && b === m));
+  const seen = new Set(), others = [];
+  for (const t of shuffle(near)) { const k = t.join(':'); if (!seen.has(k) && others.length < 3) { seen.add(k); others.push(t); } }
+  return { kind: 'time', q, h, m, others };
+}
+
 // ---------- Höraufgaben pausieren ----------
 const sayAuto = t => say(t);
 const LISTEN = { listen: 'r2k', listenWord: 'reverse' };
@@ -241,6 +274,7 @@ export function noAudio(ex) {
   if (ex.kind === 'mc' && listenQ(ex.q)) return { ...ex, q: LISTEN[ex.q] };
   if (ex.kind === 'sentListen') return { ...ex, kind: 'sentBuild' };
   if (ex.kind === 'num' && ex.q === 'numListen') return { ...ex, q: 'numRead' };
+  if (ex.kind === 'time' && ex.q === 'timeListen') return { ...ex, q: 'timeRead' };
   return ex;
 }
 function noListenBtn(api) {
@@ -539,6 +573,69 @@ R.num = (ex, api) => {
   }
 };
 
+R.time = (ex, api) => {
+  const { h, m, q } = ex, read = timeKana(h, m), clock = el('div.clock.latin', el('span', timeDigits(h, m)), el('small', 'Uhr'));
+  if (q === 'timeType') {
+    const inp = typeInput(), tip = el('p.small.kbd-tip', '🌐 In Hiragana tippen, z. B. しちじ はん');
+    api.body.append(el('h2.prompt', 'Wie spät ist es? Schreibe auf Japanisch:'), el('div.q', clock), inp, tip);
+    api.action('Prüfen', check);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); check(); } });
+    inp.focus();
+    function check() {
+      if (api.locked) return;
+      const v = norm(inp.value).replace(/です$/, '');
+      if (!v) { shake(inp); return; }
+      if (/[0-9a-z０-９]/i.test(v)) { tip.textContent = '⚠️ Bitte in Hiragana schreiben (z. B. くじ), keine Ziffern/Buchstaben.'; tip.classList.add('warn'); shake(inp); return; }
+      api.locked = true; inp.disabled = true; inp.blur();
+      const goals = [read, timeKanji(h, m), m === 30 && HR[h] + 'じさんじゅっぷん', m % 10 === 0 && m && read.replace('じゅっぷん', 'じっぷん')].filter(Boolean).map(norm);
+      const ok = goals.includes(v);
+      api.grade(ok, { items: [], solution: `${timeDigits(h, m)} = ${read}`, lines: ok ? [] : [...timeExplain(h, m), 'Deine Eingabe: ' + v], override: !ok, say: read });
+    }
+    return;
+  }
+  const listen = q === 'timeListen', naive = timeKana(h, m, true);
+  const opts = listen
+    ? shuffle([[h, m], ...ex.others]).map(([a, b]) => ({ t: [a, b], label: timeDigits(a, b) }))
+    : shuffle([{ t: [h, m], label: read }, ...(naive !== read ? [{ t: null, label: naive }] : []), ...ex.others.map(([a, b]) => ({ t: [a, b], label: timeKana(a, b) }))].slice(0, 4));
+  const grid = el('div.opts' + (listen ? '' : '.jpopts.list'));
+  opts.forEach(o => { const b = el('button.opt' + (listen ? '.latin' : '.jp'), { onclick: () => choose(o, b) }, o.label); grid.append(b); });
+  api.body.append(el('h2.prompt', listen ? 'Welche Uhrzeit hörst du?' : 'Wie sagt man diese Uhrzeit?'), el('div.q', listen ? speakBtn(read, true) : clock), grid);
+  if (listen) { speak(read); api.body.append(noListenBtn(api)); }
+  function choose(o, b) {
+    if (api.locked) return;
+    api.locked = true;
+    [...grid.children].forEach(x => { x.disabled = true; });
+    const ok = !!o.t && o.t[0] === h && o.t[1] === m;
+    b.classList.add(ok ? 'right' : 'wrong');
+    if (!ok) { grid.children[opts.findIndex(p => p.t && p.t[0] === h && p.t[1] === m)].classList.add('right'); shake(b); }
+    api.grade(ok, { items: [], solution: `${timeDigits(h, m)} = ${read}`, lines: ok ? [] : timeExplain(h, m, o.t ? `${o.label}${listen ? '' : ' = ' + timeDigits(...o.t)}` : `${o.label} (falsche Lesung)`), say: read });
+  }
+};
+
+// ---------- Kultur-Etappe: Faktenkarten & Quiz ----------
+R.card = (ex, api) => {
+  api.body.append(el('div.card.culture',
+    el('div.c-art', spr(ex.s || 'torii', 6)),
+    el('div.tag', `Kultur · ${ex.where} · ${ex.n}/${ex.total}`),
+    el('h2', ex.t), el('p.pre', ex.x)));
+  api.next(ex.n === ex.total ? 'Zum Quiz!' : 'Weiter');
+};
+R.quiz = (ex, api) => {
+  const opts = shuffle([ex.a, ...ex.wrong]);
+  const grid = el('div.opts.list');
+  opts.forEach(o => { const b = el('button.opt', { onclick: () => choose(o, b) }, o); grid.append(b); });
+  api.body.append(el('div.tag.quiz-tag', '🏯 Kultur-Quiz'), el('h2.prompt', ex.q), grid);
+  function choose(o, b) {
+    if (api.locked) return;
+    api.locked = true;
+    [...grid.children].forEach(x => { x.disabled = true; });
+    const ok = o === ex.a;
+    b.classList.add(ok ? 'right' : 'wrong');
+    if (!ok) { grid.children[opts.indexOf(ex.a)].classList.add('right'); shake(b); }
+    api.grade(ok, { items: [], solution: ok ? null : ex.a, lines: [ex.why] });
+  }
+};
+
 // ---------- Sitzung (Lektion, Test, Dojo) ----------
 // opts: { queue, requeue, timeLimit (s), gen (für Zeitangriff), section, onEnd(res, ctl) }
 export function runSession(opts) {
@@ -548,13 +645,15 @@ export function runSession(opts) {
   const root = el('div.session' + (fast ? '.fast' : ''));
   const top = el('div.s-top'), body = el('div.s-body'), foot = el('div.s-foot');
   const fill = el('div.pfill'), timerEl = fast ? el('div.timer', timeLimit + 's') : null;
-  top.append(el('button.x', { onclick: quit, 'aria-label': 'Beenden' }, '✕'), el('div.pbar.sbar', fill), timerEl || '');
+  const runner = fast ? null : el('span.runner', { html: sprite('tama', 2) });
+  const comboEl = el('div.combo');
+  top.append(el('button.x', { onclick: quit, 'aria-label': 'Beenden' }, '✕'), el('div.sbar-wrap', el('div.pbar.sbar', fill), runner), comboEl, timerEl || '');
   root.append(top, body, foot);
   document.body.append(root);
   document.body.classList.add('in-session');
 
   const res = { graded: 0, firstTry: 0, mistakes: 0, wrongItems: [], answered: 0, correct: 0 };
-  let i = 0, ended = false, pending = null, endAt = 0, tick = null;
+  let i = 0, ended = false, pending = null, endAt = 0, tick = null, combo = 0, best = 0;
   const ctl = {
     root,
     close() { root.remove(); document.body.classList.remove('in-session'); },
@@ -577,7 +676,7 @@ export function runSession(opts) {
     if (i >= queue.length) return finish();
     if (audioPaused()) queue[i] = noAudio(queue[i]);
     const ex = queue[i];
-    if (!fast) fill.style.width = (100 * i / queue.length) + '%';
+    if (!fast) { const pct = 100 * i / queue.length; fill.style.width = pct + '%'; runner.style.left = pct + '%'; }
     clear(body); clear(foot); body.scrollTop = 0;
     const api = {
       body, foot, section, romaji: romajiOn(section), locked: false,
@@ -600,16 +699,34 @@ export function runSession(opts) {
       queue.push(requeued);
     }
     pending = { ex, ok, info, first, requeued };
-    if (ok) sfx('correct'); else if (!info.quiet) { sfx('wrong'); flash(); }
+    if (first || ok) { combo = ok ? combo + 1 : 0; best = Math.max(best, combo); res.bestCombo = best; }
+    if (ok) { sfx('correct', combo - 1); cheer(); } else if (!info.quiet) { sfx('wrong'); flash(); }
+    comboEl.textContent = combo >= 2 ? '🔥' + combo : '';
+    comboEl.classList.toggle('on', combo >= 2);
     if (fast) { setTimeout(() => { if (!ended) advance(); }, ok ? 180 : 800); return; }
     if (info.say) say(info.say);
     showFeedback(ok, info);
   }
 
+  // Belohnung für richtige Antworten: Funken, grüner Lichtschein, Tama hüpft, Serien
+  function cheer() {
+    const tgt = body.querySelector('.opt.right, .tile.right, .jp-input, .kgrid .right') || body.querySelector('.q') || body;
+    sparksAt(tgt, fast ? { n: 8, boltsN: 0 } : combo >= 5 ? { n: 26, boltsN: 7 } : undefined);
+    root.classList.remove('glow-ok'); void root.offsetWidth; root.classList.add('glow-ok');
+    if (runner) { runner.classList.remove('hop'); void runner.offsetWidth; runner.classList.add('hop'); }
+    try { navigator.vibrate?.(20); } catch (e) { /* iPad: kein Vibrationsmotor */ }
+    if (!fast && [3, 5, 10, 15, 20].includes(combo)) {
+      setTimeout(() => sfx('combo'), 160);
+      const pop = el('div.combo-pop', combo + 'er-Serie! ', el('span.jp', ['', '', '', 'いいね！', '', 'すごい！'][combo] || 'さいこう！'));
+      root.append(pop); setTimeout(() => pop.remove(), 1500);
+    }
+  }
+
   function showFeedback(ok, info) {
     clear(foot);
     foot.append(el('div.fb.' + (ok ? 'ok' : 'bad'),
-      el('div.fb-title', ok ? rand(PRAISE) : rand(OOPS)),
+      el('div.fb-head', spr(ok ? 'tama' : 'tamaSad', 3, ok ? 'hop' : 'droop'),
+        el('div.fb-title', ok ? (combo >= 3 ? `${rand(PRAISE)} 🔥${combo}` : rand(PRAISE)) : rand(OOPS))),
       info.solution && el('div.fb-sol', ok ? '' : 'Lösung: ', el('span.jp', info.solution)),
       (info.lines || []).filter(Boolean).map(t => el('p.fb-line', t)),
       el('div.fb-btns',
@@ -659,17 +776,44 @@ export function runSession(opts) {
 }
 
 // ---------- Ergebnis-Bildschirm & Level-Up ----------
-export function resultScreen(ctl, { title, sub, sprite = 'tama', stats = [], extra = [], buttons = [] }) {
+// win = bestanden → Lichtstrahlen, Feuerwerk, Titel fällt Buchstabe für Buchstabe, Werte zählen hoch
+export function resultScreen(ctl, { title, sub, sprite = 'tama', stats = [], extra = [], buttons = [], win = false, perfect = false }) {
   const root = ctl.root;
   clear(root);
   root.classList.add('result-mode');
-  root.append(el('div.result',
-    spr(sprite, 7, 'bob'),
-    el('h1.r-title', title),
+  root.classList.toggle('win', win);
+  const light = win ? el('div.r-light') : '';
+  const hero = el('div.r-hero', spr(sprite, 7, win ? 'jump' : 'bob'), perfect && el('div.stamp', 'PERFEKT!'));
+  const statEls = stats.map(([label, value, cls], k) => el('div.r-stat' + (cls ? '.' + cls : ''), { style: { animationDelay: (win ? 0.55 + k * 0.18 : 0) + 's' } }, el('small', label), el('b', value)));
+  root.append(light, el('div.result',
+    hero,
+    el('h1.r-title', win ? [...title].map((ch, k) => el('span', { style: { animationDelay: 0.15 + k * 0.035 + 's' } }, ch)) : title),
     sub && el('p.r-sub', sub),
-    el('div.r-stats', stats.map(([label, value, cls]) => el('div.r-stat' + (cls ? '.' + cls : ''), el('small', label), el('b', value)))),
+    el('div.r-stats', statEls),
     extra,
-    el('div.r-btns', buttons.map(([label, fn, cls]) => el('button.btn.wide.' + (cls || 'green'), { onclick: fn }, label)))));
+    el('div.r-btns', buttons.map(([label, fn, cls]) => el('button.btn.wide.' + (cls || 'green'), { onclick: () => { root.classList.remove('win'); calmFx(); fn(); } }, label)))));
+  if (!win) return;
+  flash('rgba(255,255,255,.55)');
+  setTimeout(() => sfx('fanfare'), 120);
+  requestAnimationFrame(() => {
+    const r = hero.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    light.style.setProperty('--cx', cx + 'px'); light.style.setProperty('--cy', cy + 'px');
+    light.append(lightRays(cx, cy));
+    celebrate(hero, { perfect });
+  });
+  // Zahlen hochzählen (z. B. „+15“, „92%“)
+  statEls.forEach((s, k) => {
+    const b = s.querySelector('b'), m = /^([+]?)(\d+)(%?)$/.exec(b.textContent);
+    if (!m) return;
+    const to = +m[2], t0 = performance.now() + 550 + k * 180;
+    b.textContent = m[1] + 0 + m[3];
+    const step = now => {
+      const f = Math.min(1, Math.max(0, (now - t0) / 600));
+      b.textContent = m[1] + Math.round(to * (1 - Math.pow(1 - f, 3))) + m[3];
+      if (f < 1) requestAnimationFrame(step); else if (to) sfx('tick');
+    };
+    requestAnimationFrame(step);
+  });
 }
 
 export function levelUpFx(level) {

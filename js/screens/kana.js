@@ -135,12 +135,11 @@ function finish(res, ctl, key, m, app) {
   const record = score > old;
   if (record) S.state.dojo[key] = { best: score, at: Date.now() };
   const r = reward(Math.max(2, Math.round((time ? res.correct : res.firstTry) / 2)), { S: 8, A: 5, B: 3, C: 1 }[rank], { dojoS: rank === 'S' });
-  sfx(rank === 'C' ? 'fail' : 'done');
-  if (rank === 'S') confetti(60);
+  if (rank === 'C') sfx('fail'); else if (rank === 'B') sfx('done');
   resultScreen(ctl, {
     title: time ? `${score} richtig in 60 s` : `${score} % richtig`,
     sub: record && old >= 0 ? '🏆 Neuer Rekord!' : null,
-    sprite: rank === 'S' || rank === 'A' ? 'star' : 'tama',
+    sprite: rank === 'S' || rank === 'A' ? 'star' : rank === 'C' ? 'tamaSad' : 'tama', win: rank === 'S' || rank === 'A', perfect: rank === 'S',
     stats: [['Rang', rank, 'rank-' + rank], ['XP', '+' + r.xp, 'blue'], ['Münzen', '+' + r.coins, 'gold']],
     extra: [goalBlock(r), res.wrongItems.length ? el('div.r-mist', el('small', 'Verwechselt:'), el('div.chips', [...new Set(res.wrongItems)].map(id => el('span.chip.jp', `${KANA[id].char} ${KANA[id].romaji}`)))) : null],
     buttons: [['Nochmal', () => { ctl.close(); start(app); }, 'blue'], ['Fertig', () => { ctl.close(); app.refresh(true); }]],

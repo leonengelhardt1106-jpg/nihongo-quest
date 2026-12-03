@@ -42,20 +42,24 @@ Lernziel Stufe 2 (später): **Auslandssemester (B1 / N3)** inkl. Fachvokabular M
 - 👤 **Profil**: Streak, Tagesziel, Statistik, Erfolge, Einstellungen, Sync, Backup.
 - Wiederholungssystem (Leitner/SRS) für alle Items.
 
-## Lernpfad-Abschnitte (geplant)
-1. ひらがな – Ankunft in Narita (Hiragana) ✅ Phase 1
-2. カタカナ – Akihabara (Katakana) ✅ Phase 1
-3. Tokio – Erste Schritte: Begrüßen, Vorstellen, Zahlen, Essen bestellen (Phase 2a)
-4. Kyoto – Unterwegs: Wege, Bahn, Einkaufen, Uhrzeit, Hotel (Phase 2b)
-5. Osaka – Essen & Smalltalk, mehr Grammatik (Phase 2b/Erweiterung)
-6+. Später: B1 / Auslandssemester / Fachvokabular
+## Präfektur-Reise (seit Phase 2c, Nutzerwunsch)
+- **Jede Präfektur = ein Kapitel** (SECTIONS in course.js, Feld `pref` = JIS-Code). Darin Etappen (chapters) + am Ende Etappe „Kultur & Geschichte“ (type 'culture': Faktenkarten + Quiz).
+- **Pfad läuft von unten nach oben**: unten Chiba (Narita), oben Hokkaidō + **Endboss „JLPT N1“** (übertrieben, gesperrt).
+- Route „Urlaubsorte zuerst“ (prefs.js `PREFS` in dieser Reihenfolge): Chiba → Tokio → Kanagawa → Shizuoka → Yamanashi → Aichi → Kyoto → Nara → Osaka → Hyōgo → Hiroshima → Okayama → Fukuoka → Kumamoto → Ōita → Miyazaki → Kagoshima → Okinawa → Nagasaki → Saga → Yamaguchi → Shimane → Tottori → Ehime → Kōchi → Tokushima → Kagawa → Wakayama → Mie → Shiga → Fukui → Ishikawa → Toyama → Gifu → Nagano → Niigata → Gunma → Tochigi → Ibaraki → Saitama → Fukushima → Miyagi → Yamagata → Iwate → Akita → Aomori → Hokkaidō.
+- Karte: echte Präfekturgrenzen (Natural Earth, gemeinfrei) gerastert in js/data/prefs.js (scratchpad prefs.py), Ansicht pro Region herangezoomt, aktuelle Präfektur leuchtet.
+- Inhalte pro Präfektur: Alltagsvokabeln/Sätze + Geschichte/Bedeutung der Präfektur.
+- JLPT-Staffelung (grob): N5 ≈ Präfekturen 1–8, N4 ≈ 9–18, N3 ≈ 19–30, N2 ≈ 31–40 (alle 1026 Grundschul-Kanji), N1 ≈ Rest + Endboss. Nutzer will erst bis ~N5/N4, mehr auf Anfrage. Ziel: 2 Wochen Urlaub (≈N5–N4), später Auslandssemester (≈N3–N2).
+- Optik: Pixel-Look + Bloom/Glow (Kirschblüten rosa Schimmer, Laternen warm, aktueller Knoten leuchtet). Filter nicht animieren (iPad-Performance).
+- Fertig: 1 Chiba (Hiragana+Kultur), 2 Tokio (Katakana, Begrüßen, Vorstellen, Zahlen, Restaurant + Kultur), 3 Kanagawa (Bahn, Wege, Uhrzeit, Sehenswürdigkeiten + Kultur).
+- Nächste: Shizuoka (Fuji, Hotel/Ryokan), Yamanashi, Aichi, Kyoto (Einkaufen, Tempel), Nara, Osaka (Essen, Smalltalk) …
 
 ## Phasen & Status
 | Phase | Inhalt | Status |
 |---|---|---|
 | 1 | Grundgerüst, Retro-Design, Lernpfad-Karte, Kana-Dojo, Speichern, PWA, Sync | ✅ fertig (Pages + Sync-Token durch Nutzer einrichten) |
 | 2a | Abschnitt 3 (Tokio), Sätze/Zahlen-Engine, Reisekarte, Hörpause, Deko | ✅ fertig |
-| 2b | Abschnitt 4 (Kyoto) + Wiederholungssystem-Ausbau | offen |
+| 2c | Präfektur-Reise: Umbau, Karte von unten nach oben, Kanagawa, Kultur-Etappen, Bloom, Effekte | ✅ fertig |
+| 2d | Weitere Präfekturen bis N5 (Shizuoka … Osaka) | offen |
 | 3 | Kanji-Dojo | offen |
 | 4 | Arena | offen |
 | 5 | Musik, Sounds, Erfolge, Feinschliff | offen |
@@ -95,3 +99,4 @@ Lernziel Stufe 2 (später): **Auslandssemester (B1 / N3)** inkl. Fachvokabular M
 ## Log
 - Phase 1 gestartet. Daten + Store fertig (siehe oben).
 - Phase 1 fertig: alle Bildschirme, Engine, Sync, PWA. Nächster Schritt: Nutzer aktiviert GitHub Pages, richtet `nihongo-save` + Token ein, testet auf dem iPad → Feedback einarbeiten → Phase 2a (Tokio).
+- Phase 2c: Präfekturen als Kapitel (p12 Chiba, p13 Tokio, p14 Kanagawa; alte Lektions-IDs s1/s2/s3 behalten), Pfad unten→oben mit Endboss JLPT N1, Karten-Fenster (js/screens/map.js, prefs.js), Kultur-Etappen (type 'culture': Karten + Quiz), Uhrzeit-Übungen (kind 'time'), Effekte (js/fx.js: grüne Funken/Blitze bei richtig, Serien-Zähler, Tama auf dem Fortschrittsbalken, Feuerwerk + bildschirmfüllende Lichtstrahlen bei Erfolg), schwarze Pixel-Umrandung der Sprites (Einstellung „Pixel-Umrandung“, auf Nutzerwunsch testweise – evtl. wieder aus), SW nq-v3.

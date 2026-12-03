@@ -95,7 +95,7 @@ const DAKU_H2 = 'ばびぶべぼぱぴぷぺぽ';
 const YOON_H = ['きゃ','きゅ','きょ','しゃ','しゅ','しょ','ちゃ','ちゅ','ちょ','にゃ','にゅ','にょ','ひゃ','ひゅ','ひょ','みゃ','みゅ','みょ','りゃ','りゅ','りょ','ぎゃ','ぎゅ','ぎょ','じゃ','じゅ','じょ','びゃ','びゅ','びょ','ぴゃ','ぴゅ','ぴょ'];
 const toK = s => s.replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60));
 
-export const SECTIONS = [
+const RAW = [
   {
     id: 's1', num: 1, title: 'Ankunft in Narita', jp: 'ひらがな', subtitle: 'Hiragana lernen',
     theme: 'sakura',
@@ -413,11 +413,170 @@ export const SECTIONS = [
   },
 ];
 
-// Vorschau kommender Abschnitte (gesperrt)
-export const UPCOMING = [
-  { num: 4, title: 'Kyoto – Unterwegs', jp: '京都', subtitle: 'Wege, Bahn, Einkaufen, Uhrzeit, Hotel' },
-  { num: 5, title: 'Osaka – Essen & Smalltalk', jp: '大阪', subtitle: 'Restaurants, Gespräche, mehr Grammatik' },
+function cultureLesson(id, title, facts, quiz) {
+  return { id, type: 'culture', title, facts, quiz };
+}
+const N4 = {
+  bahn: { title: 'Bahnfahren in Japan', text: 'X まで = bis X · X に いきます = fährt/geht nach X\n\nTipp: Mit einer IC-Karte (Suica / PASMO – auch im iPhone-Wallet) hältst du einfach das Gerät an die Schranke, ohne Fahrkarte.\n\nDurchsagen im Zug: つぎ は … です = „Nächster Halt: …“' },
+  doko: { title: 'ここ・そこ・あそこ & あります', text: 'ここ = hier · そこ = da (bei dir) · あそこ = dort drüben\n\nX は どこ です か。= Wo ist X?\n\nあります = es gibt / ist vorhanden (für Dinge).\nコンビニ は あります か。= Gibt es einen Konbini?\n\nて-Form + ください = „Bitte tun Sie …“: いって ください = Bitte gehen Sie.' },
+  jikan: { title: 'Uhrzeit', text: 'X じ = X Uhr · X ふん/ぷん = X Minuten · はん = halb (:30)\n\nAchtung, Sonderlesungen:\n4 Uhr = よじ · 7 Uhr = しちじ · 9 Uhr = くじ\n\nMinuten: 5 ごふん, 10 じゅっぷん, 15 じゅうごふん, 20 にじゅっぷん, 30 はん / さんじゅっぷん\n\nごぜん = vormittags, ごご = nachmittags. „Um“ eine Uhrzeit = に: しちじ に.' },
+  kanko: { title: 'Tempel oder Schrein?', text: 'お寺 (otera) = buddhistischer Tempel – Räucherstäbchen, Buddha-Statuen, Namen enden oft auf -寺 (-ji).\n\n神社 (jinja) = Shintō-Schrein – erkennbar am roten Torii-Tor.\n\nAm Schrein betet man so: 2× verbeugen, 2× klatschen, 1× verbeugen.\n\n〜ても いいですか = „Darf ich …?“ – zum Beispiel fürs Foto.' },
+};
+
+const KANAGAWA = {
+  id: 'p14', pref: 14, title: 'Kanagawa – Unterwegs', jp: '神奈川', subtitle: 'Bahn, Wege, Uhrzeit, Sehenswürdigkeiten', theme: 'wave',
+  chapters: [
+    {
+      id: 'p14c1', title: 'Bahnhof & Fahrkarten', jp: 'えき',
+      lessons: [
+        wordLesson('p14c1l1', 'Mit der Bahn', [
+          ['でんしゃ', 'densha', 'Zug (Bahn)', '電車'], ['きっぷ', 'kippu', 'Fahrkarte', '切符'], ['まで', 'made', 'bis (nach)'],
+          ['いきます', 'ikimasu', 'gehen / fahren', '行きます'], ['この', 'kono', 'dieser / diese (hier)'],
+        ], [
+          ['よこはま|横浜 まで いくら です か', 'Was kostet es bis Yokohama?'],
+          ['この でんしゃ|電車 は かまくら|鎌倉 に いきます|行きます か', 'Fährt dieser Zug nach Kamakura?', [], 'に = Richtung / Ziel („nach“).'],
+        ], N4.bahn),
+        wordLesson('p14c1l2', 'Umsteigen', [
+          ['つぎ', 'tsugi', 'der/die nächste', '次'], ['のりかえます', 'norikaemasu', 'umsteigen', '乗り換えます'], ['ホーム', 'hōmu', 'Bahnsteig'],
+          ['なんばんせん', 'nanbansen', 'welches Gleis?', '何番線'], ['しんかんせん', 'shinkansen', 'Shinkansen (Schnellzug)', '新幹線'],
+        ], [
+          ['つぎ|次 は よこはま|横浜 です', 'Nächster Halt: Yokohama.', [], 'So klingt die Durchsage im Zug.'],
+          ['どこ で のりかえます|乗り換えます か', 'Wo muss ich umsteigen?', [], 'で = Ort, an dem etwas passiert.'],
+          ['しんかんせん|新幹線 は なんばんせん|何番線 です か', 'Von welchem Gleis fährt der Shinkansen?'],
+        ]),
+        wordLesson('p14c1l3', 'Am Ticketautomaten', [
+          ['おとな', 'otona', 'Erwachsene/r', '大人'], ['かたみち', 'katamichi', 'einfache Fahrt', '片道'], ['おうふく', 'ōfuku', 'Hin und zurück', '往復'],
+          ['してせき', 'shiteiseki', 'reservierter Sitzplatz', '指定席'], ['じゆうせき', 'jiyūseki', 'nicht reservierter Platz', '自由席'],
+        ], [
+          ['おとな|大人 ふたり|二人 です', 'Zwei Erwachsene.'],
+          ['おうふく|往復 で おねがいします|お願いします', 'Hin und zurück, bitte.'],
+          ['してせき|指定席 を ください', 'Einen reservierten Platz, bitte.'],
+        ], null, { nums: [140, 220, 310, 480, 1500, 2900], yen: true }),
+        testLesson('p14c1t'),
+      ],
+    },
+    {
+      id: 'p14c2', title: 'Wo ist …?', jp: 'どこ',
+      lessons: [
+        wordLesson('p14c2l1', 'Toilette & Konbini', [
+          ['トイレ', 'toire', 'Toilette'], ['コンビニ', 'konbini', 'Konbini (24-h-Laden)'], ['あそこ', 'asoko', 'dort drüben'],
+          ['あります', 'arimasu', 'es gibt / ist da (Dinge)'], ['ちかく', 'chikaku', 'in der Nähe', '近く'],
+        ], [
+          ['トイレ は どこ です か', 'Wo ist die Toilette?'],
+          ['あそこ です', 'Dort drüben.'],
+          ['ちかく|近く に コンビニ は あります か', 'Gibt es in der Nähe einen Konbini?'],
+        ], N4.doko),
+        wordLesson('p14c2l2', 'Rechts, links, geradeaus', [
+          ['みぎ', 'migi', 'rechts', '右'], ['ひだり', 'hidari', 'links', '左'], ['まっすぐ', 'massugu', 'geradeaus'],
+          ['いって ください', 'itte kudasai', 'bitte gehen Sie', '行ってください'], ['かど', 'kado', 'Ecke', '角'],
+        ].map(w => w[0] === 'いって ください' ? ['いってください', w[1], w[2], w[3]] : w), [
+          ['みぎ|右 です か ひだり|左 です か', 'Ist es rechts oder links?'],
+          ['まっすぐ いって|行って ください', 'Gehen Sie bitte geradeaus.'],
+          ['かど|角 を みぎ|右 です', 'An der Ecke rechts.', [], 'を bei Bewegung: „die Ecke entlang / um die Ecke“.'],
+        ]),
+        wordLesson('p14c2l3', 'Ich habe mich verlaufen', [
+          ['みち', 'michi', 'Weg / Straße', '道'], ['ちず', 'chizu', 'Karte (Stadtplan)', '地図'], ['わかりません', 'wakarimasen', 'ich verstehe (es) nicht', '分かりません'],
+          ['もういちど', 'mō ichido', 'noch einmal', 'もう一度'], ['ゆっくり', 'yukkuri', 'langsam'],
+        ], [
+          ['すみません みち|道 が わかりません|分かりません', 'Entschuldigung, ich kenne den Weg nicht.'],
+          ['もういちど|もう一度 おねがいします|お願いします', 'Noch einmal, bitte.'],
+          ['ゆっくり おねがいします|お願いします', 'Langsamer, bitte.', [], 'Rettet dich in jedem Gespräch!'],
+        ]),
+        testLesson('p14c2t'),
+      ],
+    },
+    {
+      id: 'p14c3', title: 'Uhrzeit', jp: 'じかん',
+      lessons: [
+        wordLesson('p14c3l1', 'Wie spät ist es?', [
+          ['いま', 'ima', 'jetzt', '今'], ['なんじ', 'nanji', 'wie viel Uhr?', '何時'], ['じ', 'ji', '… Uhr', '時'], ['はん', 'han', 'halb (:30)', '半'],
+        ], [
+          ['いま|今 なんじ|何時 です か', 'Wie spät ist es jetzt?'],
+          ['さんじ|三時 はん|半 です', 'Es ist halb vier (3:30).'],
+        ], N4.jikan, { times: [[1, 0], [3, 30], [4, 0], [7, 0], [9, 30], [10, 0], [12, 30], [6, 0]] }),
+        wordLesson('p14c3l2', 'Minuten', [
+          ['ふん', 'fun', 'Minute(n)', '分'], ['ごぜん', 'gozen', 'vormittags', '午前'], ['ごご', 'gogo', 'nachmittags', '午後'], ['ごろ', 'goro', 'ungefähr (Zeit)'],
+        ], [
+          ['でんしゃ|電車 は なんじ|何時 です か', 'Um wie viel Uhr fährt der Zug?'],
+          ['ごご|午後 しちじ|七時 に いきます|行きます', 'Ich gehe um 19 Uhr hin.', [], 'に nach einer Uhrzeit = „um“.'],
+        ], null, { times: [[7, 15], [9, 45], [1, 10], [12, 20], [6, 5], [8, 50], [2, 40], [11, 25]] }),
+        testLesson('p14c3t'),
+      ],
+    },
+    {
+      id: 'p14c4', title: 'Sehenswürdigkeiten', jp: 'かんこう',
+      lessons: [
+        wordLesson('p14c4l1', 'Tempel & Schreine', [
+          ['おてら', 'otera', 'buddhistischer Tempel', 'お寺'], ['じんじゃ', 'jinja', 'Shintō-Schrein', '神社'], ['だいぶつ', 'daibutsu', 'großer Buddha (Statue)', '大仏'],
+          ['しゃしん', 'shashin', 'Foto', '写真'], ['とっても いいですか', 'tottemo ii desu ka', 'darf ich (es) machen?', '撮ってもいいですか'],
+        ].map(w => w[0] === 'とっても いいですか' ? ['とってもいいですか', w[1], 'darf ich (ein Foto) machen?', w[3]] : w), [
+          ['しゃしん|写真 を とって|撮って も いい です か', 'Darf ich ein Foto machen?', [], '〜ても いいですか = „Darf ich …?“ – super nützlich!'],
+          ['じんじゃ|神社 は どこ です か', 'Wo ist der Schrein?'],
+        ], N4.kanko),
+        wordLesson('p14c4l2', 'Schön!', [
+          ['うみ', 'umi', 'Meer', '海'], ['やま', 'yama', 'Berg', '山'], ['きれい', 'kirei', 'schön / sauber'], ['すごい', 'sugoi', 'toll / beeindruckend'], ['おんせん', 'onsen', 'heiße Quelle', '温泉'],
+        ], [
+          ['うみ|海 が きれい です ね', 'Das Meer ist schön, nicht wahr?', [], 'が markiert hier, WAS schön ist.'],
+          ['だいぶつ|大仏 は すごい です ね', 'Der große Buddha ist beeindruckend!'],
+          ['おんせん|温泉 は ちかく|近く に あります か', 'Gibt es in der Nähe ein Onsen?'],
+        ]),
+        testLesson('p14c4t'),
+      ],
+    },
+  ],
+};
+
+// Kultur-Stationen (Abschluss jeder Präfektur). Quiz: [Frage, richtig, [falsch…], Erklärung]
+const CULTURE = {
+  12: cultureLesson('k12', 'Chiba entdecken', [
+    { t: 'Willkommen in Chiba!', x: '千葉 bedeutet „tausend Blätter“ (千 = tausend, 葉 = Blatt).\n\nRund 6,3 Millionen Menschen leben hier – östlich von Tokio auf der Bōsō-Halbinsel zwischen der Bucht von Tokio und dem Pazifik.', s: 'tree' },
+    { t: 'Narita – das Tor nach Japan', x: 'Der Flughafen Narita (成田国際空港) wurde 1978 eröffnet. Für die meisten Reisenden aus Europa ist er der erste Schritt auf japanischem Boden.\n\nMit dem Skyliner oder dem Narita Express bist du in etwa einer Stunde in Tokio.', s: 'torii' },
+    { t: 'Naritasan Shinshō-ji', x: 'Dieser buddhistische Tempel wurde im Jahr 940 gegründet. Zu Neujahr (初詣 hatsumōde) kommen Millionen Besucher.\n\nDie Einkaufsstraße davor ist berühmt für gegrillten Aal (うなぎ unagi).', s: 'lantern' },
+    { t: 'Überraschung!', x: 'Tokyo Disneyland und DisneySea liegen gar nicht in Tokio, sondern in Urayasu – in Chiba!\n\nDer Strand Kujūkuri-hama (九十九里浜) ist rund 66 km lang. 2021 fand in Chiba sogar das olympische Surfen statt.', s: 'star' },
+    { t: 'Erdnuss-Land', x: 'Chiba erntet rund 80 % aller Erdnüsse Japans (落花生 rakkasei). Ein typisches Mitbringsel (おみやげ omiyage) aus Chiba!', s: 'coin' },
+  ], [
+    ['Was bedeutet der Name 千葉 (Chiba)?', 'Tausend Blätter', ['Tausend Berge', 'Großes Feld', 'Neues Land'], '千 = tausend, 葉 = Blatt.'],
+    ['Welcher Freizeitpark liegt eigentlich in Chiba?', 'Tokyo Disneyland', ['Universal Studios Japan', 'Fuji-Q Highland', 'Legoland Japan'], 'Universal Studios ist in Osaka, Fuji-Q in Yamanashi, Legoland in Nagoya.'],
+    ['Wofür ist Chiba landwirtschaftlich berühmt?', 'Erdnüsse', ['Wasabi', 'Äpfel', 'Grüner Tee'], 'Rund 80 % der japanischen Erdnüsse kommen aus Chiba.'],
+    ['Wann wurde der Tempel Naritasan Shinshō-ji gegründet?', '940', ['1603', '1868', '1978'], '1978 ist das Eröffnungsjahr des Flughafens Narita.'],
+  ]),
+  13: cultureLesson('k13', 'Tokio entdecken', [
+    { t: 'Von Edo zu Tokio', x: 'Früher hieß die Stadt 江戸 Edo. 1603 machte Tokugawa Ieyasu sie zum Sitz seines Shogunats.\n\n1868 zog der Kaiser von Kyoto hierher – die Stadt wurde 東京 genannt: „östliche Hauptstadt“ (東 Osten, 京 Hauptstadt).', s: 'torii' },
+    { t: 'Mega-City', x: 'In Tokio leben rund 14 Millionen Menschen, im Großraum etwa 37 Millionen – die größte Metropolregion der Welt.\n\nDie Yamanote-Linie fährt im Kreis um das Zentrum und hält an 30 Bahnhöfen.', s: 'tower' },
+    { t: 'Alt & neu', x: 'Der Sensō-ji in Asakusa ist Tokios ältester Tempel (der Legende nach von 628).\n\nDer Tokyo Skytree ist 634 m hoch (eröffnet 2012). 6-3-4 kann man „mu-sa-shi“ lesen – Musashi ist der alte Name der Region!', s: 'lantern' },
+    { t: 'Der treue Hachikō', x: 'Der Akita-Hund Hachikō wartete fast 10 Jahre lang (1925–1935) jeden Tag am Bahnhof Shibuya auf sein verstorbenes Herrchen.\n\nSeine Statue ist heute ein beliebter Treffpunkt direkt an der berühmten Shibuya-Kreuzung.', s: 'tama' },
+    { t: 'Legende: Masakado', x: 'Taira no Masakado war ein rebellischer Samurai (gest. 940). Sein Kopf-Grab (首塚) liegt mitten im Bankenviertel Ōtemachi.\n\nDer Legende nach bringt es Unglück, das Grab zu stören – darum steht es bis heute zwischen den Hochhäusern.', s: 'kappa' },
+  ], [
+    ['Wie hieß Tokio früher?', 'Edo', ['Nara', 'Kamakura', 'Heian'], 'Nara und Heian (Kyoto) waren frühere Hauptstädte, Kamakura der Sitz des ersten Shogunats.'],
+    ['Was bedeutet 東京?', 'Östliche Hauptstadt', ['Große Stadt', 'Land der Sonne', 'Westliche Hauptstadt'], '東 = Osten, 京 = Hauptstadt – „östlich“ von der alten Hauptstadt Kyoto.'],
+    ['Wie hoch ist der Tokyo Skytree?', '634 m', ['333 m', '828 m', '450 m'], '333 m ist der Tokyo Tower, 828 m der Burj Khalifa.'],
+    ['Worauf wartete der Hund Hachikō in Shibuya?', 'Auf sein verstorbenes Herrchen', ['Auf Futter', 'Auf den letzten Zug', 'Auf seine Welpen'], 'Er kam fast 10 Jahre lang jeden Tag zum Bahnhof.'],
+    ['Seit wann war Edo Sitz des Tokugawa-Shogunats?', '1603', ['1868', '1192', '1945'], '1868 kam der Kaiser nach Tokio, 1192 entstand das Kamakura-Shogunat.'],
+  ]),
+  14: cultureLesson('k14', 'Kanagawa entdecken', [
+    { t: 'Das Tor zur Welt', x: 'Yokohama ist mit rund 3,7 Millionen Einwohnern die zweitgrößte Stadt Japans.\n\nIhr Hafen öffnete 1859 für den Außenhandel – nach über 200 Jahren Abschottung (鎖国 sakoku) eines der ersten Fenster Japans zur Welt.', s: 'wave' },
+    { t: 'Chinatown & Ramen', x: 'In Yokohama liegt die größte Chinatown Japans.\n\nAußerdem gibt es hier das Cup-Noodles-Museum und das Ramen-Museum in Shin-Yokohama – perfekt für hungrige Reisende!', s: 'lantern' },
+    { t: 'Kamakura & der große Buddha', x: 'Von 1185 bis 1333 regierten die Samurai Japan von Kamakura aus.\n\nDer große Buddha (大仏) ist eine Bronzestatue von 1252, gut 11 m hoch. Seine Halle wurde 1498 von einem Tsunami zerstört – seitdem sitzt er unter freiem Himmel.', s: 'torii' },
+    { t: 'Die große Welle', x: 'Hokusais Holzschnitt „Die große Welle vor Kanagawa“ (神奈川沖浪裏, um 1831) zeigt eine riesige Welle, im Hintergrund der Fuji.\n\nEs ist eines der berühmtesten Kunstwerke der Welt.', s: 'fuji' },
+    { t: 'Hakone', x: 'Hakone ist ein Bergort voller heißer Quellen (温泉 onsen). Vom Ashi-See sieht man bei klarem Wetter den Fuji.\n\nJedes Neujahr findet hier das berühmte Staffellauf-Rennen Hakone Ekiden statt.', s: 'fuji' },
+  ], [
+    ['Seit wann ist der Hafen von Yokohama für den Außenhandel offen?', '1859', ['1603', '1945', '1964'], 'Davor war Japan über 200 Jahre weitgehend abgeschottet (sakoku).'],
+    ['Warum sitzt der große Buddha von Kamakura im Freien?', 'Ein Tsunami zerstörte 1498 seine Halle', ['Er sollte nie eine Halle haben', 'Die Halle brannte 1945 ab', 'Damit man ihn vom Meer aus sieht'], 'Die Bronzestatue selbst überstand die Welle.'],
+    ['Welches Kunstwerk zeigt eine riesige Welle mit dem Fuji?', 'Hokusais „Große Welle vor Kanagawa“', ['Die Mona Lisa', 'Munchs „Der Schrei“', 'Van Goghs „Sternennacht“'], 'Hokusai schuf es um 1831 als Holzschnitt.'],
+    ['Wofür ist Hakone bekannt?', 'Heiße Quellen (Onsen)', ['Seinen Hafen', 'Eine Chinatown', 'Den Kaiserpalast'], 'Der Hafen und Chinatown sind in Yokohama.'],
+    ['Von wo aus regierten die Samurai 1185–1333 Japan?', 'Kamakura', ['Kyoto', 'Osaka', 'Edo'], 'Der Kaiserhof blieb in Kyoto, die Macht lag aber beim Shogun in Kamakura.'],
+  ]),
+};
+const cultureChapter = code => ({ id: 'k' + code + 'c', title: 'Kultur & Geschichte', jp: 'ぶんか', culture: true, lessons: [CULTURE[code]] });
+
+// Präfekturen = Kapitel der Reise (Lektions-IDs bleiben stabil → Fortschritt bleibt erhalten)
+export const SECTIONS = [
+  { ...RAW[0], id: 'p12', pref: 12, jp: '千葉', title: 'Chiba – Ankunft in Narita', subtitle: 'Hiragana lernen', theme: 'sakura', chapters: [...RAW[0].chapters, cultureChapter(12)] },
+  { id: 'p13', pref: 13, title: 'Tokio – Neonlichter & erste Schritte', jp: '東京', subtitle: 'Katakana, Begrüßen, Vorstellen, Zahlen, Restaurant', theme: 'tokyo',
+    chapters: [...RAW[1].chapters, ...RAW[2].chapters, cultureChapter(13)] },
+  { ...KANAGAWA, chapters: [...KANAGAWA.chapters, cultureChapter(14)] },
 ];
+SECTIONS.forEach((s, i) => { s.num = i + 1; });
 
 // Flache Liste aller Lektionen in Reihenfolge + Hilfsfunktionen
 export const LESSONS = [];
@@ -461,4 +620,5 @@ export function sentsUpTo(idx) {
   return out;
 }
 export const chapterSents = ch => ch.lessons.flatMap(l => l.sents || []);
+export const chapterTimes = ch => ch.lessons.flatMap(l => l.times || []);
 export const chapterNums = ch => ch.lessons.flatMap(l => (l.nums || []).map(n => ({ n, yen: !!l.yen })));

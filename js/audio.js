@@ -50,7 +50,10 @@ const seq = (notes, step, opt) => notes.forEach((n, i) => n != null && tone(n, i
 const SFX = {
   click: () => tone(88, 0, 0.035, { vol: 0.04 }),
   select: () => tone(81, 0, 0.05, { vol: 0.06, type: 'triangle' }),
-  correct: () => { tone(76, 0, 0.08); tone(83, 0.07, 0.18); },
+  correct: (c = 0) => { const u = [0, 2, 4, 7, 9, 12][Math.min(c, 5)]; tone(76 + u, 0, 0.08); tone(83 + u, 0.07, 0.18); if (c >= 2) tone(88 + u, 0.14, 0.16, { type: 'triangle', vol: 0.06 }); },
+  boom: () => { noise(0, 0.3, 0.05); tone(45, 0, 0.18, { type: 'triangle', vol: 0.1, slide: -10 }); },
+  combo: () => seq([74, 79, 83, 86], 0.05, { vol: 0.07, type: 'triangle' }),
+  fanfare: () => { seq([67, 72, 76, 79, null, 76, 79], 0.09, { vol: 0.1 }); tone(84, 0.66, 0.7, { type: 'triangle', vol: 0.14 }); tone(79, 0.66, 0.7, { vol: 0.05 }); },
   wrong: () => { tone(53, 0, 0.12, { type: 'sawtooth', vol: 0.09 }); tone(52, 0.1, 0.25, { type: 'sawtooth', vol: 0.09, slide: -3 }); },
   match: () => { tone(79, 0, 0.05, { type: 'triangle' }); tone(86, 0.05, 0.1, { type: 'triangle' }); },
   coin: () => { tone(81, 0, 0.06, { vol: 0.08 }); tone(88, 0.06, 0.28, { vol: 0.08 }); },
@@ -66,9 +69,9 @@ const SFX = {
   unlock: () => { noise(0, 0.08, 0.05); tone(67, 0.05, 0.08); tone(74, 0.12, 0.2); },
 };
 
-export function sfx(name) {
+export function sfx(name, arg) {
   if (!state.settings.sound) return;
-  try { SFX[name]?.(); } catch (e) { /* ignorieren */ }
+  try { SFX[name]?.(arg); } catch (e) { /* ignorieren */ }
 }
 
 // ---------- Sprachausgabe ----------

@@ -1,4 +1,5 @@
 // UI-Helfer: Elemente, Toast, Modal, Effekte, Pixel-Sprites
+import { state } from './store.js';
 
 export function el(sel, props, ...kids) {
   const [tag, ...cls] = sel.split('.');
@@ -118,6 +119,24 @@ const SPRITES = {
     'kwwwwwwwwwwwkwwk',
     'kwoowwkwwoowkwwk',
     '.kwwwkwkwwwwkwk.',
+    '..krrrrrrrrkwwk.',
+    '.kwwwwyywwwwwk..',
+    '.kwwwwyywwwwwk..',
+    'kwwwwwwwwwwwwk..',
+    'kwwwwwwwwwwwwk..',
+    'kwkwwkwwwwwkwk..',
+    '.kkkkkkkkkkkkk..',
+  ],
+  tamaSad: [
+    '..k.......k.....',
+    '.kok.....kok....',
+    '.kookkkkkook.kk.',
+    '.kwwwwwwwwwk.kwk',
+    'kwwwwwwwwwwwkkwk',
+    'kwwwwwwwwwwwkwwk',
+    'kwkkwwwwkkwwkwwk',
+    'kwbwwwkwwwwwkwwk',
+    '.kbwwkwkwwwwkwk.',
     '..krrrrrrrrkwwk.',
     '.kwwwwyywwwwwk..',
     '.kwwwwyywwwwwk..',
@@ -279,6 +298,32 @@ const SPRITES = {
     'r.......r',
     'r.......r',
   ],
+  plane: [
+    '.......kk.......',
+    '......kwwk......',
+    'kk....kwsk......',
+    'kwk..kwwsk......',
+    'kwwkkwwwwkkkkkk.',
+    'kbwwwwwwwwwwwwwk',
+    'kwwwwwwwwwwwwwsk',
+    '.kkkkkwwwwkkkkk.',
+    '.....kwwsk......',
+    '.....kwsk.......',
+    '......kk........',
+  ],
+  wave: [
+    '.....kkkk.......',
+    '...kkwwbbk......',
+    '..kwwbbBBbk.....',
+    '.kwbbBBBBBbk....',
+    '.kbBBnnnBBbk..k.',
+    'kwbBn..knBBbkkwk',
+    'kbBn....knBBbbwk',
+    'kbn......knBBBbk',
+    'kBn.......knnBBk',
+    'kBBBBBBBBBBBBBBk',
+    'nnnnnnnnnnnnnnnn',
+  ],
   heart: [
     '.rr.rr.',
     'rwrrrrr',
@@ -290,12 +335,31 @@ const SPRITES = {
 };
 PAL.G = '#38b764'; PAL.g = '#a7f070'; // Kappa: dunkles/helles Grün
 PAL.P = '#f5a3c7'; PAL.q = '#e0709a'; // Sakura-Rosa
+PAL.K = '#07070d'; // Umrandung
+
+// Dünne schwarze Kontur um farbige Pixel (4er-Nachbarschaft, nicht neben vorhandenem Schwarz)
+function outline(rows) {
+  const w = Math.max(...rows.map(r => r.length)), h = rows.length;
+  const at = (x, y) => rows[y]?.[x] ?? '.';
+  const out = [];
+  for (let y = -1; y <= h; y++) {
+    let s = '';
+    for (let x = -1; x <= w; x++) {
+      const c = at(x, y);
+      s += c !== '.' ? c : [at(x + 1, y), at(x - 1, y), at(x, y + 1), at(x, y - 1)].some(n => n !== '.' && n !== 'k') ? 'K' : '.';
+    }
+    out.push(s);
+  }
+  return out;
+}
 
 const cache = {};
 export function sprite(name, px = 3) {
-  const key = name + px;
+  const ol = state.settings.outline !== false;
+  const key = name + px + ol;
   if (cache[key]) return cache[key];
-  const rows = SPRITES[name]; if (!rows) return '';
+  let rows = SPRITES[name]; if (!rows) return '';
+  if (ol) rows = outline(rows);
   const w = Math.max(...rows.map(r => r.length)), h = rows.length;
   let rects = '';
   rows.forEach((row, y) => {

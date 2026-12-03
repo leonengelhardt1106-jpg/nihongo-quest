@@ -27,7 +27,7 @@ function fresh() {
     dojo: {},          // mode -> { best, at }
     achievements: {},  // id -> ts
     inventory: {},     // für Arena (Phase 4)
-    settings: { romaji: 'auto', sound: true, music: true, rate: 0.85, goal: 30, updatedAt: 0 },
+    settings: { romaji: 'auto', sound: true, music: true, rate: 0.85, goal: 30, outline: true, updatedAt: 0 },
     updatedAt: 0,
   };
 }

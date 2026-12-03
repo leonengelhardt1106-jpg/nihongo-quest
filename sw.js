@@ -1,12 +1,12 @@
 // Service Worker: macht die App offline nutzbar.
 // WICHTIG: Bei jeder Änderung VERSION erhöhen, sonst sehen Geräte die neue Version nicht.
-const VERSION = 'nq-v2';
+const VERSION = 'nq-v3';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'fonts/dotgothic16-latin.woff2', 'fonts/dotgothic16-latin-ext.woff2',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
   'js/app.js', 'js/store.js', 'js/audio.js', 'js/sync.js', 'js/ui.js', 'js/engine.js', 'js/achieve.js',
-  'js/data/kana.js', 'js/data/course.js', 'js/data/japan.js',
+  'js/data/kana.js', 'js/data/course.js', 'js/data/prefs.js', 'js/fx.js', 'js/screens/map.js',
   'js/screens/path.js', 'js/screens/lesson.js', 'js/screens/kana.js', 'js/screens/profile.js', 'js/screens/soon.js',
 ];
 
