@@ -242,7 +242,7 @@ export function openMap({ statusOf, info, curCode }) {
   weather(world);
   // Wahrzeichen
   const marks = {};
-  for (const p of PREFS) {
+  for (const p of PREFS.map(q => PREF[q.code])) {
     const L = LANDMARKS[p.code], st = statusOf(p.code), [ox, oy] = LM_OFFSET[p.code] || [0, 0];
     const art = L.sprite ? pixelArt(L.sprite, 3) : pixelArt(L.rows, 3);
     const m = el('button.lm.st-' + st, { style: { left: pct(p.cx + ox, W), top: pct(p.cy + oy, H) }, onclick: e => { e.stopPropagation(); select(p.code); } },

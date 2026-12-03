@@ -359,9 +359,9 @@ R.mc = (ex, api) => {
   if (q === 'r2k') box.append(el('div.big.latin', KANA[ex.answer].romaji));
   if (q === 'listen') { snd = KANA[ex.answer].char; box.append(speakBtn(snd, true)); }
   if (q === 'listenWord') { snd = W(ex.answer)[0]; box.append(speakBtn(snd, true)); }
-  if (q === 'meaning') { const w = W(ex.answer); snd = w[0]; box.append(isNewWord(ex.answer) && el('div.newbadge', 'NEU'), el('div.big.jp.word' + (isNewWord(ex.answer) ? '.nw' : ''), w[0]), api.romaji && el('div.romaji', w[1]), speakBtn(w[0])); }
+  if (q === 'meaning') { const w = W(ex.answer); snd = w[0]; box.append(...[isNewWord(ex.answer) && el('div.newbadge', 'NEU'), el('div.big.jp.word' + (isNewWord(ex.answer) ? '.nw' : ''), w[0]), api.romaji && el('div.romaji', w[1]), speakBtn(w[0])].filter(Boolean)); }
   if (q === 'reverse') box.append(el('div.big.de', '„' + W(ex.answer)[2] + '“'));
-  if (q === 'sentMeaning') { const t = SE(ex.answer); snd = sentKanji(t); box.append(sentLine(t), api.romaji && el('div.romaji', sentRomaji(t)), speakBtn(snd)); }
+  if (q === 'sentMeaning') { const t = SE(ex.answer); snd = sentKanji(t); box.append(...[sentLine(t), api.romaji && el('div.romaji', sentRomaji(t)), speakBtn(snd)].filter(Boolean)); }
   if (q === 'sentReverse') box.append(el('div.big.de.sentde', '„' + SE(ex.answer).de + '“'));
   const label = id => q === 'k2r' ? KANA[id].romaji : (q === 'r2k' || q === 'listen') ? KANA[id].char : q === 'meaning' ? W(id)[2]
     : q === 'sentMeaning' ? SE(id).de : q === 'sentReverse' ? sentJp(SE(id)) : W(id)[0];
