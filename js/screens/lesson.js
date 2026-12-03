@@ -208,7 +208,7 @@ export function startLesson(lesson, done) {
       resultScreen(ctl, {
         title: isTest ? (passed ? (isVocab ? 'Vokabeln sitzen!' : 'Test bestanden!') : 'Noch nicht bestanden') : perfect ? 'Perfekte Lektion!' : 'Lektion geschafft!',
         sub: isTest && !passed ? `Du brauchst 70 % – du hattest ${Math.round(acc * 100)} %. Die Fehler unten nochmal ansehen und dann neu versuchen!`
-          : chapterDone ? `Etappe „${lesson.chapter.title}“ abgeschlossen! Ihr Arena-Boss ist jetzt bereit (Arena folgt bald).` : null,
+          : chapterDone ? `Etappe „${lesson.chapter.title}“ abgeschlossen! Im Dojo kannst du alles frei weiterüben.` : null,
         sprite: !passed ? 'tamaSad' : isTest ? 'torii' : 'tama', win: passed, perfect: perfect && res.graded >= 5,
         stats: [['Genauigkeit', Math.round(acc * 100) + '%', perfect ? 'gold' : ''], ['XP', '+' + r.xp, 'blue'], ['Münzen', '+' + r.coins, 'gold']],
         extra: [goalBlock(r), mistakesBlock(res)],

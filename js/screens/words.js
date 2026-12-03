@@ -10,10 +10,10 @@ const FILTERS = [['all', 'Alle'], ['new', 'Neu'], ['weak', 'Üben'], ['sure', 'S
 let filter = 'all', query = '';
 const plain = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ou/g, 'o').replace(/uu/g, 'u');
 const learned = id => !!S.state.items[id];
-const where = ({ index }) => { const l = LESSONS[index]; return `Kapitel ${l.section.num} · ${l.section.title.split(' – ')[0]} · ${l.chapter.title}`; };
+const where = ({ index, dojo }) => { if (dojo) return 'Dojo · Extra-Wörter · aus dem Training'; const l = LESSONS[index]; return `Kapitel ${l.section.num} · ${l.section.title.split(' – ')[0]} · ${l.chapter.title}`; };
 
 export function renderWords(root, app) {
-  const all = [...WORDS.entries()].map(([id, v]) => ({ id, ...v }));
+  const all = [...WORDS.entries()].map(([id, v]) => ({ id, ...v })).filter(x => !x.dojo || learned(x.id));
   const got = all.filter(x => learned(x.id));
   const fresh = got.filter(x => isNewWord(x.id)).length;
   root.append(el('div.card.dict-head',

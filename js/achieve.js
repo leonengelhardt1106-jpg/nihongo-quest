@@ -21,7 +21,7 @@ export const ACH = [
   { id: 'lv5', icon: 'sword', title: 'Abenteurer', desc: 'Level 5 erreicht' },
   { id: 'lv10', icon: 'sword', title: 'Samurai', desc: 'Level 10 erreicht' },
   { id: 'kana50', icon: 'star', title: 'Kana-Sammler', desc: '50 Kana gemeistert' },
-  { id: 'dojoS', icon: 'star', title: 'Sensei-Blick', desc: 'Rang S im Kana-Dojo' },
+  { id: 'dojoS', icon: 'star', title: 'Sensei-Blick', desc: 'Rang S im Dojo' },
   { id: 'sync', icon: 'tama', title: 'Verbunden', desc: 'Geräte-Sync eingerichtet' },
 ];
 

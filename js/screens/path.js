@@ -15,7 +15,7 @@ const TYPE_INFO = {
   mix: ['Wörter & Wiederholung', 'Neue Wörter aus dem Reisealltag + Wiederholung deiner schwächsten Zeichen.'],
   words: ['Wörter & Sätze', 'Neue Wörter und Sätze für deine Reise – mit Hören, Satzbau und Tippen.'],
   vocab: ['Vokabel-Check', '10–15 Wörter, die du zuletzt gelernt hast – zufällig abgefragt. Mind. 70 % zum Bestehen. So bleiben die Wörter wirklich hängen.'],
-  test: ['Etappentest', 'Zeig, was du kannst: mind. 70 % zum Bestehen. Danach ist der Arena-Boss der Etappe bereit.'],
+  test: ['Etappentest', 'Zeig, was du kannst: mind. 70 % zum Bestehen. Danach ist die Etappe geschafft.'],
   culture: ['Kultur & Geschichte', 'Lerne die Präfektur kennen: Geschichte, Sehenswürdigkeiten und Kurioses – mit Quiz.'],
 };
 const DECO = { sakura: ['tree', 'tree', 'lantern'], neon: ['lantern', 'lantern', 'tree'], tokyo: ['tower', 'lantern', 'tree'], wave: ['wave', 'tree', 'lantern'] };
@@ -101,7 +101,7 @@ export function renderPath(root, app) {
         rows.push(row);
         n++;
       });
-      if (!ch.culture) rows.push(el('div.boss-row' + (chDone ? '.ready' : ''), spr('kappa', 3), el('small', chDone ? 'Arena-Boss bereit' : 'Arena-Boss: Etappentest bestehen')));
+      if (!ch.culture && chDone) rows.push(el('div.boss-row.ready', spr('star', 2), el('small', 'Etappe geschafft!')));
       blocks.push(el('div.track.theme-' + sec.theme, { 'data-theme': sec.theme }, rows.reverse()));
     });
   }

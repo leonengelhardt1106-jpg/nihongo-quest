@@ -122,3 +122,21 @@ Umsetzungsidee:
 - Modi: Lesen (Zeichen→Romaji), Schreiben (Romaji→Zeichen tippen mit jap. Tastatur), Hören, Umschreiben (z. B. Kanji-Wort → in Katakana/Hiragana schreiben, Hiragana↔Katakana), Test, Zeitangriff, Fehlertraining.
 - Wortlisten nach Schrift: reine Hiragana-Wörter, reine Katakana-Wörter (Lehnwörter), Kanji-Wörter mit Lesung (Grundschul-Kanji, Start mit N5 ~80 Kanji). Wörter auch außerhalb des Kurses (eigene Liste in js/data/dojo-words.js).
 - Kanji-Dojo: Kanji-Karten (Bedeutung, On/Kun-Lesung, Beispielwörter), später Zeichnen.
+
+## Dojo-Umbau – STAND (vor 2. Komprimierung), Branch `wip-dojo` (NICHT main)
+Erledigt:
+- js/data/dojo.js NEU: KANJI (99 N5-Kanji, 8 Gruppen, {k,de,on[],kun[],group}), KANJI_GROUPS, kunPlain/kunShow, DOJO_WORDS (Hiragana-, Katakana-, Kanji-Wörter [kana,romaji,de,kanji?]).
+- engine.js: DOJO_WORDS in WORDS mit {w, dojo:true} (Kurs gewinnt bei Duplikaten); wordOptions-Fallback ohne Dojo-Wörter; `export addKind(name, fn)` (eigene Aufgaben-Renderer); `export noListenBtn`; noAudio: `if (ex.listen && ex.alt) return ex.alt`; Level-up-Text ohne Arena.
+- words.js: Dojo-Wörter nur wenn geübt, Gruppe „Dojo · Extra-Wörter“.
+- path.js/lesson.js/achieve.js: Arena-Texte raus, Boss-Zeile → nur „Etappe geschafft!“ (Stern) wenn fertig.
+Offen (Reihenfolge):
+1. js/screens/dojo.js (ersetzt kana.js + soon.js): Tab „道場 Dojo“. Oben Schrift-Chips Mehrfachauswahl [ひ Hiragana][カ Katakana][漢 Kanji] (min. 1), Seg [Übersicht][Training]. UI-Zustand in localStorage `nq-dojo`.
+   - Übersicht: Kana-Tabellen (alte renderTables/detail) + Kanji-Gitter nach Gruppen (Mastery-Farbe m0–m3, Detail: Bedeutung, On (Katakana), Kun (Hiragana, kunShow), Beispielwörter = alle WORDS mit w[3] das Kanji enthält, Statistik). Kanji-Item-ID `j:日`.
+   - Training: Inhalt [Zeichen][Wörter][Beides]; bei Wörtern [Auch neue][Nur gelernte]; Kana-Zeilen-Chips je gewählter Kana-Schrift, Kanji-Gruppen-Chips.
+   - Modi: Lesen, Schreiben, Hören, Umschreiben (ab 2 Schriften oder nur Kanji → Lesung), Test (20, Rekord), Zeitangriff 60 s (nur MC), Fehlertraining (15 schwächste im Bereich). Rekord-Key `${sel sortiert '+'}-${inhalt}-${modus}`.
+   - Wort-Pools: hira = w[0] nur Hiragana (auch Kanji-Wörter in Kana), kata = w[0] Katakana, kanji = w[3] mit Kanji. form(w,s): hira→toHiragana(w[0]), kata→toKatakana(w[0]), kanji→w[3].
+   - Aufgaben: Kana-Zeichen → exKana k2r/r2k/listen, exTypeKana, Umschreiben = Zwilling-MC (ohne ext). Kanji-Zeichen → dmc Bedeutung / Kanji wählen / Hören (Lesung → Kanji, gleiche Lesungen ausschließen) / Umschreiben = On in Katakana bzw. Kun in Hiragana. Wörter hira/kata → Lesen: dtype Romaji eintippen; Schreiben: Romaji+Deutsch → in Schrift tippen; Hören → tippen; Kanji-Wort → Lesen: Lesungs-MC, Schreiben: Kana+Deutsch → Kanji tippen (IME), Hören: Kanji-Wort-MC. Umschreiben: Form in A zeigen (+Deutsch, 💡 Lesung bei Kanji) → in B tippen; Alternativen für ー (こーひー/こおひい, ガッコウ/ガッコー).
+   - Neue Renderer via addKind: 'dmc' {prompt, show{text,cls,sub}, listen?, alt, opts[{l,ok,why,jp}], items, solution, say, lines} und 'dtype' {input 'romaji'|'jp', want, goals, …, hint}. Romaji-Vergleich mit canon(): klein, ohne Leer/-/'/., Makron ā→aa ī→ii ū→uu ē→ee ō→ou, tch→cch, jy→j, chy→ch, shi→si, sh→sy, chi→ti, ch→ty, c→t, tsu→tu, fu→hu, ji→zi, j→zy, du→zu, di→zi, m vor b/p/m→n, oo→ou; Ziele = canon(w[1]) und canon(kanaToRomaji(kana)). Fehlertext: lange Vokale / kleines っ / Mora-Aufschlüsselung.
+2. app.js: TABS = Lernpfad, Dojo (道), Wörter (辞), Profil; alte Tab-Werte arena/kana/kanji → 'dojo'. soon.js + kana.js löschen.
+3. sw.js: VERSION 'nq-v5', FILES: + js/data/dojo.js, js/screens/dojo.js, − soon.js, kana.js. CSS: Kanji-Gitter, Schrift-Chips, Romaji-Input; .theme-arena/.boss-list weg.
+4. Playwright-Test (alle Modi × Schriften-Kombis, 0 JS-Fehler), Screenshots prüfen, dann auf main mergen + pushen, Nutzer kurz auf Deutsch berichten.

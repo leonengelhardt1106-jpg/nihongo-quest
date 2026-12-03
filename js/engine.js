@@ -1,6 +1,7 @@
 // Übungs-Engine: Aufgaben erzeugen, anzeigen, prüfen und JEDEN Fehler erklären
 import { KANA, confusionNote, toHiragana, toKatakana } from './data/kana.js';
 import { LESSONS, wordId } from './data/course.js';
+import { DOJO_WORDS } from './data/dojo.js';
 import * as S from './store.js';
 import { sfx, speak, say, audioPaused, pauseAudio } from './audio.js';
 import { el, clear, spr, sprite, shake, flash, confirmBox, confetti, toast } from './ui.js';
@@ -14,6 +15,8 @@ export const rand = a => a[Math.floor(Math.random() * a.length)];
 // Alle Wörter: id → { w, section, index (erste Lektion) }
 export const WORDS = new Map();
 LESSONS.forEach(l => (l.words || []).forEach(w => { const id = wordId(w); if (!WORDS.has(id)) WORDS.set(id, { w, section: l.section, index: l.index }); }));
+// Extra-Wörter aus dem Dojo (nicht im Kurs) – erscheinen im Wörterbuch erst, wenn geübt
+DOJO_WORDS.forEach(w => { const id = wordId(w); if (!WORDS.has(id)) WORDS.set(id, { w, dojo: true }); });
 export const W = id => WORDS.get(id).w;
 
 export const romajiOn = sec => { const m = S.state.settings.romaji; return m === 'on' || (m === 'auto' && (sec?.num ?? 1) < 4); };
@@ -44,7 +47,7 @@ function wordOptions(id, wpool, n = 3) {
   const kata = isKata(t[0]);
   shuffle(wpool.filter(x => WORDS.has(x) && isKata(W(x)[0]) === kata)).forEach(add);
   shuffle(wpool).forEach(add);
-  shuffle([...WORDS.keys()]).forEach(add);
+  shuffle([...WORDS.keys()].filter(x => !WORDS.get(x).dojo)).forEach(add);
   return out;
 }
 
@@ -299,18 +302,20 @@ const typeInput = () => el('input.jp-input.jp', { type: 'text', lang: 'ja', auto
 export const listenQ = q => q in LISTEN;
 // Wandelt eine Höraufgabe in eine gleichwertige Leseaufgabe um (bei Pause)
 export function noAudio(ex) {
+  if (ex.listen && ex.alt) return ex.alt;
   if (ex.kind === 'mc' && listenQ(ex.q)) return { ...ex, q: LISTEN[ex.q] };
   if (ex.kind === 'sentListen') return { ...ex, kind: 'sentBuild' };
   if (ex.kind === 'num' && ex.q === 'numListen') return { ...ex, q: 'numRead' };
   if (ex.kind === 'time' && ex.q === 'timeListen') return { ...ex, q: 'timeRead' };
   return ex;
 }
-function noListenBtn(api) {
+export function noListenBtn(api) {
   return el('button.btn.ghost.small.nolisten', { onclick: () => { pauseAudio(15); api.rerender(); } }, '🔇 Kann gerade nicht zuhören (15 Min.)');
 }
 
 // ---------- Darstellung der Aufgaben ----------
 const R = {};
+export const addKind = (name, fn) => { R[name] = fn; };
 
 R.intro = (ex, api) => {
   const k = KANA[ex.item];
@@ -853,6 +858,6 @@ export function levelUpFx(level) {
   confetti(70);
   const box = el('div.levelup', { onclick: () => box.remove() },
     el('div.lu-inner', spr('star', 6, 'spin'), el('div.lu-title', 'LEVEL UP!'), el('div.lu-num', 'Level ' + level),
-      el('p', 'Du wirst stärker – in der Arena warten neue Gegner.'), el('small', 'Tippen zum Schließen')));
+      el('p', 'Du wirst stärker – neue Herausforderungen warten im Dojo.'), el('small', 'Tippen zum Schließen')));
   document.body.append(box);
 }
