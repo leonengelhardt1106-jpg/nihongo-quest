@@ -54,7 +54,7 @@ Lernziel Stufe 2 (später): **Auslandssemester (B1 / N3)** inkl. Fachvokabular M
 | Phase | Inhalt | Status |
 |---|---|---|
 | 1 | Grundgerüst, Retro-Design, Lernpfad-Karte, Kana-Dojo, Speichern, PWA, Sync | ✅ fertig (Pages + Sync-Token durch Nutzer einrichten) |
-| 2a | Abschnitt 3 (Tokio) | offen |
+| 2a | Abschnitt 3 (Tokio), Sätze/Zahlen-Engine, Reisekarte, Hörpause, Deko | ✅ fertig |
 | 2b | Abschnitt 4 (Kyoto) + Wiederholungssystem-Ausbau | offen |
 | 3 | Kanji-Dojo | offen |
 | 4 | Arena | offen |
@@ -84,6 +84,13 @@ Lernziel Stufe 2 (später): **Auslandssemester (B1 / N3)** inkl. Fachvokabular M
 - Test: Playwright-Skript (Scratchpad `e2e.js`, Debug-Hook `?debug` → `window.__nq`), 5 Lektionen + Dojo, 0 JS-Fehler.
 - SRS: Items steigen max. 1 Box pro Fälligkeit (nicht mehrfach in einer Lektion).
 - Design: Palette „Sweetie 16“ (#1a1c2c #5d275d #b13e53 #ef7d57 #ffcd75 #a7f070 #38b764 #257179 #29366f #3b5dc9 #41a6f6 #73eff7 #f4f4f4 #94b0c2 #566c86 #333c57), immer dunkles Theme, Pixel-Rahmen per box-shadow, Font `DotGothic16` (fonts/*.woff2) für UI, Japanisch in `"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif`.
+
+## Phase 2a (fertig)
+- `course.js`: Abschnitt 3 Tokio (4 Kapitel, 17 Lektionen), Typ `words` (`wordLesson`), Sätze `[tokens, de, alts, note]` (Tokens mit Leerzeichen, Kanji nach `|`), `nums` + `yen`. Helfer `sentsUpTo`, `chapterSents`, `chapterNums`.
+- `engine.js`: `SENTS`, `parseSent`, `exSent` (sentMeaning/sentReverse/sentBuild/sentListen/sentType), `exNum` (numRead/numListen/numType, Lautwandel-Erklärung), `kanaToRomaji`, `itemLabel`, Partikel-Erklärungen, Hörpause (`noAudio`).
+- `audio.js`: `pauseAudio(15)`, `audioPaused`, `say()` (automatisches Vorlesen, respektiert Pause).
+- `data/japan.js`: Pixel-Karte (schematisch, 84×75) + `STOPS`; `path.js` Reisekarte, Deko-Sprites, Sakura-Blätter.
+- Bugfix: Beenden-Knopf im Bestätigungsdialog.
 
 ## Log
 - Phase 1 gestartet. Daten + Store fertig (siehe oben).

@@ -27,7 +27,7 @@ export function renderProfile(root, app) {
   root.append(el('div.stats',
     stat('flame', S.streak(), 'Tage Streak'), stat('coin', S.coins(), 'Münzen'),
     stat('star', `${lessons}/${LESSONS.length}`, 'Lektionen'), stat('torii', `${kanaSeen}`, `Kana geübt (${kanaMast} gemeistert)`),
-    stat('check', words, 'Wörter gelernt')));
+    stat('check', words, 'Wörter gelernt'), stat('tama', items.filter(id => id.startsWith('s:')).length, 'Sätze gelernt')));
 
   // Letzte 7 Tage
   const days = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - 6 + i); return d; });

@@ -1,11 +1,11 @@
 // Lektionen: Aufgaben zusammenstellen, Belohnungen, Ergebnis
 import { KANA } from '../data/kana.js';
-import { LESSONS, kanaUpTo, wordsUpTo, chapterKana, chapterWords, wordId } from '../data/course.js';
+import { LESSONS, kanaUpTo, wordsUpTo, sentsUpTo, chapterKana, chapterWords, chapterSents, chapterNums, wordId } from '../data/course.js';
 import * as S from '../store.js';
 import { sfx } from '../audio.js';
 import { scheduleSync } from '../sync.js';
 import { el, bar, confetti } from '../ui.js';
-import { runSession, resultScreen, levelUpFx, exKana, exTypeKana, exWord, wordKinds, WORDS, W, shuffle, pick, rand, soundOk } from '../engine.js';
+import { runSession, resultScreen, levelUpFx, exKana, exTypeKana, exWord, wordKinds, exSent, exNum, parseSent, WORDS, SENTS, W, itemLabel, shuffle, pick, rand, soundOk } from '../engine.js';
 import { checkAchievements, announce } from '../achieve.js';
 
 const KQ = ['k2r', 'r2k', 'listen'];
@@ -52,7 +52,34 @@ function buildMix(l) {
   return [...q, ...shuffle(rest).slice(0, Math.max(6, 16 - q.length))];
 }
 
+const SQ = ['sentMeaning', 'sentBuild', 'sentListen', 'sentType', 'sentReverse'];
+const NQ = ['numRead', 'numListen', 'numType'];
+const sid = a => parseSent(a).id;
+
+function buildWords(l) {
+  const pool = kanaUpTo(l.index), wpool = wordsUpTo(l.index).map(wordId), spool = sentsUpTo(l.index).map(sid);
+  const q = (l.notes || []).map(n => ({ kind: 'note', title: n.title, text: n.text }));
+  const words = (l.words || []).map(wordId), sents = (l.sents || []).map(sid);
+  const fresh = words.filter(id => !S.state.items[id]);
+  fresh.forEach((id, n) => {
+    q.push({ kind: 'word', item: id });
+    if (fresh.length <= 6 || n % 2 === 1) q.push(exWord(n % 2 ? 'reverse' : 'meaning', id, wpool, pool));
+  });
+  const rest = [];
+  if (words.length >= 4) rest.push({ kind: 'pairs', items: pick(words, Math.min(5, words.length)) });
+  pick(words, fresh.length ? 2 : 5).forEach(id => rest.push(exWord(rand(wordKinds(id).filter(k => k !== 'meaning')), id, wpool, pool)));
+  pick(l.nums || [], 4).forEach((n, k) => rest.push(exNum(NQ[k % 3], n, l.yen)));
+  const sq = [];
+  sents.forEach((id, n) => {
+    if (!S.state.items[id]) sq.push({ kind: 'sent', item: id });
+    sq.push(exSent(SQ[n % 4], id, spool));
+  });
+  if (sents.length >= 2) sq.push(exSent('sentType', rand(sents), spool));
+  return [...q, ...shuffle(rest), ...sq];
+}
+
 function buildTest(l) {
+  if (!chapterKana(l.chapter).length) return buildWordTest(l);
   const ch = l.chapter, pool = kanaUpTo(l.index), wpool = wordsUpTo(l.index).map(wordId);
   const kana = chapterKana(ch), words = chapterWords(ch).map(wordId);
   const q = [];
@@ -62,15 +89,28 @@ function buildTest(l) {
   return [{ kind: 'note', tag: 'Kapiteltest', title: ch.title + ' – Test', text: '15 Aufgaben aus dem ganzen Kapitel.\nZum Bestehen brauchst du mindestens 70 % beim ersten Versuch.\n\nKeine Sorge: Auch hier wird jeder Fehler erklärt. がんばって！ (Viel Erfolg!)' }, ...shuffle(q)];
 }
 
+function buildWordTest(l) {
+  const ch = l.chapter, pool = kanaUpTo(l.index), wpool = wordsUpTo(l.index).map(wordId), spool = sentsUpTo(l.index).map(sid);
+  const words = chapterWords(ch).map(wordId), sents = chapterSents(ch).map(sid), nums = chapterNums(ch);
+  const q = [];
+  const nW = nums.length ? 6 : sents.length ? 7 : 12;
+  pick(words, nW).forEach(id => q.push(exWord(rand(wordKinds(id)), id, wpool, pool)));
+  pick(sents, nums.length ? 5 : 8).forEach((id, k) => q.push(exSent(SQ[k % SQ.length], id, spool)));
+  pick(nums, 4).forEach((o, k) => q.push(exNum(NQ[k % 3], o.n, o.yen)));
+  return [{ kind: 'note', tag: 'Kapiteltest', title: ch.title + ' – Test', text: `${q.length} Aufgaben aus dem ganzen Kapitel – Wörter, Sätze${nums.length ? ' und Zahlen' : ''}.\nZum Bestehen brauchst du mindestens 70 % beim ersten Versuch.\n\nJeder Fehler wird erklärt. がんばって！` }, ...shuffle(q)];
+}
+
 export const currentIndex = () => { const i = LESSONS.findIndex(l => !S.lessonDone(l.id)); return i < 0 ? LESSONS.length - 1 : i; };
-export const dueItems = () => Object.keys(S.state.items).filter(id => S.isDue(id) && (KANA[id] || WORDS.has(id)));
+export const dueItems = () => Object.keys(S.state.items).filter(id => S.isDue(id) && (KANA[id] || WORDS.has(id) || SENTS.has(id)));
 
 function buildReview() {
   const idx = Math.max(0, currentIndex() - 1);
   const pool = kanaUpTo(idx), wpool = wordsUpTo(idx).map(wordId);
   const due = dueItems().sort((a, b) => S.weakness(b) - S.weakness(a)).slice(0, 15);
+  const spool = sentsUpTo(idx).map(sid);
   return shuffle(due.map(id => KANA[id]
     ? (soundOk(id) && Math.random() < 0.25 ? exTypeKana(id) : exKana(rand(KQ), id, [...new Set([...pool, id])]))
+    : SENTS.has(id) ? exSent(rand(SQ), id, spool)
     : exWord(rand(wordKinds(id)), id, wpool, pool)));
 }
 
@@ -100,11 +140,11 @@ function mistakesBlock(res) {
   const ids = [...new Set(res.wrongItems)];
   if (!ids.length) return null;
   return el('div.r-mist', el('small', 'Das wiederholen wir bald nochmal:'),
-    el('div.chips', ids.slice(0, 12).map(id => el('span.chip.jp', KANA[id] ? `${KANA[id].char} ${KANA[id].romaji}` : `${W(id)[0]} = ${W(id)[2]}`))));
+    el('div.chips', ids.slice(0, 12).map(id => el('span.chip.jp', itemLabel(id)))));
 }
 
 export function startLesson(lesson, done) {
-  const build = { kana: buildKana, mix: buildMix, test: buildTest }[lesson.type];
+  const build = { kana: buildKana, mix: buildMix, test: buildTest, words: buildWords }[lesson.type];
   const isTest = lesson.type === 'test';
   runSession({
     queue: build(lesson), requeue: !isTest, section: lesson.section,

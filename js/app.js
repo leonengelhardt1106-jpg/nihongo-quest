@@ -1,8 +1,8 @@
 // Nihongo Quest – Start, Navigation, Kopfzeile
 import * as S from './store.js';
-import { sfx, unlockAudio } from './audio.js';
+import { sfx, unlockAudio, audioPaused, pauseMinutesLeft, resumeAudio, onAudioPause } from './audio.js';
 import { autoSync, onStatus, getConfig } from './sync.js';
-import { el, clear, spr, toast } from './ui.js';
+import { el, clear, spr, toast, confirmBox } from './ui.js';
 import { renderPath } from './screens/path.js';
 import { renderKana } from './screens/kana.js';
 import { renderProfile } from './screens/profile.js';
@@ -52,12 +52,15 @@ function renderHead() {
   head.append(
     el('div.brand', el('span.jp', '日本語'), el('b', 'QUEST')),
     el('div.hud',
+      audioPaused() && el('button.hud-chip.mute', { onclick: async () => { if (await confirmBox(`Höraufgaben sind noch ${pauseMinutesLeft()} Min. pausiert. Jetzt wieder einschalten?`, 'Einschalten', 'Pause lassen')) resumeAudio(); } }, '🔇 ' + pauseMinutesLeft() + ' Min'),
       el('span.hud-chip', { title: 'Streak' }, spr(today ? 'flame' : 'flameOff', 3), String(st)),
       el('span.hud-chip', { title: 'Münzen' }, spr('coin', 3), String(S.coins())),
       el('button.hud-chip.lv', { onclick: () => app.go('profile') }, 'Lv ' + S.level())));
 }
 
 S.onChange(renderHead);
+onAudioPause(renderHead);
+setInterval(() => { if (audioPaused() || document.querySelector('.hud-chip.mute')) renderHead(); }, 30000);
 onStatus(s => { if (s.state === 'ok' && s.changed && !document.body.classList.contains('in-session')) app.refresh(true); });
 
 document.addEventListener('pointerdown', unlockAudio, { once: true, capture: true });

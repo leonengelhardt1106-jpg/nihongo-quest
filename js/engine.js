@@ -2,8 +2,8 @@
 import { KANA, confusionNote, toHiragana, toKatakana } from './data/kana.js';
 import { LESSONS, wordId } from './data/course.js';
 import * as S from './store.js';
-import { sfx, speak } from './audio.js';
-import { el, clear, spr, shake, flash, confirmBox, confetti } from './ui.js';
+import { sfx, speak, say, audioPaused, pauseAudio } from './audio.js';
+import { el, clear, spr, shake, flash, confirmBox, confetti, toast } from './ui.js';
 
 // ---------- Hilfsfunktionen ----------
 export const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -23,6 +23,7 @@ const findKana = ch => KANA['h:' + ch] || KANA['k:' + ch];
 const NO_SOUND = new Set(['h:ぢ', 'h:づ', 'h:を', 'k:ヂ', 'k:ヅ', 'k:ヲ']); // klingen wie じ/ず/お → nur lesen üben
 export const soundOk = id => !NO_SOUND.has(id);
 export const norm = s => s.normalize('NFKC').replace(/[\s　。、．，.,!！?？「」]/g, '');
+export const itemLabel = id => KANA[id] ? `${KANA[id].char} ${KANA[id].romaji}` : id.startsWith('s:') ? `${sentJp(SE(id))} = ${SE(id).de}` : WORDS.has(id) ? `${W(id)[0]} = ${W(id)[2]}` : id;
 export const wordSol = id => { const w = W(id); return `${w[0]}${w[3] ? '（' + w[3] + '）' : ''} · ${w[1]} · ${w[2]}`; };
 
 // ---------- Ablenker (falsche Antwortoptionen) ----------
@@ -92,6 +93,8 @@ export function diffExplain(typed, target) {
     if (a[i] === b[i]) continue;
     if (a[i] == null) return [`Es fehlt etwas am Ende: „${b.slice(i).join('')}“.`];
     if (b[i] == null) return [`Am Ende ist zu viel: „${a.slice(i).join('')}“.`];
+    const PW = { わ: 'は', え: 'へ', お: 'を' };
+    if (PW[a[i]] === b[i]) return [`Zeichen ${i + 1}: Die Partikel „${KANA['h:' + b[i]] && ({ は: 'wa', へ: 'e', を: 'o' })[b[i]]}“ schreibt man mit ${b[i]}, nicht mit ${a[i]} (auch in こんにちは / こんばんは).`];
     if (/[っッ]/.test(a[i] + b[i])) return ['Achte auf das kleine っ/ッ – es verdoppelt den folgenden Konsonanten (kurze Pause).'];
     if (/[ーうい]/.test(b[i]) && a[i + 1] === b[i + 1]) return [`An Stelle ${i + 1} fehlt die Vokal-Verlängerung „${b[i]}“ – lange Vokale ändern die Bedeutung!`];
     const ka = findKana(a[i]), kb = findKana(b[i]);
@@ -112,6 +115,138 @@ export function speakBtn(text, big = false) {
 const PRAISE = ['すごい！ Super!', 'せいかい！ Richtig!', 'いいね！ Gut so!', 'かんぺき！ Perfekt!', 'そのとおり！ Genau!'];
 const OOPS = ['ざんねん… Nicht ganz.', 'おしい！ Knapp daneben.', 'あれ？ Fast!'];
 
+
+// ---------- Sätze ----------
+export const SENTS = new Map();
+export function parseSent(arr, extra = {}) {
+  const [tok, de, alts = [], note = ''] = arr;
+  const split = t => t.trim().split(/\s+/).map(x => x.split('|'));
+  const toks = split(tok);
+  return { id: 's:' + toks.map(t => t[0]).join(''), toks, de, note, variants: [toks, ...alts.map(split)], ...extra };
+}
+LESSONS.forEach(l => (l.sents || []).forEach(a => { const t = parseSent(a, { section: l.section, index: l.index }); if (!SENTS.has(t.id)) SENTS.set(t.id, t); }));
+export const SE = id => SENTS.get(id);
+const endMark = t => /\?\s*$/.test(t.de) ? '？' : '。';
+export const sentJp = t => t.toks.map(x => x[0]).join(' ') + endMark(t);
+export const sentKanji = t => t.toks.map(x => x[1] || x[0]).join('') + endMark(t);
+export const sentKana = t => t.toks.map(x => x[0]).join('');
+const sentSol = id => `${sentJp(SE(id))}  ·  ${SE(id).de}`;
+const ROMA = new Map([...WORDS.values()].map(({ w }) => [w[0], w[1]]));
+const PARTICLE_R = { は: 'wa', へ: 'e', を: 'o' };
+export function kanaToRomaji(str) {
+  let out = '';
+  for (let i = 0; i < str.length;) {
+    const c = str[i];
+    if (c === 'っ' || c === 'ッ') { const nx = findKana(str.slice(i + 1, i + 3)) || findKana(str[i + 1]); if (nx) out += nx.romaji[0] === 'c' ? 't' : nx.romaji[0]; i++; continue; }
+    if (c === 'ー') { const v = out.slice(-1); out = out.slice(0, -1) + ({ a: 'ā', i: 'ī', u: 'ū', e: 'ē', o: 'ō' }[v] || v); i++; continue; }
+    const k2 = i + 1 < str.length ? findKana(str.slice(i, i + 2)) : null;
+    if (k2) { out += k2.romaji; i += 2; continue; }
+    const k1 = findKana(c); out += k1 ? k1.romaji : c; i++;
+  }
+  return out;
+}
+export const sentRomaji = t => t.toks.map(x => PARTICLE_R[x[0]] || ROMA.get(x[0]) || kanaToRomaji(x[0])).join(' ');
+const PART = {
+  'は': 'は (wa) markiert das Thema: „Was X betrifft …“', 'を': 'を (o) markiert das Objekt – das, was man möchte/tut',
+  'の': 'の (no) verbindet wie „von“: わたし の なまえ = mein Name', 'か': 'か am Satzende macht eine Frage',
+  'から': 'から = „aus / von … her“', 'で': 'で = „mit / per“ oder Ort einer Handlung', 'ね': 'ね = „…, nicht wahr?“', 'です': 'です steht am Satzende („ist / bin“)',
+};
+function explainSentChoice(chosen, answer) {
+  const a = SE(answer), c = SE(chosen), out = [`„${sentJp(a)}“ bedeutet: „${a.de}“`];
+  if (c && chosen !== answer) out.push(`Deine Wahl „${sentJp(c)}“ bedeutet: „${c.de}“`);
+  if (a.note) out.push('💡 ' + a.note);
+  return out;
+}
+function explainSentParts(parts, t) {
+  const tgt = t.toks.map(x => x[0]), out = [];
+  const same = [...parts].sort().join() === [...tgt].sort().join();
+  if (same) out.push('Die Wörter stimmen – nur die Reihenfolge nicht. Faustregel: Thema は … Objekt を … am Ende Verb / です.');
+  else for (let i = 0; i < Math.max(parts.length, tgt.length); i++) {
+    if (parts[i] === tgt[i]) continue;
+    if (parts[i] == null) { out.push(`Es fehlt noch: „${tgt.slice(i).join(' ')}“.`); break; }
+    if (tgt[i] == null) { out.push(`Zu viel: „${parts.slice(i).join(' ')}“ gehört nicht in den Satz.`); break; }
+    out.push(`Baustein ${i + 1}: „${parts[i]}“ statt „${tgt[i]}“.`);
+    if (PART[tgt[i]]) out.push('Partikel ' + PART[tgt[i]] + '.');
+    else if (PART[parts[i]]) out.push(PART[parts[i]] + ' – passt hier aber nicht.');
+    break;
+  }
+  if (t.note) out.push('💡 ' + t.note);
+  return out;
+}
+const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const variantRe = v => new RegExp('^' + v.map(alts => '(?:' + alts.map(a => reEsc(norm(a))).join('|') + ')').join('') + '$');
+function sentOptions(id, spool, n = 3) {
+  const t = SE(id), out = [], de = new Set([t.de]), jp = new Set([sentKana(t)]);
+  const add = x => { const o = SENTS.get(x); if (!o || out.length >= n || de.has(o.de) || jp.has(sentKana(o))) return; de.add(o.de); jp.add(sentKana(o)); out.push(x); };
+  shuffle(spool).forEach(add); shuffle([...SENTS.keys()]).forEach(add);
+  return out;
+}
+export function exSent(q, id, spool) {
+  const t = SE(id);
+  if (q === 'sentBuild' || q === 'sentListen') {
+    const mine = t.toks.map(x => x[0]);
+    const others = [...new Set(spool.filter(x => x !== id && SENTS.has(x)).flatMap(x => SE(x).toks.map(y => y[0])))].filter(y => !mine.includes(y));
+    const extra = pick(others.length >= 2 ? others : [...others, 'を', 'は', 'か', 'の'].filter(y => !mine.includes(y)), mine.length <= 2 ? 2 : 3);
+    return { kind: q, item: id, tiles: shuffle([...mine, ...extra]) };
+  }
+  if (q === 'sentType') return { kind: 'sentType', item: id };
+  return { kind: 'mc', q, item: id, answer: id, opts: shuffle([id, ...sentOptions(id, spool)]) };
+}
+
+// ---------- Zahlen ----------
+const ND = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう'];
+const NH = ['', 'ひゃく', 'にひゃく', 'さんびゃく', 'よんひゃく', 'ごひゃく', 'ろっぴゃく', 'ななひゃく', 'はっぴゃく', 'きゅうひゃく'];
+const NS = ['', 'せん', 'にせん', 'さんぜん', 'よんせん', 'ごせん', 'ろくせん', 'ななせん', 'はっせん', 'きゅうせん'];
+const KD = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+function parts4(n, naive) {
+  const th = Math.floor(n / 1000), h = Math.floor(n / 100) % 10, t = Math.floor(n / 10) % 10, o = n % 10, r = [];
+  if (th) r.push([naive ? (th > 1 ? ND[th] : '') + 'せん' : NS[th], th * 1000]);
+  if (h) r.push([naive ? (h > 1 ? ND[h] : '') + 'ひゃく' : NH[h], h * 100]);
+  if (t) r.push([(t > 1 ? ND[t] : '') + 'じゅう', t * 10]);
+  if (o) r.push([ND[o], o]);
+  return r;
+}
+export function numParts(n, naive = false) {
+  const man = Math.floor(n / 10000), r = [];
+  if (man) r.push([parts4(man, naive).map(p => p[0]).join('') + 'まん', man * 10000]);
+  r.push(...parts4(n % 10000, naive));
+  return r.length ? r : [['ゼロ', 0]];
+}
+export const numKana = (n, naive) => numParts(n, naive).map(p => p[0]).join('');
+const kanji4 = n => { const th = Math.floor(n / 1000), h = Math.floor(n / 100) % 10, t = Math.floor(n / 10) % 10, o = n % 10;
+  return (th ? (th > 1 ? KD[th] : '') + '千' : '') + (h ? (h > 1 ? KD[h] : '') + '百' : '') + (t ? (t > 1 ? KD[t] : '') + '十' : '') + (o ? KD[o] : ''); };
+export const numKanji = n => (n >= 10000 ? kanji4(Math.floor(n / 10000)) + '万' : '') + kanji4(n % 10000);
+const numDigits = (n, yen) => n.toLocaleString('ja-JP') + (yen ? '円' : '');
+const numRead = (n, yen) => numKana(n) + (yen ? 'えん' : '');
+function numExplain(n) {
+  const out = [`${n.toLocaleString('de-DE')} = ` + numParts(n).map(([r, v]) => `${r} (${v.toLocaleString('de-DE')})`).join(' + ')];
+  const naive = numKana(n, true);
+  if (naive !== numKana(n)) out.push(`Lautwandel beachten: nicht „${naive}“, sondern „${numKana(n)}“ (300 さんびゃく, 600 ろっぴゃく, 800 はっぴゃく, 3000 さんぜん, 8000 はっせん).`);
+  return out;
+}
+export function exNum(q, n, yen) {
+  const near = [n + 10, n - 10, n + 100, n - 100, n * 10, Math.floor(n / 10), n + 1, n - 1, Number(String(n).split('').reverse().join(''))]
+    .filter(x => x > 0 && x !== n && x < 100000);
+  const others = pick([...new Set(near)], 3);
+  return { kind: 'num', q, n, yen: !!yen, others };
+}
+
+// ---------- Höraufgaben pausieren ----------
+const sayAuto = t => say(t);
+const LISTEN = { listen: 'r2k', listenWord: 'reverse' };
+const typeInput = () => el('input.jp-input.jp', { type: 'text', lang: 'ja', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'done', placeholder: 'ここに にゅうりょく' });
+export const listenQ = q => q in LISTEN;
+// Wandelt eine Höraufgabe in eine gleichwertige Leseaufgabe um (bei Pause)
+export function noAudio(ex) {
+  if (ex.kind === 'mc' && listenQ(ex.q)) return { ...ex, q: LISTEN[ex.q] };
+  if (ex.kind === 'sentListen') return { ...ex, kind: 'sentBuild' };
+  if (ex.kind === 'num' && ex.q === 'numListen') return { ...ex, q: 'numRead' };
+  return ex;
+}
+function noListenBtn(api) {
+  return el('button.btn.ghost.small.nolisten', { onclick: () => { pauseAudio(15); api.rerender(); } }, '🔇 Kann gerade nicht zuhören (15 Min.)');
+}
+
 // ---------- Darstellung der Aufgaben ----------
 const R = {};
 
@@ -125,7 +260,7 @@ R.intro = (ex, api) => {
     speakBtn(k.char),
     k.hint && el('p.hint', '💡 ' + k.hint),
     twin && twin !== k.char && el('p.small', 'Hiragana-Gegenstück: ', el('span.jp', twin))));
-  speak(k.char);
+  say(k.char);
   api.next();
 };
 
@@ -138,7 +273,7 @@ R.word = (ex, api) => {
     el('div.romaji', w[1]),
     el('div.meaning', w[2]),
     speakBtn(w[0])));
-  speak(w[0]);
+  say(w[0]);
   api.next();
 };
 
@@ -154,25 +289,29 @@ R.grid = (ex, api) => {
 };
 
 R.mc = (ex, api) => {
-  const q = ex.q, isK = !!KANA[ex.answer];
-  const prompt = { k2r: 'Wie liest man das?', r2k: 'Welches Zeichen ist das?', listen: 'Welches Zeichen hörst du?', meaning: 'Was bedeutet das?', reverse: 'Wie sagt man das auf Japanisch?', listenWord: 'Welches Wort hörst du?' }[q];
+  const q = ex.q, isK = !!KANA[ex.answer], isS = q.startsWith('sent');
+  const prompt = { k2r: 'Wie liest man das?', r2k: 'Welches Zeichen ist das?', listen: 'Welches Zeichen hörst du?', meaning: 'Was bedeutet das?', reverse: 'Wie sagt man das auf Japanisch?', listenWord: 'Welches Wort hörst du?', sentMeaning: 'Was bedeutet der Satz?', sentReverse: 'Wie sagt man das auf Japanisch?' }[q];
   const box = el('div.q');
-  let say = null;
+  let snd = null;
   if (q === 'k2r') box.append(el('div.big.jp', KANA[ex.answer].char));
   if (q === 'r2k') box.append(el('div.big.latin', KANA[ex.answer].romaji));
-  if (q === 'listen') { say = KANA[ex.answer].char; box.append(speakBtn(say, true)); }
-  if (q === 'listenWord') { say = W(ex.answer)[0]; box.append(speakBtn(say, true)); }
-  if (q === 'meaning') { const w = W(ex.answer); say = w[0]; box.append(el('div.big.jp.word', w[0]), api.romaji && el('div.romaji', w[1]), speakBtn(w[0])); }
+  if (q === 'listen') { snd = KANA[ex.answer].char; box.append(speakBtn(snd, true)); }
+  if (q === 'listenWord') { snd = W(ex.answer)[0]; box.append(speakBtn(snd, true)); }
+  if (q === 'meaning') { const w = W(ex.answer); snd = w[0]; box.append(el('div.big.jp.word', w[0]), api.romaji && el('div.romaji', w[1]), speakBtn(w[0])); }
   if (q === 'reverse') box.append(el('div.big.de', '„' + W(ex.answer)[2] + '“'));
-  const label = id => q === 'k2r' ? KANA[id].romaji : (q === 'r2k' || q === 'listen') ? KANA[id].char : q === 'meaning' ? W(id)[2] : W(id)[0];
-  const jp = q !== 'k2r' && q !== 'meaning';
-  const opts = el('div.opts' + (jp ? '.jpopts' : ''));
+  if (q === 'sentMeaning') { const t = SE(ex.answer); snd = sentKanji(t); box.append(el('div.sent.jp', sentJp(t)), api.romaji && el('div.romaji', sentRomaji(t)), speakBtn(snd)); }
+  if (q === 'sentReverse') box.append(el('div.big.de.sentde', '„' + SE(ex.answer).de + '“'));
+  const label = id => q === 'k2r' ? KANA[id].romaji : (q === 'r2k' || q === 'listen') ? KANA[id].char : q === 'meaning' ? W(id)[2]
+    : q === 'sentMeaning' ? SE(id).de : q === 'sentReverse' ? sentJp(SE(id)) : W(id)[0];
+  const jp = !['k2r', 'meaning', 'sentMeaning'].includes(q);
+  const opts = el('div.opts' + (jp ? '.jpopts' : '') + (isS ? '.list' : ''));
   ex.opts.forEach(id => {
     const b = el('button.opt' + (jp ? '.jp' : ''), { onclick: () => choose(id, b) }, label(id));
     opts.append(b);
   });
   api.body.append(el('h2.prompt', prompt), box, opts);
-  if (say) speak(say);
+  if (snd) (listenQ(q) ? speak : sayAuto)(snd);
+  if (listenQ(q)) api.body.append(noListenBtn(api));
   function choose(id, b) {
     if (api.locked) return;
     api.locked = true;
@@ -182,9 +321,9 @@ R.mc = (ex, api) => {
     if (!ok) { opts.children[ex.opts.indexOf(ex.answer)].classList.add('right'); shake(b); }
     api.grade(ok, {
       items: [ex.item],
-      solution: isK ? `${KANA[ex.answer].char} = ${KANA[ex.answer].romaji}` : wordSol(ex.answer),
-      lines: ok ? [] : isK ? explainKana(id, ex.answer) : explainWord(id, ex.answer),
-      say: isK ? KANA[ex.answer].char : W(ex.answer)[0],
+      solution: isK ? `${KANA[ex.answer].char} = ${KANA[ex.answer].romaji}` : isS ? sentSol(ex.answer) : wordSol(ex.answer),
+      lines: ok ? [] : isK ? explainKana(id, ex.answer) : isS ? explainSentChoice(id, ex.answer) : explainWord(id, ex.answer),
+      say: isK ? KANA[ex.answer].char : isS ? sentKanji(SE(ex.answer)) : W(ex.answer)[0],
     });
   }
 };
@@ -205,7 +344,7 @@ R.pairs = (ex, api) => {
     if (!sel || sel.side === side) {
       sel?.b.classList.remove('sel');
       sel = { side, id, b }; b.classList.add('sel');
-      if (side === 'L') speak(left(id)); else sfx('select');
+      if (side === 'L') say(left(id)); else sfx('select');
       return;
     }
     const a = sel; sel = null; a.b.classList.remove('sel');
@@ -286,6 +425,120 @@ R.build = (ex, api) => {
   });
 };
 
+
+R.sent = (ex, api) => {
+  const t = SE(ex.item);
+  const kj = sentKanji(t);
+  api.body.append(el('div.card.intro.sentcard',
+    el('div.tag', 'Neuer Satz'),
+    el('div.sent.jp', sentJp(t)),
+    kj.replace(/\s/g, '') !== sentJp(t).replace(/\s/g, '') && el('div.kanji.jp', 'Mit Kanji: ' + kj),
+    api.romaji && el('div.romaji', sentRomaji(t)),
+    el('div.meaning', t.de),
+    speakBtn(kj),
+    t.note && el('p.hint', '💡 ' + t.note)));
+  say(kj);
+  api.next();
+};
+
+function sentTiles(ex, api, head) {
+  const t = SE(ex.item);
+  const line = el('div.build-line.sentline'), bank = el('div.bank');
+  ex.tiles.forEach(x => {
+    const slot = el('span.slot');
+    const b = el('button.tile.jp.wtile', { onclick: () => { if (api.locked) return; sfx('select'); (b.parentNode === slot ? line : slot).append(b); } }, x);
+    slot.append(b); bank.append(slot);
+  });
+  api.body.append(...head, line, bank);
+  api.action('Prüfen', () => {
+    if (api.locked) return;
+    const parts = [...line.children].map(b => b.textContent);
+    if (!parts.length) { shake(line); return; }
+    api.locked = true;
+    const v = parts.join('');
+    const ok = t.variants.some(vt => vt.map(x => x[0]).join('') === v);
+    api.grade(ok, { items: [ex.item], solution: sentSol(ex.item), lines: ok ? [] : explainSentParts(parts, t), say: sentKanji(t) });
+  });
+}
+R.sentBuild = (ex, api) => sentTiles(ex, api, [el('h2.prompt', 'Übersetze ins Japanische:'), el('div.q', el('div.big.de.sentde', '„' + SE(ex.item).de + '“'))]);
+R.sentListen = (ex, api) => {
+  const kj = sentKanji(SE(ex.item));
+  sentTiles(ex, api, [el('h2.prompt', 'Was hörst du? Baue den Satz:'), el('div.q', speakBtn(kj, true), el('button.speak.slow', { onclick: () => speak(kj, 0.55), 'aria-label': 'Langsam' }, '🐢'))]);
+  api.body.append(noListenBtn(api));
+  speak(kj);
+};
+R.sentType = (ex, api) => {
+  const t = SE(ex.item);
+  const hint = el('div.romaji');
+  const inp = typeInput();
+  const tip = el('p.small.kbd-tip', '🌐 Ganzen Satz mit der japanischen Tastatur tippen. Kanji und Kana zählen beide.');
+  api.body.append(el('h2.prompt', 'Schreibe auf Japanisch:'), el('div.q', el('div.big.de.sentde', '„' + t.de + '“'), hint), inp, tip,
+    el('button.btn.ghost.small.hintbtn', { onclick: () => { hint.textContent = sentRomaji(t); } }, '💡 Tipp: Romaji zeigen'));
+  api.action('Prüfen', check);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); check(); } });
+  inp.focus();
+  function check() {
+    if (api.locked) return;
+    const v = norm(inp.value);
+    if (!v) { shake(inp); return; }
+    if (/[a-z]/i.test(v)) { tip.textContent = '⚠️ Das sind lateinische Buchstaben – bitte mit 🌐 zur japanischen Tastatur wechseln.'; tip.classList.add('warn'); shake(inp); return; }
+    api.locked = true; inp.disabled = true; inp.blur();
+    const ok = t.variants.some(vt => variantRe(vt).test(v));
+    const lines = [];
+    if (!ok) {
+      if (/^[぀-ヿ]+$/.test(v)) lines.push(...diffExplain(v, sentKana(t)));
+      lines.push('Deine Eingabe: ' + v, 'Mit Kanji: ' + sentKanji(t));
+      if (t.note) lines.push('💡 ' + t.note);
+    }
+    api.grade(ok, { items: [ex.item], solution: sentSol(ex.item), lines, override: !ok, say: sentKanji(t) });
+  }
+};
+
+R.num = (ex, api) => {
+  const { n, yen } = ex;
+  let q = ex.q;
+  const read = numRead(n, yen);
+  if (q === 'numType') {
+    const inp = typeInput();
+    const tip = el('p.small.kbd-tip', '🌐 In Hiragana tippen – keine Ziffern.');
+    api.body.append(el('h2.prompt', 'Schreibe die Zahl in Hiragana:'), el('div.q', el('div.big.latin', numDigits(n, yen))), inp, tip);
+    api.action('Prüfen', check);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); check(); } });
+    inp.focus();
+    function check() {
+      if (api.locked) return;
+      const v = norm(inp.value);
+      if (!v) { shake(inp); return; }
+      if (/[0-9a-z０-９]/i.test(v)) { tip.textContent = '⚠️ Bitte die Lesung in Hiragana schreiben (z. B. さんびゃく), keine Ziffern/Buchstaben.'; tip.classList.add('warn'); shake(inp); return; }
+      api.locked = true; inp.disabled = true; inp.blur();
+      const goals = [read, numKana(n), numKanji(n) + (yen ? '円' : ''), numKanji(n), numKana(n) + (yen ? '円' : '')].map(norm);
+      const ok = goals.includes(v);
+      api.grade(ok, { items: [], solution: `${numDigits(n, yen)} = ${read}`, lines: ok ? [] : [...numExplain(n), 'Deine Eingabe: ' + v], override: !ok, say: read });
+    }
+    return;
+  }
+  const listen = q === 'numListen';
+  const naive = numKana(n, true) + (yen ? 'えん' : '');
+  const opts = listen
+    ? shuffle([n, ...ex.others]).map(x => ({ x, label: numDigits(x, yen) }))
+    : shuffle([{ x: n, label: read }, ...(naive !== read ? [{ x: -1, label: naive }] : []), ...ex.others.map(x => ({ x, label: numRead(x, yen) }))].slice(0, 4));
+  const box = el('div.q', listen ? speakBtn(read, true) : el('div.big.latin', numDigits(n, yen)));
+  const grid = el('div.opts' + (listen ? '' : '.jpopts.list'));
+  opts.forEach(o => { const b = el('button.opt' + (listen ? '' : '.jp'), { onclick: () => choose(o, b) }, o.label); grid.append(b); });
+  api.body.append(el('h2.prompt', listen ? 'Welche Zahl hörst du?' : 'Wie liest man das?'), box, grid);
+  if (listen) { speak(read); api.body.append(noListenBtn(api)); }
+  function choose(o, b) {
+    if (api.locked) return;
+    api.locked = true;
+    [...grid.children].forEach(x => { x.disabled = true; });
+    const ok = o.x === n;
+    b.classList.add(ok ? 'right' : 'wrong');
+    if (!ok) { grid.children[opts.findIndex(p => p.x === n)].classList.add('right'); shake(b); }
+    const lines = ok ? [] : [...numExplain(n), o.x > 0 ? `Deine Wahl wäre ${numDigits(o.x, yen)} = ${numRead(o.x, yen)}.` : ''];
+    api.grade(ok, { items: [], solution: `${numDigits(n, yen)} = ${read}`, lines, say: read });
+  }
+};
+
 // ---------- Sitzung (Lektion, Test, Dojo) ----------
 // opts: { queue, requeue, timeLimit (s), gen (für Zeitangriff), section, onEnd(res, ctl) }
 export function runSession(opts) {
@@ -322,6 +575,7 @@ export function runSession(opts) {
     if (ended) return;
     if (gen && i >= queue.length) queue.push(gen());
     if (i >= queue.length) return finish();
+    if (audioPaused()) queue[i] = noAudio(queue[i]);
     const ex = queue[i];
     if (!fast) fill.style.width = (100 * i / queue.length) + '%';
     clear(body); clear(foot); body.scrollTop = 0;
@@ -330,6 +584,7 @@ export function runSession(opts) {
       next(label = 'Weiter') { foot.append(el('button.btn.blue.wide', { onclick: advance }, label)); },
       action(label, fn) { const b = el('button.btn.green.wide', { onclick: fn }, label); foot.append(b); return b; },
       grade: (ok, info) => grade(ex, ok, info),
+      rerender: () => { toast('🔇 15 Minuten keine Höraufgaben – stattdessen Lesen.'); next(); },
     };
     if (window.__nq) window.__nq.ex = ex;
     R[ex.kind](ex, api);
@@ -347,7 +602,7 @@ export function runSession(opts) {
     pending = { ex, ok, info, first, requeued };
     if (ok) sfx('correct'); else if (!info.quiet) { sfx('wrong'); flash(); }
     if (fast) { setTimeout(() => { if (!ended) advance(); }, ok ? 180 : 800); return; }
-    if (info.say) speak(info.say);
+    if (info.say) say(info.say);
     showFeedback(ok, info);
   }
 

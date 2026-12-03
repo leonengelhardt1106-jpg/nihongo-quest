@@ -1,8 +1,8 @@
 // Kana-Dojo: Tabellen + Tests
 import { KANA, tables, rowsFor, toHiragana, toKatakana } from '../data/kana.js';
 import * as S from '../store.js';
-import { sfx, speak } from '../audio.js';
-import { el, spr, modal, toast, confetti } from '../ui.js';
+import { sfx, speak, audioPaused, resumeAudio, pauseMinutesLeft } from '../audio.js';
+import { el, spr, modal, toast, confetti, confirmBox } from '../ui.js';
 import { runSession, resultScreen, levelUpFx, exKana, exTypeKana, shuffle, rand, soundOk, speakBtn } from '../engine.js';
 import { reward, goalBlock } from './lesson.js';
 import { announce } from '../achieve.js';
@@ -53,7 +53,7 @@ function renderTest(root, app) {
   root.append(el('h3.tbl-title', 'Modus'),
     el('div.modes', MODES.map(([m, l]) => {
       const hs = S.state.dojo[`${script}-${m}`];
-      return el('button.mode' + (mode === m ? '.on' : ''), { onclick: () => { mode = m; sfx('click'); app.refresh(true); } }, el('b', l), el('small', hs ? `Rekord: ${hs.best}${m === 'time' ? ' richtig' : ' %'}` : '—'));
+      return el('button.mode' + (mode === m ? '.on' : ''), { onclick: async () => { if (m === 'listen' && !(await listenOk())) return; mode = m; sfx('click'); app.refresh(true); } }, el('b', l), el('small', hs ? `Rekord: ${hs.best}${m === 'time' ? ' richtig' : ' %'}` : '—'));
     })));
   if (mode === 'weak') {
     root.append(el('p.small.center', 'Fehlertraining übt automatisch deine 15 schwächsten Zeichen dieser Schrift.'));
@@ -87,7 +87,15 @@ function ids() {
   return [...new Set(rowsFor(script).filter(r => keys.has(r.key)).flatMap(r => r.ids))];
 }
 
-function start(app) {
+// Hörmodus während „Kann gerade nicht zuhören“-Pause → nachfragen
+async function listenOk() {
+  if (!audioPaused()) return true;
+  if (!(await confirmBox(`🔇 Höraufgaben sind noch ${pauseMinutesLeft()} Min. pausiert. Pause jetzt beenden und den Hörmodus starten?`, 'Pause beenden', 'Abbrechen'))) return false;
+  resumeAudio(); return true;
+}
+
+async function start(app) {
+  if (mode === 'listen' && !(await listenOk())) return;
   const list = ids();
   if (mode === 'weak' && list.length < 4) { toast('Noch zu wenig Daten – mach erst ein paar Lektionen oder Tests.'); return; }
   if (!list.length) { toast('Wähle mindestens eine Zeile aus.'); return; }

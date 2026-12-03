@@ -271,3 +271,35 @@ details ol { padding-left: 22px; } details li { margin: 4px 0; }
 @media (orientation: landscape) and (min-width: 900px) {
   .s-body { justify-content: center; }
 }
+.hud-chip.mute { color: var(--o); } .nolisten { align-self: center; margin-top: 18px; }
+
+/* ---------- Phase 2a: Tokio, Sätze, Karte, Deko ---------- */
+.theme-tokyo.sec-banner { background: linear-gradient(135deg, var(--t), var(--n) 60%, var(--p)); }
+.track.theme-tokyo .node.current { background: var(--c); }
+.scenery { position: absolute; right: 10px; bottom: 0; display: flex; align-items: flex-end; gap: 8px; opacity: .55; pointer-events: none; }
+.sec-banner .sec-prog, .sec-banner h2, .sec-banner p, .sec-num { z-index: 1; }
+.petal { position: absolute; top: -10px; width: 6px; height: 5px; background: #f5a3c7; animation: petal 6s linear infinite; }
+@keyframes petal { 0% { transform: translate(0, -20px) rotate(0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(-60px, 170px) rotate(300deg); opacity: 0; } }
+.deco { position: absolute; left: 50%; top: 4px; opacity: .8; pointer-events: none; }
+.crown { position: absolute; top: -6px; right: -10px; }
+.mapcard { padding: 14px; }
+.map-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; } .map-head b { font-weight: normal; color: var(--y); }
+.map-wrap { position: relative; max-width: 520px; margin: 0 auto; box-shadow: var(--px); }
+.map { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.map-me { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.map-label { background: var(--k); color: var(--y); font-size: 13px; padding: 0 5px; margin-top: 1px; box-shadow: var(--px); }
+.map-legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; margin-top: 14px; }
+.stop { display: flex; align-items: center; gap: 6px; background: var(--k); padding: 5px 8px; margin: 4px; box-shadow: var(--px); text-align: left; }
+.stop .jp { font-size: 17px; } .stop small { font-size: 12px; }
+.stop-n { background: var(--d); color: var(--k); min-width: 22px; text-align: center; }
+.stop.done .stop-n { background: var(--y); } .stop.current .stop-n { background: var(--o); } .stop.open .stop-n { background: var(--w); }
+.stop.current { background: var(--p); } .stop.later, .stop.soon { opacity: .6; }
+.sent { font-size: clamp(30px, 6vw, 44px); font-weight: 700; text-align: center; line-height: 1.35; word-break: keep-all; }
+.sentde { font-size: clamp(24px, 4.5vw, 34px); text-align: center; }
+.opts.list { grid-template-columns: 1fr; } .opts.list .opt { min-height: 60px; font-size: 20px; text-align: left; padding: 10px 16px; } .opts.list .opt.jp { font-size: 26px; }
+.wtile { font-size: 26px; min-width: 56px; height: 58px; }
+.sentline { min-height: 84px; }
+.speak.slow { font-size: 26px; line-height: 1; padding: 12px 14px; }
+.hintbtn { align-self: center; margin-top: 10px; }
+@media (max-width: 600px) { .deco { display: none; } .scenery { opacity: .3; } }
+.romaji { font-family: var(--jp); letter-spacing: .5px; }

@@ -11,6 +11,7 @@ export const ACH = [
   { id: 'gate', icon: 'torii', title: 'Torwächter', desc: 'Ersten Kapiteltest bestanden' },
   { id: 'hira', icon: 'torii', title: 'Hiragana-Held', desc: 'Abschnitt 1 (Hiragana) abgeschlossen' },
   { id: 'kata', icon: 'torii', title: 'Katakana-Kenner', desc: 'Abschnitt 2 (Katakana) abgeschlossen' },
+  { id: 'tokyo', icon: 'tower', title: 'Tokio-Tourist', desc: 'Abschnitt 3 (Tokio) abgeschlossen' },
   { id: 'goal', icon: 'coin', title: 'Pflichtbewusst', desc: 'Tagesziel erreicht' },
   { id: 'streak3', icon: 'flame', title: 'Funke', desc: '3 Tage in Folge gelernt' },
   { id: 'streak7', icon: 'flame', title: 'Lagerfeuer', desc: '7 Tage in Folge gelernt' },
@@ -31,7 +32,7 @@ export function checkAchievements(extra = {}) {
   const mastered = Object.keys(S.state.items).filter(id => KANA[id] && S.mastery(id) === 3).length;
   const cond = {
     first: Object.values(S.state.lessons).some(l => l.done),
-    perfect: !!extra.perfect, gate: anyTest, hira: sectionDone('s1'), kata: sectionDone('s2'),
+    perfect: !!extra.perfect, gate: anyTest, hira: sectionDone('s1'), kata: sectionDone('s2'), tokyo: sectionDone('s3'),
     goal: S.goalReachedToday(), streak3: st >= 3, streak7: st >= 7, streak30: st >= 30,
     lv5: lv >= 5, lv10: lv >= 10, kana50: mastered >= 50, dojoS: !!extra.dojoS, sync: !!extra.sync,
   };

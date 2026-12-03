@@ -56,8 +56,8 @@ export function confirmBox(text, yesLabel = 'Ja', noLabel = 'Abbrechen') {
   return new Promise(res => {
     let close;
     const body = el('div.confirm', el('p', text), el('div.row',
-      el('button.btn.ghost', { onclick: () => { close(); res(false); } }, noLabel),
-      el('button.btn.red', { onclick: () => { close(); res(true); } }, yesLabel)));
+      el('button.btn.ghost', { onclick: () => { res(false); close(); } }, noLabel),
+      el('button.btn.red', { onclick: () => { res(true); close(); } }, yesLabel)));
     close = modal(body, { onClose: () => res(false) });
   });
 }
@@ -228,6 +228,57 @@ const SPRITES = {
     '.llll...',
     '..ll....',
   ],
+  fuji: [
+    '......wwww......',
+    '.....wwwwww.....',
+    '....wwswwsww....',
+    '...dssdsddsdd...',
+    '..dddddddddddd..',
+    '.dddDdddddDdddd.',
+    'dddDDdddddDDdddd',
+    'DDDDDDDDDDDDDDDD',
+  ],
+  tree: [
+    '...PPqPP....',
+    '.PPPPPPPqP..',
+    'PPqPPPPPPPP.',
+    'PPPPPqPPPqPP',
+    '.PPPPPPPPPP.',
+    '..PqPPPPqP..',
+    '....PPpPP...',
+    '.....pp.....',
+    '.....pp.....',
+    '....ppp.....',
+    '...pp.pp....',
+  ],
+  lantern: [
+    '.kkkk.',
+    'rrrrrr',
+    'royrrr',
+    'rrrrrr',
+    'royrrr',
+    'rrrrrr',
+    '.kkkk.',
+    '..yy..',
+  ],
+  tower: [
+    '....w....',
+    '....r....',
+    '....r....',
+    '...rwr...',
+    '...rrr...',
+    '...wrw...',
+    '..rrrrr..',
+    '..rwwwr..',
+    '..r.r.r..',
+    '..rr.rr..',
+    '.rr...rr.',
+    '.rwrrrwr.',
+    '.r.....r.',
+    'rr.....rr',
+    'r.......r',
+    'r.......r',
+  ],
   heart: [
     '.rr.rr.',
     'rwrrrrr',
@@ -238,6 +289,7 @@ const SPRITES = {
   ],
 };
 PAL.G = '#38b764'; PAL.g = '#a7f070'; // Kappa: dunkles/helles Grün
+PAL.P = '#f5a3c7'; PAL.q = '#e0709a'; // Sakura-Rosa
 
 const cache = {};
 export function sprite(name, px = 3) {

@@ -58,6 +58,29 @@ function kanaLesson(id, title, newChars, words, note) {
 function mixLesson(id, title, words) {
   return { id, type: 'mix', title, words: words || [] };
 }
+
+// Abschnitt 3+: Wörter & Sätze. Satz-Format: ['token token|Kanji …', 'Deutsch', [Alternativen], 'Hinweis']
+// Tokens durch Leerzeichen getrennt, Kanji-Schreibweise nach |. Zahlen-Übungen: nums (+ yen).
+function wordLesson(id, title, words, sents, notes, extra) {
+  return { id, type: 'words', title, words: words || [], sents: sents || [], notes: notes ? [].concat(notes) : [], ...(extra || {}) };
+}
+const N3 = {
+  greet: { title: 'Grüßen in Japan', text: 'Beim Grüßen verbeugt man sich leicht – als Tourist reicht ein kleines Nicken.\n\nこんにちは und こんばんは schreibt man am Ende mit は, gesprochen wird es aber „wa“: konnichiwa.\n\nおはようございます sagt man bis etwa 10–11 Uhr.' },
+  desu: { title: 'です – höflich sein', text: 'です (desu, gesprochen „dess“) macht einen Satz höflich und bedeutet ungefähr „ist / bin / sind“.\n\nだいじょうぶ です。= Das ist in Ordnung.\n\nMit Fremden sprichst du als Reisende/r immer in dieser höflichen Form.' },
+  sumimasen: { title: 'すみません – dein Zauberwort', text: 'すみません heißt „Entschuldigung“, aber auch „Danke für die Mühe“ und „Hallo, Bedienung!“.\n\nIm Restaurant rufst du damit die Bedienung, im Zug sagst du es, wenn du vorbei musst, und wenn dir jemand hilft.' },
+  decline: { title: 'Höflich annehmen & ablehnen', text: 'はい、おねがいします。= Ja, bitte. (etwas annehmen)\nいいえ、だいじょうぶです。= Nein danke, nicht nötig.\n\nDas brauchst du ständig – z. B. im Konbini, wenn gefragt wird, ob du eine Tüte möchtest.\n\nVor dem Essen: いただきます. Nach dem Essen: ごちそうさまでした.' },
+  wa: { title: 'Die Partikel は (wa)', text: 'X は Y です = „X ist Y“ (wörtlich: „Was X betrifft: Y“).\n\nわたし は ドイツじん です。= Ich bin Deutsche/r.\n\nAls Partikel schreibt man „wa“ mit は – nicht mit わ!\n\nTipp: „わたしは“ lässt man oft weg, wenn klar ist, wer gemeint ist.' },
+  noka: { title: 'の und か', text: 'の (no) verbindet Wörter wie „von“:\nわたし の なまえ = mein Name (Name von mir)\n\nか (ka) am Satzende macht eine Frage – ein gesprochenes Fragezeichen:\nにほんじん です か。= Sind Sie Japaner/in?\n\nから (kara) = „aus / von … her“.' },
+  neg: { title: 'Verneinung & さん', text: 'Verneinung von です:\nじゃないです – normal höflich\nではありません – sehr höflich\n\nAndere spricht man mit Name + さん an: ケンさん = Ken (Herr/Frau).\nNie für dich selbst benutzen!\n\n„あなた“ (du/Sie) klingt oft zu direkt – lieber den Namen sagen.' },
+  study: { title: 'Bonus: Dein Studium', text: 'Für dein Auslandssemester später:\n\nだいがく で きかいこうがく を べんきょう して います。\n= Ich studiere Maschinenbau an der Uni.\n\nで = Ort, an dem etwas passiert („an / in“)\nを = markiert, WAS man tut/lernt\nして います = „mache gerade / regelmäßig“\n\nDie Grammatik dahinter kommt später genauer – merk dir den Satz erstmal als Ganzes.' },
+  num1: { title: 'Zahlen 1–10', text: '1 いち · 2 に · 3 さん · 4 よん · 5 ご\n6 ろく · 7 なな · 8 はち · 9 きゅう · 10 じゅう\n\n4, 7 und 9 haben zwei Lesungen:\n4 = よん / し · 7 = なな / しち · 9 = きゅう / く\n\nし (4) klingt wie „Tod“ – deshalb sagt man meist よん.' },
+  num2: { title: 'Große Zahlen', text: 'Zahlen werden zusammengesetzt:\n11 = じゅういち (10+1) · 20 = にじゅう (2×10) · 35 = さんじゅうご\n\n100 ひゃく · 1.000 せん · 10.000 いちまん\n\nLautwandel – wichtig!\n300 さんびゃく · 600 ろっぴゃく · 800 はっぴゃく\n3.000 さんぜん · 8.000 はっせん\n\nJapanisch zählt in 10.000ern: 20.000 = にまん (2 × 10.000).' },
+  kore: { title: 'これ・それ・あれ & ください', text: 'これ = das hier (bei mir)\nそれ = das da (bei dir)\nあれ = das dort drüben\n\nX を ください = Geben Sie mir bitte X.\nを (o) markiert das Ding, das du möchtest.\n\nいくら です か。= Wie viel kostet das?' },
+  resto: { title: 'Im Restaurant', text: 'Beim Reinkommen ruft das Personal „いらっしゃいませ！“ (Willkommen!) – du musst nicht antworten.\n\nDann: なんめいさま です か。(Wie viele Personen?)\nAntwort: ひとり です (1) · ふたり です (2) · さんにん です (3)\n\nWasser oder Tee gibt es oft gratis. Trinkgeld gibt man in Japan NICHT.' },
+  counter: { title: 'Bestellen: ひとつ, ふたつ', text: 'Für Bestellungen zählt man ひとつ (1 Stück), ふたつ (2), みっつ (3).\n\nラーメン を ひとつ ください。= Eine Ramen, bitte.\n\nDie Menge steht direkt vor dem Verb (ください / おねがいします).' },
+  pay: { title: 'Bezahlen', text: 'Oft zahlt man vorne an der Kasse, nicht am Tisch.\n\nおかいけい おねがいします = Die Rechnung, bitte.\nカード で = mit Karte · げんきん で = bar\n\nで (de) heißt hier „mit / per“.\n\nUnd nach dem Essen: ごちそうさまでした – das freut jede Küche!' },
+};
+
 function testLesson(id) {
   return { id, type: 'test', title: 'Kapiteltest' };
 }
@@ -251,11 +274,147 @@ export const SECTIONS = [
       },
     ],
   },
+
+  {
+    id: 's3', num: 3, title: 'Tokio – Erste Schritte', jp: '東京', subtitle: 'Begrüßen, Vorstellen, Zahlen, Essen bestellen',
+    theme: 'tokyo',
+    chapters: [
+      {
+        id: 's3c1', title: 'Begrüßen & Danken', jp: 'あいさつ',
+        lessons: [
+          wordLesson('s3c1l1', 'Hallo!', [
+            ['こんにちは', 'konnichiwa', 'Hallo / Guten Tag'], ['おはようございます', 'ohayō gozaimasu', 'Guten Morgen (höflich)'], ['こんばんは', 'konbanwa', 'Guten Abend'],
+            ['おやすみなさい', 'oyasuminasai', 'Gute Nacht'], ['さようなら', 'sayōnara', 'Auf Wiedersehen (für länger)'], ['じゃあね', 'jā ne', 'Tschüss! (locker)'],
+          ], [
+            ['おはようございます たなかさん|田中さん', 'Guten Morgen, Herr/Frau Tanaka.', [], 'さん (san) = Herr/Frau – steht nach dem Namen.'],
+            ['こんばんは たなかさん|田中さん', 'Guten Abend, Herr/Frau Tanaka.'],
+          ], N3.greet),
+          wordLesson('s3c1l2', 'Danke & Sorry', [
+            ['ありがとうございます', 'arigatō gozaimasu', 'Vielen Dank (höflich)'], ['どうも', 'dōmo', 'Danke (kurz)'], ['すみません', 'sumimasen', 'Entschuldigung / Verzeihung'],
+            ['ごめんなさい', 'gomennasai', 'Es tut mir leid'], ['どういたしまして', 'dō itashimashite', 'Gern geschehen'], ['だいじょうぶ', 'daijōbu', 'in Ordnung / kein Problem', '大丈夫'],
+            ['です', 'desu', 'ist / bin / sind (höflich)'],
+          ], [
+            ['どうも ありがとうございます', 'Vielen herzlichen Dank.'],
+            ['だいじょうぶ|大丈夫 です か', 'Ist alles in Ordnung?'],
+            ['ごめんなさい だいじょうぶ|大丈夫 です か', 'Tut mir leid! Ist alles okay?'],
+          ], [N3.desu, N3.sumimasen]),
+          wordLesson('s3c1l3', 'Ja, nein & Essen', [
+            ['はい', 'hai', 'Ja'], ['いいえ', 'iie', 'Nein'], ['おねがいします', 'onegaishimasu', 'Bitte (um etwas bitten)', 'お願いします'],
+            ['いただきます', 'itadakimasu', 'Guten Appetit (vor dem Essen)'], ['ごちそうさまでした', 'gochisōsama deshita', 'Danke für das Essen (danach)'],
+          ], [
+            ['はい おねがいします|お願いします', 'Ja, bitte.', [], 'So nimmst du etwas Angebotenes an.'],
+            ['いいえ だいじょうぶ|大丈夫 です', 'Nein danke, nicht nötig.', [], 'Höflich ablehnen – z. B. die Tüte im Konbini.'],
+            ['はい だいじょうぶ|大丈夫 です', 'Ja, alles in Ordnung.'],
+          ], N3.decline),
+          testLesson('s3c1t'),
+        ],
+      },
+      {
+        id: 's3c2', title: 'Sich vorstellen', jp: 'じこしょうかい',
+        lessons: [
+          wordLesson('s3c2l1', 'Ich bin …', [
+            ['はじめまして', 'hajimemashite', 'Freut mich (beim ersten Treffen)'], ['わたし', 'watashi', 'ich', '私'], ['なまえ', 'namae', 'Name', '名前'],
+            ['ドイツ', 'doitsu', 'Deutschland'], ['ドイツじん', 'doitsujin', 'Deutsche/r', 'ドイツ人'], ['よろしくおねがいします', 'yoroshiku onegaishimasu', 'Freut mich / auf gute Zusammenarbeit', 'よろしくお願いします'],
+          ], [
+            ['はじめまして アンナ です', 'Freut mich! Ich bin Anna.'],
+            ['わたし|私 は ドイツじん|ドイツ人 です', 'Ich bin Deutsche/r.', ['ドイツじん|ドイツ人 です']],
+            ['よろしく おねがいします|お願いします', 'Freut mich, Sie kennenzulernen.', [], 'Sagt man am Ende jeder Vorstellung.'],
+          ], N3.wa),
+          wordLesson('s3c2l2', 'Woher kommst du?', [
+            ['にほん', 'nihon', 'Japan', '日本'], ['にほんじん', 'nihonjin', 'Japaner/in', '日本人'], ['どこ', 'doko', 'wo / woher'],
+            ['から', 'kara', 'aus / von … her'], ['きました', 'kimashita', 'bin gekommen', '来ました'], ['がくせい', 'gakusei', 'Schüler/in, Student/in', '学生'],
+          ], [
+            ['わたし|私 の なまえ|名前 は ケン です', 'Mein Name ist Ken.', ['なまえ|名前 は ケン です']],
+            ['どこ から きました|来ました か', 'Woher kommen Sie?'],
+            ['ドイツ から きました|来ました', 'Ich komme aus Deutschland.'],
+            ['にほんじん|日本人 です か', 'Sind Sie Japaner/in?'],
+          ], N3.noka),
+          wordLesson('s3c2l3', 'Beruf & Nein', [
+            ['だいがくせい', 'daigakusei', 'Student/in (Uni)', '大学生'], ['エンジニア', 'enjinia', 'Ingenieur/in'], ['かいしゃいん', 'kaishain', 'Angestellte/r', '会社員'],
+            ['じゃないです', 'ja nai desu', 'ist/bin nicht'], ['そうです', 'sō desu', 'genau / so ist es'], ['ちがいます', 'chigaimasu', 'das stimmt nicht', '違います'],
+          ], [
+            ['わたし|私 は だいがくせい|大学生 です', 'Ich bin Student/in.', ['だいがくせい|大学生 です']],
+            ['わたし|私 は がくせい|学生 じゃないです', 'Ich bin kein/e Schüler/in.', ['わたし|私 は がくせい|学生 では ありません', 'がくせい|学生 じゃないです']],
+            ['ケンさん は エンジニア です か', 'Ist Ken Ingenieur?'],
+            ['はい そう です', 'Ja, genau.', ['はい そうです']],
+            ['いいえ ちがいます|違います', 'Nein, das stimmt nicht.'],
+          ], N3.neg),
+          wordLesson('s3c2l4', 'Studium & Hobbys', [
+            ['だいがく', 'daigaku', 'Universität', '大学'], ['きかいこうがく', 'kikai kōgaku', 'Maschinenbau', '機械工学'], ['べんきょう', 'benkyō', 'Lernen / Studium', '勉強'],
+            ['しゅみ', 'shumi', 'Hobby', '趣味'], ['なん', 'nan', 'was', '何'], ['サッカー', 'sakkā', 'Fußball'],
+          ], [
+            ['だいがく|大学 で きかいこうがく|機械工学 を べんきょう|勉強 して います', 'Ich studiere Maschinenbau an der Uni.', [], 'で = Ort („an“), を = was man lernt, して います = „mache gerade“.'],
+            ['しゅみ|趣味 は なん|何 です か', 'Was ist dein Hobby?'],
+            ['しゅみ|趣味 は サッカー です', 'Mein Hobby ist Fußball.'],
+          ], N3.study),
+          testLesson('s3c2t'),
+        ],
+      },
+      {
+        id: 's3c3', title: 'Zahlen & Preise', jp: 'かず',
+        lessons: [
+          wordLesson('s3c3l1', '1 bis 10', [
+            ['いち', 'ichi', 'eins (1)', '一'], ['に', 'ni', 'zwei (2)', '二'], ['さん', 'san', 'drei (3)', '三'], ['よん', 'yon', 'vier (4)', '四'], ['ご', 'go', 'fünf (5)', '五'],
+            ['ろく', 'roku', 'sechs (6)', '六'], ['なな', 'nana', 'sieben (7)', '七'], ['はち', 'hachi', 'acht (8)', '八'], ['きゅう', 'kyū', 'neun (9)', '九'], ['じゅう', 'jū', 'zehn (10)', '十'],
+          ], [], N3.num1, { nums: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }),
+          wordLesson('s3c3l2', 'Große Zahlen', [
+            ['ひゃく', 'hyaku', 'hundert', '百'], ['せん', 'sen', 'tausend', '千'], ['いちまん', 'ichiman', 'zehntausend', '一万'], ['えん', 'en', 'Yen (Währung)', '円'],
+          ], [
+            ['ひゃく|百 えん|円 です', 'Das macht 100 Yen.'],
+          ], N3.num2, { nums: [11, 15, 20, 36, 48, 99, 100, 300, 600, 800, 1000, 3000, 8000, 10000, 25000] }),
+          wordLesson('s3c3l3', 'Was kostet das?', [
+            ['これ', 'kore', 'das hier'], ['それ', 'sore', 'das da (bei dir)'], ['あれ', 'are', 'das dort drüben'], ['いくら', 'ikura', 'wie viel (Preis)'],
+            ['ください', 'kudasai', 'bitte geben Sie mir'], ['ちょっと', 'chotto', 'ein bisschen / etwas'], ['やすい', 'yasui', 'billig, günstig', '安い'],
+          ], [
+            ['これ は いくら です か', 'Wie viel kostet das hier?'],
+            ['これ を ください', 'Das hier, bitte.'],
+            ['ちょっと たかい|高い です', 'Das ist etwas teuer.'],
+            ['あれ は なん|何 です か', 'Was ist das dort drüben?'],
+            ['それ は やすい|安い です ね', 'Das ist aber günstig!', [], 'ね am Satzende = „…, nicht wahr? / aber!“'],
+          ], N3.kore, { nums: [120, 380, 500, 650, 980, 1200, 3500, 8800], yen: true }),
+          testLesson('s3c3t'),
+        ],
+      },
+      {
+        id: 's3c4', title: 'Im Restaurant', jp: 'レストラン',
+        lessons: [
+          wordLesson('s3c4l1', 'Willkommen!', [
+            ['いらっしゃいませ', 'irasshaimase', 'Willkommen! (im Laden)'], ['なんめいさま', 'nanmei-sama', 'wie viele Personen? (höflich)', '何名様'],
+            ['ひとり', 'hitori', 'eine Person', '一人'], ['ふたり', 'futari', 'zwei Personen', '二人'], ['さんにん', 'sannin', 'drei Personen', '三人'],
+            ['メニュー', 'menyū', 'Speisekarte'], ['みず', 'mizu', 'Wasser', '水'],
+          ], [
+            ['なんめいさま|何名様 です か', 'Wie viele Personen sind Sie?'],
+            ['ふたり|二人 です', 'Zwei Personen.'],
+            ['メニュー を おねがいします|お願いします', 'Die Speisekarte, bitte.'],
+            ['みず|水 を ください', 'Wasser, bitte.'],
+          ], N3.resto),
+          wordLesson('s3c4l2', 'Bestellen', [
+            ['ラーメン', 'rāmen', 'Ramen (Nudelsuppe)'], ['てんぷら', 'tenpura', 'Tempura (Frittiertes)', '天ぷら'], ['ビール', 'bīru', 'Bier'], ['おちゃ', 'ocha', 'grüner Tee', 'お茶'],
+            ['ひとつ', 'hitotsu', 'eins (ein Stück)', '一つ'], ['ふたつ', 'futatsu', 'zwei (Stück)', '二つ'], ['おすすめ', 'osusume', 'Empfehlung'],
+          ], [
+            ['ラーメン を ひとつ|一つ ください', 'Eine Ramen, bitte.'],
+            ['ビール を ふたつ|二つ おねがいします|お願いします', 'Zwei Bier, bitte.'],
+            ['おすすめ は なん|何 です か', 'Was empfehlen Sie?'],
+            ['おちゃ|お茶 を ください', 'Grünen Tee, bitte.'],
+          ], N3.counter),
+          wordLesson('s3c4l3', 'Lecker & Bezahlen', [
+            ['おいしい', 'oishii', 'lecker', '美味しい'], ['とても', 'totemo', 'sehr'], ['おかいけい', 'okaikei', 'Rechnung / Bezahlen', 'お会計'],
+            ['カード', 'kādo', 'Karte (Kreditkarte)'], ['げんきん', 'genkin', 'Bargeld', '現金'],
+          ], [
+            ['とても おいしい|美味しい です', 'Das ist sehr lecker!'],
+            ['おかいけい|お会計 おねがいします|お願いします', 'Die Rechnung, bitte.', ['おかいけい|お会計 を おねがいします|お願いします']],
+            ['カード で だいじょうぶ|大丈夫 です か', 'Kann ich mit Karte zahlen?'],
+            ['げんきん|現金 で おねがいします|お願いします', 'Bar, bitte.'],
+          ], N3.pay),
+          testLesson('s3c4t'),
+        ],
+      },
+    ],
+  },
 ];
 
 // Vorschau kommender Abschnitte (gesperrt)
 export const UPCOMING = [
-  { num: 3, title: 'Tokio – Erste Schritte', jp: '東京', subtitle: 'Begrüßen, Vorstellen, Zahlen, Essen bestellen' },
   { num: 4, title: 'Kyoto – Unterwegs', jp: '京都', subtitle: 'Wege, Bahn, Einkaufen, Uhrzeit, Hotel' },
   { num: 5, title: 'Osaka – Essen & Smalltalk', jp: '大阪', subtitle: 'Restaurants, Gespräche, mehr Grammatik' },
 ];
@@ -295,3 +454,11 @@ export function wordsUpTo(idx) {
   return [...m.values()];
 }
 export const wordId = w => 'w:' + w[0];
+
+export function sentsUpTo(idx) {
+  const out = [];
+  for (let i = 0; i <= idx && i < LESSONS.length; i++) out.push(...(LESSONS[i].sents || []));
+  return out;
+}
+export const chapterSents = ch => ch.lessons.flatMap(l => l.sents || []);
+export const chapterNums = ch => ch.lessons.flatMap(l => (l.nums || []).map(n => ({ n, yen: !!l.yen })));

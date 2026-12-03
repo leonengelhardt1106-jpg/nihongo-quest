@@ -84,6 +84,25 @@ if (synth) { pickVoice(); synth.addEventListener?.('voiceschanged', pickVoice); 
 export const canSpeak = () => !!synth;
 export const hasJapaneseVoice = () => { pickVoice(); return !!voice; };
 
+// „Kann gerade nicht zuhören“: Höraufgaben + automatisches Vorlesen für X Minuten aus (nur dieses Gerät)
+const NA = 'nq-noaudio';
+const pauseListeners = new Set();
+export const onAudioPause = fn => pauseListeners.add(fn);
+export function audioPausedUntil() { try { return +(localStorage.getItem(NA) || 0); } catch { return 0; } }
+export const audioPaused = () => audioPausedUntil() > Date.now();
+export const pauseMinutesLeft = () => Math.max(0, Math.ceil((audioPausedUntil() - Date.now()) / 60000));
+export function pauseAudio(min = 15) {
+  try { localStorage.setItem(NA, String(Date.now() + min * 60000)); } catch {}
+  synth?.cancel();
+  pauseListeners.forEach(f => f());
+}
+export function resumeAudio() {
+  try { localStorage.removeItem(NA); } catch {}
+  pauseListeners.forEach(f => f());
+}
+// Automatisches Vorlesen (nicht bei Pause); speak() = vom Nutzer angetippt
+export function say(text) { if (!audioPaused()) speak(text); }
+
 export function speak(text, rate) {
   if (!synth || !text) return;
   try {
