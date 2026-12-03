@@ -65,5 +65,23 @@ Lernziel Stufe 2 (später): **Auslandssemester (B1 / N3)** inkl. Fachvokabular M
 - Aufwand: Phasen 1–4 „Hoch“, Phase 5 „Mittel“.
 - Pro-Abo: sparsam arbeiten, keine Subagenten.
 
+## Architektur Phase 1 (Dateien)
+- `js/data/kana.js` ✅ – alle 223 Kana (`KANA[id]`, id `h:あ`/`k:ア`), Merkhilfen, `CONFUSABLE`/`confusionNote()`, `tables(script)`, `rowsFor(script)`, `toKatakana/toHiragana`.
+- `js/data/course.js` ✅ – `SECTIONS` (s1 Hiragana „Ankunft in Narita“, s2 Katakana „Akihabara“), 44 Lektionen, Typen `kana` (neue Zeichen + Wörter + `notes`), `mix` (Wiederholung + Wörter), `test` (Kapiteltest, Bestehen ≥ 70 %). Wörter: `[kana, romaji, deutsch, kanji?]`. `UPCOMING` = gesperrte Vorschau Abschnitte 3–5. Helfer: `LESSONS`, `lessonById`, `kanaUpTo`, `chapterKana`, `chapterWords`, `wordsUpTo`, `wordId`.
+  - Geprüft per Skript: Wörter benutzen nur bereits gelernte Kana.
+- `js/store.js` ✅ – Spielstand in localStorage, Zähler pro Gerät, `addXp/addCoins/spendCoins`, Level (`xpForLevel(L)=25·L·(L−1)`), Streak, `recordLesson`, Leitner-SRS (`review`, `mastery`, `weakness`), Erfolge, `merge()` für Sync, `setSetting`.
+- Noch zu bauen (in dieser Reihenfolge):
+  1. `js/audio.js` – Web-Audio-SFX (richtig, falsch, klick, level-up, fertig, Erfolg) + `speak(text)` (ja-JP, Rate aus Settings).
+  2. `js/sync.js` – GitHub-Contents-API (`save.json` in `<owner>/nihongo-save`, owner aus `location.hostname`), Token in localStorage `nq-sync`, `merge()` nutzen, Retry bei 409.
+  3. `js/ui.js` – Helfer `el()`, Toast, Modal, Screen-Shake, Konfetti/Partikel, Pixel-Sprites (SVG aus String-Maps: Torii, Maneki-Neko-Maskottchen „Tama“, Münze, Flamme, Stern, Schloss).
+  4. `js/screens/path.js` – Karte (Zickzack-Knoten, Abschnitt-Banner, Kapitel-Header, Popup mit „Los!“), linear freischalten.
+  5. `js/screens/lesson.js` – Übungs-Engine: Karte (neues Zeichen), MC Kana→Romaji / Romaji→Kana, Hören, Paare verbinden, Tippen mit jap. Tastatur (Kana/Kanji akzeptieren, Katakana-statt-Hiragana-Hinweis), Wort-Bedeutung, Notizkarten. Falsche Aufgaben am Ende wiederholen. Feedback-Panel mit Erklärung (`confusionNote`, Merkhilfe). Bei >8 neuen Zeichen nur ~6 Intro-Karten. Ende: XP (10 + 5 perfekt, Test 20), Münzen (5/+5/15), Level-Up-Animation, Tagesziel.
+  6. `js/screens/kana.js` – Dojo: Tabellen (Hira/Kata, Tippen = Ton + Details, Farbe = Meisterung), Tests (Zeilen wählen; Modi: Kana→Romaji, Romaji→Kana, Hören, Tippen, Zeitangriff 60 s, Fehlertraining), Rang S/A/B/C + Highscore.
+  7. `js/screens/profile.js` – Level, Streak, Tagesziel (10/20/30/50), Statistik, Erfolge, Einstellungen (Romaji Auto/An/Aus, Ton, Musik, Sprechtempo), Sync-Einrichtung, Backup Export/Import, Name.
+  8. `js/screens/arena.js` + `kanji.js` – Platzhalter „Kommt bald“ mit Pixel-Teaser.
+  9. `js/app.js` + `index.html` + `css/style.css` + `manifest.webmanifest` + `sw.js` + Icons (PIL-Skript, Pixel-Torii) – Tab-Leiste unten (Lernpfad, Arena, Kana, Kanji, Profil), Header mit Streak/Münzen/Level.
+  10. Lokal testen (python http.server + Playwright, iPad-Größe), pushen, Nutzer GitHub Pages aktivieren lassen (Settings → Pages → Branch `main` / root).
+- Design: Palette „Sweetie 16“ (#1a1c2c #5d275d #b13e53 #ef7d57 #ffcd75 #a7f070 #38b764 #257179 #29366f #3b5dc9 #41a6f6 #73eff7 #f4f4f4 #94b0c2 #566c86 #333c57), immer dunkles Theme, Pixel-Rahmen per box-shadow, Font `DotGothic16` (fonts/*.woff2) für UI, Japanisch in `"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif`.
+
 ## Log
-- Phase 1 gestartet.
+- Phase 1 gestartet. Daten + Store fertig (siehe oben).
