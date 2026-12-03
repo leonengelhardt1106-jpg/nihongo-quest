@@ -7,12 +7,14 @@ import { sfx } from '../audio.js';
 import { el, spr, modal, bar } from '../ui.js';
 import { startLesson, startReview, currentIndex, dueItems } from './lesson.js';
 import { PREF, regionOf, prefShape, openMap } from './map.js';
+import { sceneBg } from './scene.js';
 
 const OFFSETS = [0, 70, 110, 70, 0, -70, -110, -70];
 const TYPE_INFO = {
   kana: ['Neue Zeichen', 'Lerne neue Zeichen mit Merkhilfen, Hören, Tippen und ersten Wörtern.'],
   mix: ['Wörter & Wiederholung', 'Neue Wörter aus dem Reisealltag + Wiederholung deiner schwächsten Zeichen.'],
   words: ['Wörter & Sätze', 'Neue Wörter und Sätze für deine Reise – mit Hören, Satzbau und Tippen.'],
+  vocab: ['Vokabel-Check', '10–15 Wörter, die du zuletzt gelernt hast – zufällig abgefragt. Mind. 70 % zum Bestehen. So bleiben die Wörter wirklich hängen.'],
   test: ['Etappentest', 'Zeig, was du kannst: mind. 70 % zum Bestehen. Danach ist der Arena-Boss der Etappe bereit.'],
   culture: ['Kultur & Geschichte', 'Lerne die Präfektur kennen: Geschichte, Sehenswürdigkeiten und Kurioses – mit Quiz.'],
 };
@@ -41,6 +43,15 @@ export function renderPath(root, app) {
   };
   const showMap = () => openMap({ statusOf, info, curCode: curSec.pref });
 
+  // Landschaft im Hintergrund – wechselt mit der Präfektur, die gerade im Blick ist
+  root.classList.add('path-page');
+  const bg = sceneBg();
+  root.append(bg.el);
+  bg.el.style.top = (document.getElementById('top')?.offsetHeight || 0) + 'px';
+  bg.el.style.bottom = (document.getElementById('tabs')?.offsetHeight || 0) + 'px';
+  bg.set(curSec.theme);
+  watchScene(bg);
+
   // Leiste oben (bleibt beim Scrollen sichtbar)
   const g = S.state.settings.goal, d = S.dayXp(), due = dueItems().length;
   root.append(el('div.path-bar',
@@ -51,7 +62,7 @@ export function renderPath(root, app) {
   // Blöcke in Reihenfolge der Reise (unten → oben) sammeln, dann umgekehrt anhängen
   const blocks = [];
   let n = 0, curNode = null, lastRegion = null;
-  blocks.push(el('div.trip-start', spr('plane', 3), el('div', el('b', 'Start: 成田空港 Narita'), el('small', 'Hier landet dein Flug – deine Reise führt nach oben bis Hokkaidō.'))));
+  blocks.push(el('div.trip-start', { 'data-theme': 'sakura' }, spr('plane', 3), el('div', el('b', 'Start: 成田空港 Narita'), el('small', 'Hier landet dein Flug – deine Reise führt nach oben bis Hokkaidō.'))));
   for (const p of PREFS) {
     const { n: num, region } = PREF[p.code];
     if (region !== lastRegion) { blocks.push(regionDivider(region, lastRegion === null)); lastRegion = region; }
@@ -60,7 +71,7 @@ export function renderPath(root, app) {
     const secLessons = sec.chapters.flatMap(c => c.lessons);
     const doneCount = secLessons.filter(l => S.lessonDone(l.id)).length;
     const st = statusOf(p.code);
-    blocks.push(el('div.sec-banner.theme-' + sec.theme + '.st-' + st, { id: 'sec-' + sec.id, onclick: showMap },
+    blocks.push(el('div.sec-banner.theme-' + sec.theme + '.st-' + st, { id: 'sec-' + sec.id, onclick: showMap, 'data-theme': sec.theme },
       scenery(sec.theme),
       el('div.sec-shape', prefShape(p.code, st === 'later' ? 'ready' : st, 2)),
       el('div.sec-num', `Kapitel ${num} · ${regionOf(region).de}`),
@@ -69,7 +80,7 @@ export function renderPath(root, app) {
       el('div.sec-prog', bar(doneCount / secLessons.length), el('small', `${doneCount} / ${secLessons.length}`))));
     sec.chapters.forEach((ch, ci) => {
       const chDone = ch.lessons.every(l => S.lessonDone(l.id));
-      blocks.push(el('div.chap-head' + (ch.culture ? '.culture' : ''), el('span.chap-n', ch.culture ? '📜' : `Etappe ${ci + 1}`), el('b', ch.title), el('span.jp.chap-jp', ch.jp), chDone && spr('check', 3)));
+      blocks.push(el('div.chap-head' + (ch.culture ? '.culture' : ''), { 'data-theme': sec.theme }, el('span.chap-n', ch.culture ? '📜' : `Etappe ${ci + 1}`), el('b', ch.title), el('span.jp.chap-jp', ch.jp), chDone && spr('check', 3)));
       const rows = [];
       ch.lessons.forEach(l => {
         const done = S.lessonDone(l.id), open = l.index <= cur, isCur = l.index === cur && !allDone;
@@ -78,6 +89,7 @@ export function renderPath(root, app) {
           : l.type === 'test' ? spr('torii', 3)
           : l.type === 'mix' ? spr('star', 4)
           : l.type === 'culture' ? spr('fuji', 3)
+          : l.type === 'vocab' ? el('span.jp.node-ch', '単')
           : el('span.jp.node-ch', glyph(l));
         const perfect = done && S.state.lessons[l.id]?.best === 100;
         const btn = el(`button.node.${state}.t-${l.type}`, { onclick: () => popup(l, state, app, num), 'aria-label': l.title }, face);
@@ -90,7 +102,7 @@ export function renderPath(root, app) {
         n++;
       });
       if (!ch.culture) rows.push(el('div.boss-row' + (chDone ? '.ready' : ''), spr('kappa', 3), el('small', chDone ? 'Arena-Boss bereit' : 'Arena-Boss: Etappentest bestehen')));
-      blocks.push(el('div.track.theme-' + sec.theme, rows.reverse()));
+      blocks.push(el('div.track.theme-' + sec.theme, { 'data-theme': sec.theme }, rows.reverse()));
     });
   }
   blocks.push(endBoss());
@@ -102,6 +114,28 @@ export function renderPath(root, app) {
   }
 }
 
+// Beim Scrollen die passende Landschaft einblenden (über die Mitte des sichtbaren Bereichs)
+let sceneRef = null, sceneBound = false, sceneTick = false;
+function watchScene(bg) {
+  sceneRef = bg;
+  const main = document.getElementById('main');
+  if (sceneBound || !main) return;
+  sceneBound = true;
+  main.addEventListener('scroll', () => {
+    if (sceneTick) return;
+    sceneTick = true;
+    requestAnimationFrame(() => {
+      sceneTick = false;
+      if (!sceneRef?.el.isConnected) return;
+      const r = main.getBoundingClientRect();
+      for (const f of [0.5, 0.4, 0.62, 0.3, 0.75]) {
+        const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * f)?.closest('[data-theme]');
+        if (t) { sceneRef.set(t.dataset.theme); break; }
+      }
+    });
+  }, { passive: true });
+}
+
 const glyph = l => l.type === 'kana' ? KANA[l.new[0]].char : (l.words[0]?.[3] || l.words[0]?.[0] || '★')[0];
 
 function regionDivider(id, first) {
@@ -109,11 +143,11 @@ function regionDivider(id, first) {
   return el('div.region-div', el('span.jp', r.jp), el('b', first ? `Region ${r.de}` : `Neue Region: ${r.de}`));
 }
 function lockedPref(p, num) {
-  return el('div.pref-lock', prefShape(p.code, 'later', 1),
+  return el('div.pref-lock', { 'data-theme': 'night' }, prefShape(p.code, 'later', 1),
     el('div', el('small', `Kapitel ${num}`), el('b', el('span.jp', p.jp), ' ' + p.de)), spr('lock', 3));
 }
 function endBoss() {
-  return el('div.endboss',
+  return el('div.endboss', { 'data-theme': 'boss' },
     el('div.eb-glow'), spr('kappa', 6, 'bob'),
     el('div.eb-tag', '最終試験 · ENDBOSS'),
     el('h2', 'JLPT N1 – Die letzte Prüfung'),

@@ -100,3 +100,25 @@ Lernziel Stufe 2 (später): **Auslandssemester (B1 / N3)** inkl. Fachvokabular M
 - Phase 1 gestartet. Daten + Store fertig (siehe oben).
 - Phase 1 fertig: alle Bildschirme, Engine, Sync, PWA. Nächster Schritt: Nutzer aktiviert GitHub Pages, richtet `nihongo-save` + Token ein, testet auf dem iPad → Feedback einarbeiten → Phase 2a (Tokio).
 - Phase 2c: Präfekturen als Kapitel (p12 Chiba, p13 Tokio, p14 Kanagawa; alte Lektions-IDs s1/s2/s3 behalten), Pfad unten→oben mit Endboss JLPT N1, Karten-Fenster (js/screens/map.js, prefs.js), Kultur-Etappen (type 'culture': Karten + Quiz), Uhrzeit-Übungen (kind 'time'), Effekte (js/fx.js: grüne Funken/Blitze bei richtig, Serien-Zähler, Tama auf dem Fortschrittsbalken, Feuerwerk + bildschirmfüllende Lichtstrahlen bei Erfolg), schwarze Pixel-Umrandung der Sprites (Einstellung „Pixel-Umrandung“, auf Nutzerwunsch testweise – evtl. wieder aus), SW nq-v3.
+
+## Runde 3 (Stand vor Komprimierung) – erledigt, aber NOCH NICHT gepusht
+Nutzer-Feedback: Feinschliff fehlt, kein Hintergrund, Karte zu klein/lieblos, zu viele neue Vokabeln ohne Wiederholung, Animationen ruckeln.
+- Animationen flüssig: keine steps() mehr, nur transform/opacity, will-change; Fortschrittsbalken per scaleX; Tama-Läufer per translateX; kein backdrop-filter.
+  **REGEL für alle neuen Animationen: nur transform/opacity, weiche Kurven (ease-in-out), nie steps(), keine Filter/Layout-Eigenschaften animieren, große Blur-Flächen vermeiden.**
+- Vokabeln: 17 Vokabel-Checks (type 'vocab', id 'v-<lektion>') automatisch nach je ≥10 neuen Wörtern (course.js addVocabChecks); 10–15 Wörter, zuerst nur die neuen, ab Check 3 + ältere schwache; 70 % zum Bestehen.
+  Aufwärmen (2–3 alte Wörter) zu Beginn jeder Lektion; Tests fragen nur wirklich gelernte Wörter ab; Kana-Lektionen führen fest max. 3 Wörter ein.
+  Neue Wörter blau (.nw), Wörter in Sätzen antippbar (Bedeutung/Partikel-Popover, engine.js sentLine/wordPop).
+- Neuer Tab „Wörter“ (js/screens/words.js): Wörterbuch mit Suche, Filter (Alle/Neu/Üben/Sicher/Kommend), Detail mit Beispielsätzen, Vokabeltraining (15 Wörter).
+- Karte neu (js/screens/map.js + js/data/landmarks.js): Vollbild, scrollbar, Zoom −/+, Strände, Schnee (Hokkaidō/Tōhoku), Alpen, Wellen, Wolken, Fähre, Route,
+  47 animierte Wahrzeichen (Skytree blinkt, Sakurajima raucht, Naruto-Strudel dreht …), „Bekannt für“-Info, Tama „Du bist hier“, Hin!-Knopf.
+- Hintergrund Lernpfad (js/screens/scene.js): Landschaften je Präfektur (Chiba Sonnenuntergang+Kirschblüten, Tokio Nacht-Skyline, Kanagawa Meer+Fuji, Sternennacht, Endboss-Glut), Überblendung beim Scrollen. Seigaiha-Muster in Lektionen.
+- SW nq-v4. Test: scratchpad/e2e3.js (Klicks auf pulsierende Knoten mit force:true). Danach: Screenshots prüfen, committen, pushen, Nutzer berichten.
+
+## NÄCHSTER AUFTRAG (Nutzer-Prompt, wörtlich)
+„Ich glaube leider, dass du den Arenateil eigentlich löschen könntest und stattdessen die dojos mehr ausbaust mit wörtern und kanji also für die 3 schriftarten dojos und ich würde gerne auch die möglichkeit haben hiragana katakana und kanji in beliebiger kombination zusammen zu lernen. also zb ja katakana und kanji und dann kriege ich paar kanji wörter in katakana manchmal kanji und muss sie in katakana aufschreiben oder ich will hiragana mit katakana lernen dann kriege ich n mix von hiragana und katakana und btw bei den test können gerne auch mal wörter auftauchen, auch welche die ich ned kenne aber halt zb bei hiragana test wörter auswählen und dann erscheinen wörter die nur mit hiragana geschrieben wurden und man muss sie in romaji aufschreiben, andersherum natürlich auch, du verstehst was ich meine. alles halt mixen können oder nur einzeln.“
+Umsetzungsidee:
+- Arena-Tab entfernen (Arena-Boss-Hinweise im Pfad entfernen/umbenennen, Kappa-Zeile weg oder „Etappe geschafft“).
+- Dojo-Tab „道場“ mit Auswahl Schriften: [Hiragana] [Katakana] [Kanji] beliebig kombinierbar (Mehrfachauswahl) + Inhalt: [Zeichen] [Wörter] (auch unbekannte Wörter, nur aus gewählten Schriften).
+- Modi: Lesen (Zeichen→Romaji), Schreiben (Romaji→Zeichen tippen mit jap. Tastatur), Hören, Umschreiben (z. B. Kanji-Wort → in Katakana/Hiragana schreiben, Hiragana↔Katakana), Test, Zeitangriff, Fehlertraining.
+- Wortlisten nach Schrift: reine Hiragana-Wörter, reine Katakana-Wörter (Lehnwörter), Kanji-Wörter mit Lesung (Grundschul-Kanji, Start mit N5 ~80 Kanji). Wörter auch außerhalb des Kurses (eigene Liste in js/data/dojo-words.js).
+- Kanji-Dojo: Kanji-Karten (Bedeutung, On/Kun-Lesung, Beispielwörter), später Zeichnen.

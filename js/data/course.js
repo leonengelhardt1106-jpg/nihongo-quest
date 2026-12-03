@@ -579,6 +579,27 @@ export const SECTIONS = [
 SECTIONS.forEach((s, i) => { s.num = i + 1; });
 
 // Flache Liste aller Lektionen in Reihenfolge + Hilfsfunktionen
+// Vokabel-Checks: nach jeweils ≥ 10 neu gelernten Wörtern wird eine Abfrage (10–15 Wörter) eingeschoben.
+// Kana-Lektionen führen max. 3 Wörter ein (siehe buildKana), der Rest zählt erst später.
+(function addVocabChecks() {
+  const seen = new Set();
+  let acc = 0, n = 0;
+  for (const s of SECTIONS) for (const c of s.chapters) {
+    const out = [];
+    for (const l of c.lessons) {
+      out.push(l);
+      const fresh = (l.words || []).filter(w => !seen.has(w[0]));
+      fresh.forEach(w => seen.add(w[0]));
+      acc += l.type === 'kana' ? Math.min(3, fresh.length) : fresh.length;
+      if (acc >= 10 && (l.type === 'kana' || l.type === 'mix' || l.type === 'words')) {
+        out.push({ id: 'v-' + l.id, type: 'vocab', title: 'Vokabel-Check ' + ++n, num: n });
+        acc = 0;
+      }
+    }
+    c.lessons = out;
+  }
+})();
+
 export const LESSONS = [];
 for (const s of SECTIONS) {
   for (const c of s.chapters) {
@@ -591,6 +612,8 @@ for (const s of SECTIONS) {
     }
   }
 }
+// Vokabel-Check fragt Wörter aus den Lektionen seit dem letzten Check ab
+{ let from = 0; LESSONS.forEach(l => { if (l.type === 'vocab') { l.from = from; from = l.index + 1; } }); }
 export const lessonById = id => LESSONS.find(l => l.id === id);
 
 // Kana, die bis einschließlich Lektion `idx` gelernt wurden

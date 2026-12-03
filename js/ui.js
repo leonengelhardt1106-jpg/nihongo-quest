@@ -336,6 +336,10 @@ const SPRITES = {
 PAL.G = '#38b764'; PAL.g = '#a7f070'; // Kappa: dunkles/helles Grün
 PAL.P = '#f5a3c7'; PAL.q = '#e0709a'; // Sakura-Rosa
 PAL.K = '#07070d'; // Umrandung
+Object.assign(PAL, { u: '#9a6237', U: '#5f3b26', e: '#f2c79b', a: '#e8c87a', m: '#e4ecf7' });
+// Animierte Pixel: [Grundfarbe, Leuchtfarbe, Animation]
+const BLINK = { 1: ['#7a2030', '#ff5050', 'bk'], 2: ['#a0601a', '#ffe066', 'bk'], 3: ['#257179', '#8ff9ff', 'bk3'], 4: ['#ffcd75', '#ffffff', 'gl'],
+  5: ['#41a6f6', '#d4f2ff', 'fl'], 6: ['#7a3a5a', '#ff9ecf', 'bk'], 7: ['#b13e53', '#ffb347', 'bk'] };
 
 // Dünne schwarze Kontur um farbige Pixel (4er-Nachbarschaft, nicht neben vorhandenem Schwarz)
 function outline(rows) {
@@ -373,6 +377,33 @@ export function sprite(name, px = 3) {
     }
   });
   return (cache[key] = `<svg class="spr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w * px}" height="${h * px}" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`);
+}
+// Pixel-Art mit animierten Leucht-Pixeln (Ziffern in den Zeilen) – Leuchten als eigene Ebene (flüssig, GPU)
+export function pixelArt(rows, px = 3, cls = '') {
+  if (typeof rows === 'string') rows = SPRITES[rows];
+  if (state.settings.outline !== false) rows = outline(rows);
+  const w = Math.max(...rows.map(r => r.length)), h = rows.length, over = [];
+  let rects = '';
+  rows.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length) {
+      const c = row[x];
+      if (c === '.') { x++; continue; }
+      if (BLINK[c]) over.push({ x, y, d: c });
+      const col = BLINK[c] ? BLINK[c][0] : PAL[c];
+      let e = x + 1; while (e < row.length && row[e] !== '.' && (BLINK[row[e]] ? BLINK[row[e]][0] : PAL[row[e]]) === col) e++;
+      rects += `<rect x="${x}" y="${y}" width="${e - x}" height="1" fill="${col}"/>`;
+      x = e;
+    }
+  });
+  const box = el('span.pix' + (cls ? '.' + cls : ''), { html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w * px}" height="${h * px}" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>` });
+  box.style.width = w * px + 'px'; box.style.height = h * px + 'px';
+  over.forEach(({ x, y, d }) => {
+    const [, glow, kind] = BLINK[d];
+    const delay = kind === 'fl' ? -(y * 0.12 + (x % 2) * 0.3) : -(Math.random() * 3);
+    box.append(el('i.' + kind, { style: { left: x * px + 'px', top: y * px + 'px', width: px + 'px', height: px + 'px', background: glow, color: glow, animationDelay: delay.toFixed(2) + 's' } }));
+  });
+  return box;
 }
 export const spr = (name, px, cls = '') => el('span.sprite' + (cls ? '.' + cls : ''), { html: sprite(name, px) });
 

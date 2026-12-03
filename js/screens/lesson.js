@@ -27,14 +27,15 @@ function buildKana(l) {
   if (pairPool.length >= 3) rest.push({ kind: 'pairs', items: pick(pairPool, Math.min(5, pairPool.length)) });
   shuffle(focus).slice(0, 6).forEach(id => rest.push(exKana(rand(KQ), id, pool)));
   pick(focus.filter(soundOk), 2).forEach(id => rest.push(exTypeKana(id)));
-  const words = pick((l.words || []).map(wordId), 3);
+  const lw = (l.words || []).map(wordId);
+  const words = [...lw.filter(id => !S.state.items[id]), ...lw.filter(id => S.state.items[id])].slice(0, 3);
   const wq = [];
   words.forEach((id, n) => {
     if (!S.state.items[id]) wq.push({ kind: 'word', item: id });
     const kinds = wordKinds(id);
     wq.push(exWord(n === 0 ? 'meaning' : n === 1 ? (kinds.includes('build') ? 'build' : 'reverse') : 'type', id, wpool, pool));
   });
-  return [...q, rest[0], ...shuffle(rest.slice(1)), ...wq].filter(Boolean);
+  return [...warmUp(l), ...q, rest[0], ...shuffle(rest.slice(1)), ...wq].filter(Boolean);
 }
 
 function buildMix(l) {
@@ -49,7 +50,37 @@ function buildMix(l) {
   shuffle(words).forEach((id, n) => rest.push(exWord(n % 3 === 0 ? 'type' : rand(wordKinds(id, false)), id, wpool, pool)));
   const weak = [...pool].sort((a, b) => S.weakness(b) - S.weakness(a)).slice(0, 4);
   weak.forEach(id => rest.push(exKana(rand(KQ), id, pool)));
-  return [...q, ...shuffle(rest).slice(0, Math.max(6, 16 - q.length))];
+  return [...warmUp(l, 2), ...q, ...shuffle(rest).slice(0, Math.max(6, 16 - q.length))];
+}
+
+// Bereits gelernte Wörter (vor dieser Lektion), schwächste zuerst
+const learnedBefore = idx => wordsUpTo(Math.max(0, idx - 1)).map(wordId).filter(id => S.state.items[id]);
+// Aufwärmen: 2–3 alte Wörter zu Beginn jeder Lektion, damit nichts verloren geht
+function warmUp(l, n = 3) {
+  const own = new Set((l.words || []).map(wordId));
+  const old = learnedBefore(l.index).filter(id => !own.has(id));
+  if (old.length < 5) return [];
+  const pool = kanaUpTo(l.index), wpool = wordsUpTo(l.index).map(wordId);
+  const weak = old.sort((a, b) => S.weakness(b) - S.weakness(a)).slice(0, 8);
+  return pick(weak, n).map(id => ({ ...exWord(rand(['meaning', 'reverse', 'listenWord']), id, wpool, pool), warm: true }));
+}
+
+// Vokabel-Check: Wörter seit dem letzten Check, zufällig, 10–15 Stück
+function buildVocab(l) {
+  const pool = kanaUpTo(l.index), wpool = wordsUpTo(l.index).map(wordId);
+  const range = [...new Set(LESSONS.slice(l.from, l.index).flatMap(x => (x.words || []).map(wordId)))];
+  let fresh = range.filter(id => S.state.items[id]);
+  if (fresh.length < 6) fresh = range.filter(id => !fresh.includes(id)).slice(0, 10 - fresh.length).concat(fresh);
+  let ids = shuffle(fresh).slice(0, 13);
+  const extra = l.num > 2 ? 3 : 0;
+  const older = learnedBefore(l.from).filter(id => !ids.includes(id)).sort((a, b) => S.weakness(b) - S.weakness(a));
+  ids.push(...older.slice(0, Math.max(extra, 10 - ids.length)));
+  ids = ids.slice(0, 15);
+  const q = shuffle(ids).map((id, k) => {
+    const kinds = wordKinds(id, k % 3 === 2);
+    return exWord(k % 4 === 0 ? 'meaning' : k % 4 === 1 ? 'reverse' : rand(kinds), id, wpool, pool);
+  });
+  return [{ kind: 'note', tag: 'Vokabel-Check', title: l.title, text: `${q.length} Wörter, zufällig abgefragt – ${extra ? 'vor allem die, die du zuletzt gelernt hast, plus ein paar ältere' : 'genau die, die du zuletzt neu gelernt hast'}.\nZum Bestehen brauchst du 70 % beim ersten Versuch. Jeder Fehler wird erklärt.\n\n💡 Alle Wörter findest du jederzeit im Tab „Wörter“.` }, ...q];
 }
 
 const SQ = ['sentMeaning', 'sentBuild', 'sentListen', 'sentType', 'sentReverse'];
@@ -77,13 +108,16 @@ function buildWords(l) {
     sq.push(exSent(SQ[n % 4], id, spool));
   });
   if (sents.length >= 2) sq.push(exSent('sentType', rand(sents), spool));
-  return [...q, ...shuffle(rest), ...sq];
+  return [...warmUp(l), ...q, ...shuffle(rest), ...sq];
 }
+
+// Tests fragen nur Wörter ab, die wirklich schon vorkamen
+const taught = ids => { const t = ids.filter(id => S.state.items[id]); return t.length >= 4 ? t : ids; };
 
 function buildTest(l) {
   if (!chapterKana(l.chapter).length) return buildWordTest(l);
   const ch = l.chapter, pool = kanaUpTo(l.index), wpool = wordsUpTo(l.index).map(wordId);
-  const kana = chapterKana(ch), words = chapterWords(ch).map(wordId);
+  const kana = chapterKana(ch), words = taught(chapterWords(ch).map(wordId));
   const q = [];
   pick(kana, 8).forEach(id => q.push(exKana(rand(KQ), id, pool)));
   pick(kana.filter(soundOk), 2).forEach(id => q.push(exTypeKana(id)));
@@ -93,7 +127,7 @@ function buildTest(l) {
 
 function buildWordTest(l) {
   const ch = l.chapter, pool = kanaUpTo(l.index), wpool = wordsUpTo(l.index).map(wordId), spool = sentsUpTo(l.index).map(sid);
-  const words = chapterWords(ch).map(wordId), sents = chapterSents(ch).map(sid), nums = chapterNums(ch);
+  const words = taught(chapterWords(ch).map(wordId)), sents = chapterSents(ch).map(sid), nums = chapterNums(ch);
   const q = [];
   const nW = nums.length ? 6 : sents.length ? 7 : 12;
   pick(words, nW).forEach(id => q.push(exWord(rand(wordKinds(id)), id, wpool, pool)));
@@ -155,8 +189,8 @@ function buildCulture(l) {
 }
 
 export function startLesson(lesson, done) {
-  const build = { kana: buildKana, mix: buildMix, test: buildTest, words: buildWords, culture: buildCulture }[lesson.type];
-  const isTest = lesson.type === 'test';
+  const build = { kana: buildKana, mix: buildMix, test: buildTest, words: buildWords, culture: buildCulture, vocab: buildVocab }[lesson.type];
+  const isTest = lesson.type === 'test' || lesson.type === 'vocab', isVocab = lesson.type === 'vocab';
   runSession({
     queue: build(lesson), requeue: !isTest, section: lesson.section,
     onEnd(res, ctl) {
@@ -166,13 +200,13 @@ export function startLesson(lesson, done) {
       const perfect = res.mistakes === 0;
       const replay = S.lessonDone(lesson.id);
       S.recordLesson(lesson.id, Math.round(acc * 100), passed);
-      const xp = isTest ? (passed ? 20 : 5) : 10 + (perfect ? 5 : 0);
-      const coins = isTest ? (passed ? (replay ? 3 : 15) : 0) : (replay ? 2 : 5 + (perfect ? 5 : 0));
+      const xp = isTest ? (passed ? (isVocab ? 15 : 20) : 5) : 10 + (perfect ? 5 : 0);
+      const coins = isTest ? (passed ? (replay ? 3 : isVocab ? 8 : 15) : 0) : (replay ? 2 : 5 + (perfect ? 5 : 0));
       const r = reward(xp, coins, { perfect: perfect && res.graded >= 5 });
       if (!passed) sfx('fail');
-      const chapterDone = isTest && passed && !replay;
+      const chapterDone = isTest && !isVocab && passed && !replay;
       resultScreen(ctl, {
-        title: isTest ? (passed ? 'Test bestanden!' : 'Noch nicht bestanden') : perfect ? 'Perfekte Lektion!' : 'Lektion geschafft!',
+        title: isTest ? (passed ? (isVocab ? 'Vokabeln sitzen!' : 'Test bestanden!') : 'Noch nicht bestanden') : perfect ? 'Perfekte Lektion!' : 'Lektion geschafft!',
         sub: isTest && !passed ? `Du brauchst 70 % – du hattest ${Math.round(acc * 100)} %. Die Fehler unten nochmal ansehen und dann neu versuchen!`
           : chapterDone ? `Etappe „${lesson.chapter.title}“ abgeschlossen! Ihr Arena-Boss ist jetzt bereit (Arena folgt bald).` : null,
         sprite: !passed ? 'tamaSad' : isTest ? 'torii' : 'tama', win: passed, perfect: perfect && res.graded >= 5,
@@ -201,6 +235,29 @@ export function startReview(done) {
         win: true, perfect: res.mistakes === 0 && res.graded >= 5,
         title: 'Wiederholung fertig!', sub: 'Regelmäßiges Wiederholen bringt Wörter ins Langzeitgedächtnis.',
         stats: [['Genauigkeit', Math.round(acc * 100) + '%'], ['XP', '+' + r.xp, 'blue'], ['Münzen', '+' + r.coins, 'gold']],
+        extra: [goalBlock(r), mistakesBlock(res)],
+        buttons: [['Weiter', () => { ctl.close(); done(); }]],
+      });
+      afterFx(r);
+    },
+  });
+}
+
+// Freies Vokabeltraining (aus dem Wörterbuch): gelernte Wörter, schwache bevorzugt
+export function startVocabPractice(ids, done) {
+  const idx = currentIndex(), pool = kanaUpTo(idx), wpool = wordsUpTo(idx).map(wordId);
+  const q = ids.map((id, k) => exWord(k % 4 === 0 ? 'meaning' : k % 4 === 1 ? 'reverse' : rand(wordKinds(id, k % 3 === 2)), id, wpool, pool));
+  runSession({
+    queue: q, requeue: true, section: LESSONS[idx].section,
+    onEnd(res, ctl) {
+      if (!res) { S.save(); ctl.close(); done(); return; }
+      const acc = res.graded ? res.firstTry / res.graded : 1;
+      const r = reward(4 + Math.round(res.firstTry / 3), 2, { perfect: res.mistakes === 0 && res.graded >= 8 });
+      resultScreen(ctl, {
+        win: acc >= 0.7, perfect: res.mistakes === 0, sprite: acc >= 0.7 ? 'tama' : 'tamaSad',
+        title: acc >= 0.7 ? 'Vokabeltraining geschafft!' : 'Gut geübt!',
+        sub: acc >= 0.7 ? null : 'Die falschen Wörter kommen bald wieder – so bleiben sie hängen.',
+        stats: [['Genauigkeit', Math.round(acc * 100) + '%', acc === 1 ? 'gold' : ''], ['XP', '+' + r.xp, 'blue'], ['Münzen', '+' + r.coins, 'gold']],
         extra: [goalBlock(r), mistakesBlock(res)],
         buttons: [['Weiter', () => { ctl.close(); done(); }]],
       });

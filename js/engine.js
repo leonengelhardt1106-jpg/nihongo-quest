@@ -113,6 +113,34 @@ export function speakBtn(text, big = false) {
   return el('button.speak' + (big ? '.big-speak' : ''), { onclick: e => { e.stopPropagation(); speak(text); }, 'aria-label': 'Anhören' }, spr('speaker', big ? 8 : 4));
 }
 
+// ---------- Neue Wörter (blau) & Nachschlagen per Antippen ----------
+export const isNewWord = id => { const it = S.state.items[id]; return !it || it.seen < 3; };
+let popEl = null;
+function closePop() { popEl?.remove(); popEl = null; }
+export function wordPop(anchor, w, note) {
+  closePop();
+  const r = anchor.getBoundingClientRect();
+  popEl = el('div.wpop', { onclick: e => e.stopPropagation() },
+    w ? [el('div.wp-top', el('b.jp', w[0]), w[3] && el('span.jp.wp-kj', w[3]), speakBtn(w[0])), el('div.wp-ro', w[1]), el('div.wp-de', w[2])] : el('div.wp-de', note));
+  document.body.append(popEl);
+  const pw = popEl.offsetWidth;
+  popEl.style.left = Math.max(8, Math.min(innerWidth - pw - 8, r.left + r.width / 2 - pw / 2)) + 'px';
+  popEl.style.top = (r.bottom + 8) + 'px';
+  setTimeout(() => addEventListener('pointerdown', closePop, { once: true }), 0);
+}
+// Satz als antippbare Wörter: neue Wörter blau, Partikel mit Erklärung
+export function sentLine(t) {
+  const line = el('div.sent.jp.tokline');
+  t.toks.forEach((x, k) => {
+    const id = 'w:' + x[0], w = WORDS.get(id)?.w, part = PART[x[0]];
+    const sp = el('span.tk' + (w ? '.tw' : part ? '.tp' : '') + (w && isNewWord(id) ? '.nw' : ''), x[0]);
+    if (w || part) sp.addEventListener('click', e => { e.stopPropagation(); sfx('select'); wordPop(sp, w, part); });
+    line.append(sp, k < t.toks.length - 1 ? ' ' : '');
+  });
+  line.append(endMark(t));
+  return line;
+}
+
 const PRAISE = ['すごい！ Super!', 'せいかい！ Richtig!', 'いいね！ Gut so!', 'かんぺき！ Perfekt!', 'そのとおり！ Genau!'];
 const OOPS = ['ざんねん… Nicht ganz.', 'おしい！ Knapp daneben.', 'あれ？ Fast!'];
 
@@ -301,8 +329,8 @@ R.intro = (ex, api) => {
 R.word = (ex, api) => {
   const w = W(ex.item);
   api.body.append(el('div.card.intro.wordcard',
-    el('div.tag', 'Neues Wort'),
-    el('div.big.jp.word', w[0]),
+    el('div.tag.tag-new', '✦ Neues Wort'),
+    el('div.big.jp.word.nw', w[0]),
     w[3] && el('div.kanji.jp', 'Kanji: ' + w[3]),
     el('div.romaji', w[1]),
     el('div.meaning', w[2]),
@@ -331,9 +359,9 @@ R.mc = (ex, api) => {
   if (q === 'r2k') box.append(el('div.big.latin', KANA[ex.answer].romaji));
   if (q === 'listen') { snd = KANA[ex.answer].char; box.append(speakBtn(snd, true)); }
   if (q === 'listenWord') { snd = W(ex.answer)[0]; box.append(speakBtn(snd, true)); }
-  if (q === 'meaning') { const w = W(ex.answer); snd = w[0]; box.append(el('div.big.jp.word', w[0]), api.romaji && el('div.romaji', w[1]), speakBtn(w[0])); }
+  if (q === 'meaning') { const w = W(ex.answer); snd = w[0]; box.append(isNewWord(ex.answer) && el('div.newbadge', 'NEU'), el('div.big.jp.word' + (isNewWord(ex.answer) ? '.nw' : ''), w[0]), api.romaji && el('div.romaji', w[1]), speakBtn(w[0])); }
   if (q === 'reverse') box.append(el('div.big.de', '„' + W(ex.answer)[2] + '“'));
-  if (q === 'sentMeaning') { const t = SE(ex.answer); snd = sentKanji(t); box.append(el('div.sent.jp', sentJp(t)), api.romaji && el('div.romaji', sentRomaji(t)), speakBtn(snd)); }
+  if (q === 'sentMeaning') { const t = SE(ex.answer); snd = sentKanji(t); box.append(sentLine(t), api.romaji && el('div.romaji', sentRomaji(t)), speakBtn(snd)); }
   if (q === 'sentReverse') box.append(el('div.big.de.sentde', '„' + SE(ex.answer).de + '“'));
   const label = id => q === 'k2r' ? KANA[id].romaji : (q === 'r2k' || q === 'listen') ? KANA[id].char : q === 'meaning' ? W(id)[2]
     : q === 'sentMeaning' ? SE(id).de : q === 'sentReverse' ? sentJp(SE(id)) : W(id)[0];
@@ -465,7 +493,8 @@ R.sent = (ex, api) => {
   const kj = sentKanji(t);
   api.body.append(el('div.card.intro.sentcard',
     el('div.tag', 'Neuer Satz'),
-    el('div.sent.jp', sentJp(t)),
+    sentLine(t),
+    el('p.small.tip-tap', '👆 Tippe auf ein Wort für seine Bedeutung'),
     kj.replace(/\s/g, '') !== sentJp(t).replace(/\s/g, '') && el('div.kanji.jp', 'Mit Kanji: ' + kj),
     api.romaji && el('div.romaji', sentRomaji(t)),
     el('div.meaning', t.de),
@@ -645,7 +674,8 @@ export function runSession(opts) {
   const root = el('div.session' + (fast ? '.fast' : ''));
   const top = el('div.s-top'), body = el('div.s-body'), foot = el('div.s-foot');
   const fill = el('div.pfill'), timerEl = fast ? el('div.timer', timeLimit + 's') : null;
-  const runner = fast ? null : el('span.runner', { html: sprite('tama', 2) });
+  const runner = fast ? null : el('span.runner', spr('tama', 2));
+  if (fast) fill.style.transform = 'scaleX(1)';
   const comboEl = el('div.combo');
   top.append(el('button.x', { onclick: quit, 'aria-label': 'Beenden' }, '✕'), el('div.sbar-wrap', el('div.pbar.sbar', fill), runner), comboEl, timerEl || '');
   root.append(top, body, foot);
@@ -664,7 +694,7 @@ export function runSession(opts) {
     tick = setInterval(() => {
       const left = Math.max(0, endAt - Date.now());
       timerEl.textContent = Math.ceil(left / 1000) + 's';
-      fill.style.width = (100 * left / (timeLimit * 1000)) + '%';
+      fill.style.transform = `scaleX(${left / (timeLimit * 1000)})`;
       if (left <= 10000) timerEl.classList.add('low');
       if (left <= 0) finish();
     }, 200);
@@ -676,7 +706,8 @@ export function runSession(opts) {
     if (i >= queue.length) return finish();
     if (audioPaused()) queue[i] = noAudio(queue[i]);
     const ex = queue[i];
-    if (!fast) { const pct = 100 * i / queue.length; fill.style.width = pct + '%'; runner.style.left = pct + '%'; }
+    if (!fast) { const f = i / queue.length; fill.style.transform = `scaleX(${f})`; runner.style.transform = `translateX(${Math.round(f * (runner.parentNode.clientWidth - 8))}px)`; }
+    closePop();
     clear(body); clear(foot); body.scrollTop = 0;
     const api = {
       body, foot, section, romaji: romajiOn(section), locked: false,
@@ -686,6 +717,7 @@ export function runSession(opts) {
       rerender: () => { toast('🔇 15 Minuten keine Höraufgaben – stattdessen Lesen.'); next(); },
     };
     if (window.__nq) window.__nq.ex = ex;
+    if (ex.warm) body.append(el('div.warm-chip', '↻ Aufwärmen – ein Wort von früher'));
     R[ex.kind](ex, api);
   }
 
@@ -766,7 +798,7 @@ export function runSession(opts) {
     if (ended) return;
     ended = true; clearInterval(tick);
     applyPending();
-    fill.style.width = '100%';
+    fill.style.transform = 'scaleX(1)';
     clear(body); clear(foot);
     onEnd(res, ctl);
   }

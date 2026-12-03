@@ -6,12 +6,14 @@ import { el, clear, spr, toast, confirmBox } from './ui.js';
 import { renderPath } from './screens/path.js';
 import { renderKana } from './screens/kana.js';
 import { renderProfile } from './screens/profile.js';
+import { renderWords } from './screens/words.js';
 import { renderArena, renderKanji } from './screens/soon.js';
 
 const TABS = [
   ['path', 'Lernpfad', () => spr('torii', 2), renderPath],
   ['arena', 'Arena', () => spr('sword', 3), renderArena],
   ['kana', 'Kana', () => el('span.tab-glyph.jp', 'あ'), renderKana],
+  ['words', 'Wörter', () => el('span.tab-glyph.jp', '辞'), renderWords],
   ['kanji', 'Kanji', () => el('span.tab-glyph.jp', '漢'), renderKanji],
   ['profile', 'Profil', () => spr('tama', 2), renderProfile],
 ];
