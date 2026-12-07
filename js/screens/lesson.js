@@ -127,24 +127,29 @@ function buildKanji(l) {
 }
 
 // Große Prüfung (N5-Probeprüfung, Einstufungstest beim Springen): Stoff aus allen Lektionen bis idx
-export function buildExam(idx, n = 30) {
-  const pool = kanaUpTo(idx), wpool = wordsUpTo(idx).map(wordId), spool = sentsUpTo(idx).map(sid);
-  const kj = kanjiUpTo(idx), conj = LESSONS.slice(0, idx + 1).map(l => l.conj).filter(Boolean).join(' / ');
-  const specs = LESSONS.slice(0, idx + 1).map(l => l.conj).filter(Boolean);
+// from > 0: nur Stoff NACH Lektion `from` abfragen (z. B. N4-Prüfung ohne N5-Stoff); Antwortoptionen dürfen alles nutzen
+export function buildExam(idx, n = 30, from = -1) {
+  const pool = kanaUpTo(idx), wall = wordsUpTo(idx).map(wordId), sall = sentsUpTo(idx).map(sid), kall = kanjiUpTo(idx);
+  const after = (all, before) => { if (from < 0) return all; const b = new Set(before); const r = all.filter(x => !b.has(x)); return r.length >= 8 ? r : all; };
+  const wpool = after(wall, wordsUpTo(from).map(wordId)), spool = after(sall, sentsUpTo(from).map(sid)), kj = after(kall, kanjiUpTo(from));
+  const specs = LESSONS.slice(from + 1, idx + 1).map(l => l.conj).filter(Boolean);
   const q = [];
-  const share = { kana: pool.length ? 0.2 : 0, words: 0.3, sents: spool.length ? 0.2 : 0, kanji: kj.length ? 0.15 : 0, conj: specs.length ? 0.15 : 0 };
+  const share = { kana: pool.length && from < 0 ? 0.2 : 0, words: 0.3, sents: spool.length ? 0.2 : 0, kanji: kj.length ? 0.15 : 0, conj: specs.length ? 0.15 : 0 };
   const tot = Object.values(share).reduce((a, b) => a + b, 0);
   const cnt = k => Math.round(n * share[k] / tot);
   pick(pool, cnt('kana')).forEach(id => q.push(exKana(rand(KQ), id, pool)));
-  pick(wpool, cnt('words')).forEach(id => q.push(exWord(rand(wordKinds(id)), id, wpool, pool)));
-  pick(spool, cnt('sents')).forEach((id, k) => q.push(exSent(SQ[k % SQ.length], id, spool)));
-  pick(kj, cnt('kanji')).forEach(k => q.push(kanjiQ(k, kj)));
+  pick(wpool, cnt('words')).forEach(id => q.push(exWord(rand(wordKinds(id)), id, wall, pool)));
+  pick(spool, cnt('sents')).forEach((id, k) => q.push(exSent(SQ[k % SQ.length], id, sall)));
+  pick(kj, cnt('kanji')).forEach(k => q.push(kanjiQ(k, kall)));
   for (let k = 0; k < cnt('conj'); k++) { const sp = rand(specs); const [pair] = shuffle(conjPairs(sp)); if (pair) q.push(exConj(GALL.get(pair[0]), pair[1], k % 2 === 0)); }
   return shuffle(q);
 }
+// Stufenprüfungen: jede fragt den Stoff seit der vorherigen Prüfung ab (N5 = alles bis dahin)
 function buildExamLesson(l) {
   const notes = (l.notes || []).map(x => ({ kind: 'note', title: x.title, text: x.text }));
-  return [{ kind: 'note', tag: 'Prüfung', title: l.title, text: '30 gemischte Aufgaben aus allem, was du bisher gelernt hast: Kana, Wörter, Sätze, Kanji und Grammatik.\nZum Bestehen brauchst du 70 % beim ersten Versuch.\n\nがんばって！' }, ...buildExam(l.index - 1, 30), ...notes];
+  const prev = LESSONS.slice(0, l.index).filter(x => x.type === 'exam').pop();
+  const what = prev ? `alles seit der ${prev.level}-Prüfung: Wörter, Sätze, Kanji und Grammatik` : 'allem, was du bisher gelernt hast: Kana, Wörter, Sätze, Kanji und Grammatik';
+  return [{ kind: 'note', tag: 'Prüfung', title: l.title, text: `30 gemischte Aufgaben aus ${what}.\nZum Bestehen brauchst du 70 % beim ersten Versuch.\n\nがんばって！` }, ...buildExam(l.index - 1, 30, prev ? prev.index : -1), ...notes];
 }
 
 function buildWords(l) {

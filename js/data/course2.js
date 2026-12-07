@@ -188,7 +188,7 @@ export const YAMANASHI = {
       L('p19c2l1', 'Das Wetter', `てんき|tenki|Wetter|天気
 はれ|hare|sonnig|晴れ
 くもり|kumori|bewölkt|曇り
-かぜ|kaze|Wind; Erkältung|風
+かぜ|kaze|Wind|風
 ふる|furu|fallen (Regen, Schnee)|降る`, [
         ['きょう|今日 は いい てんき|天気 です ね', 'Schönes Wetter heute, nicht wahr?'],
         ['あした|明日 は あめ|雨 です', 'Morgen regnet es.'],

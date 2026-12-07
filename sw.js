@@ -1,6 +1,6 @@
 // Service Worker: macht die App offline nutzbar.
 // WICHTIG: Bei jeder Änderung VERSION erhöhen, sonst sehen Geräte die neue Version nicht.
-const VERSION = 'nq-v6';
+const VERSION = 'nq-v7';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'fonts/dotgothic16-latin.woff2', 'fonts/dotgothic16-latin-ext.woff2',
@@ -9,7 +9,7 @@ const FILES = [
   'js/data/kana.js', 'js/data/course.js', 'js/data/prefs.js', 'js/data/landmarks.js', 'js/fx.js', 'js/screens/map.js', 'js/screens/scene.js', 'js/screens/words.js',
   'js/screens/path.js', 'js/screens/lesson.js', 'js/screens/dojo.js', 'js/screens/profile.js',
   'js/data/dojo.js', 'js/data/strokes.js', 'js/drill.js', 'js/draw.js',
-  'js/grammar.js', 'js/data/grammar.js', 'js/data/course2.js',
+  'js/grammar.js', 'js/data/grammar.js', 'js/data/course2.js', 'js/data/course3.js',
 ];
 
 self.addEventListener('install', e => {

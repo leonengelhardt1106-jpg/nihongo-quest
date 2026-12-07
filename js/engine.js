@@ -135,7 +135,7 @@ export function wordPop(anchor, w, note) {
 export function sentLine(t) {
   const line = el('div.sent.jp.tokline');
   t.toks.forEach((x, k) => {
-    const id = 'w:' + x[0], w = WORDS.get(id)?.w, part = PART[x[0]];
+    const hid = x[1] && 'w:' + x[0] + '#' + x[1], id = hid && WORDS.has(hid) ? hid : 'w:' + x[0], w = WORDS.get(id)?.w, part = PART[x[0]];
     const sp = el('span.tk' + (w ? '.tw' : part ? '.tp' : '') + (w && isNewWord(id) ? '.nw' : ''), x[0]);
     if (w || part) sp.addEventListener('click', e => { e.stopPropagation(); sfx('select'); wordPop(sp, w, part); });
     line.append(sp, k < t.toks.length - 1 ? ' ' : '');
