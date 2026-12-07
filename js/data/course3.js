@@ -306,7 +306,7 @@ export const HIROSHIMA = {
     C('p34c2', 'Insel Miyajima', 'みやじま', [
       L('p34c2l1', 'Das Tor im Meer', `とりい|torii|Torii (Schreintor)|鳥居
 しま|shima|Insel|島
-しお|shio|Gezeiten; Salz|潮
+しお|shio|Gezeiten|潮
 みちる|michiru|steigen (Flut)|満ちる
 フェリー|ferī|Fähre`, [
         ['うみ|海 の なか|中 に とりい|鳥居 が あります', 'Im Meer steht ein Torii.'],
@@ -526,7 +526,7 @@ export const FUKUOKA = {
         ['あかい|赤い ちょうちん|提灯 が みえます|見えます', 'Man sieht rote Laternen.'],
         ['なにいろ|何色 が すき|好き です か', 'Welche Farbe magst du?'],
         ['くろい|黒い くつ|靴 が ほしい です', 'Ich möchte schwarze Schuhe.'],
-      ], G.colors4, { conj: 'あかい くろい:aneg asou' }),
+      ], G.colors4, { conj: 'あかい くろい:aneg apast' }),
       L('p40c1l3', 'Viel & wenig', `おおい|ōi|viel(e)|多い
 すくない|sukunai|wenig(e)|少ない
 せき|seki|Platz, Sitz|席
@@ -872,7 +872,7 @@ export const OITA = {
     C('p44c1', 'Die Höllen von Beppu', 'じごく', [
       L('p44c1l1', 'Heiß & dampfend', `じごく|jigoku|Hölle|地獄
 ゆげ|yuge|Dampf|湯気
-あつい|atsui|heiß|熱い
+あつい|atsui|heiß (Dinge, Getränke)|熱い
 ちのいけ|chi no ike|Blutteich|血の池
 まっか|makka|knallrot|真っ赤`, [
         ['ゆげ|湯気 が たくさん でて|出て います', 'Es steigt viel Dampf auf.'],
@@ -926,7 +926,7 @@ export const OITA = {
         ['あさ|朝 はやく|早く いけば|行けば きり|霧 が みえます|見えます', 'Wenn man früh morgens hingeht, sieht man den Nebel.'],
       ], G.ba, { conj: 'いく する くる みる のむ:ba' }),
       L('p44c2l3', 'Wenn es um … geht', `ひとやすみ|hitoyasumi|kurze Pause|一休み
-おすすめ|osusume|Empfehlung|お勧め
+おすすめ|osusume|Empfehlung
 ゆふいん|yufuin|Yufuin|由布院
 ゆっくり|yukkuri|in Ruhe
 カフェ|kafe|Café`, [
@@ -1167,7 +1167,7 @@ export const OKINAWA = {
       ]),
       L('p47c2l3', 'Bescheiden über mich', `もうす|mōsu|heißen, sagen (bescheiden)|申す
 まいる|mairu|kommen/gehen (bescheiden)|参る
-おる|oru|sein (bescheiden)
+おる|oru|sein (bescheiden)|居る
 うかがう|ukagau|fragen, besuchen (bescheiden)|伺う
 いたす|itasu|tun (bescheiden)|致す`, [
         ['ミュラー と もうします|申します', 'Ich heiße Müller.'],
@@ -1218,3 +1218,137 @@ export const OKINAWA = {
 };
 
 export const N4_PREFS = [OSAKA, HYOGO, HIROSHIMA, OKAYAMA, FUKUOKA, NAGASAKI, KUMAMOTO, OITA, KAGOSHIMA, OKINAWA];
+
+// ================= Kultur-Etappen N4 =================
+const CL = (id, title, facts, quiz) => ({ id, type: 'culture', title, facts, quiz });
+export const CULTURE3 = {
+  27: CL('k27', 'Osaka entdecken', [
+    { t: 'Küche der Nation', x: 'In der Edo-Zeit war Osaka das Handelszentrum Japans: Reis aus dem ganzen Land wurde hier gelagert und verkauft – daher der Name 天下の台所 („Küche der Nation“).\n\nAn der Reisbörse von Dōjima wurde ab 1730 offiziell mit Reis-Terminkontrakten gehandelt – sie gilt als einer der ersten Terminmärkte der Welt. Spannend für Wirtschaftsingenieure!', s: 'coin' },
+    { t: 'Die Burg Osaka', x: 'Toyotomi Hideyoshi ließ die Burg ab 1583 bauen – damals die größte Burg Japans.\n\nDer heutige Hauptturm ist ein Nachbau von 1931 aus Stahlbeton, bezahlt durch Spenden der Bürger. Innen gibt es ein Museum – und einen Aufzug.', s: 'torii' },
+    { t: 'Erfindung: Instant-Nudeln', x: 'Momofuku Andō erfand 1958 in Ikeda (Osaka) die ersten Instant-Nudeln „Chicken Ramen“. 1971 folgte die Cup Noodle.\n\nIm Museum in Ikeda kannst du deine eigene Cup Noodle gestalten.', s: 'flame' },
+    { t: 'Dōtonbori', x: 'Am Kanal Dōtonbori leuchten die Reklamen – am berühmtesten der „Glico-Mann“, der mit erhobenen Armen über eine Ziellinie läuft (seit 1935).\n\nAls die Hanshin Tigers 1985 die Meisterschaft gewannen, sprangen Fans in den Kanal – und warfen eine Statue von Colonel Sanders hinein. Erst 2009 wurde sie wiedergefunden.', s: 'lantern' },
+    { t: 'Kurios: Rolltreppe', x: 'In Tokio steht man auf der Rolltreppe links, in Osaka rechts!\n\nUnd Osaka war zweimal Gastgeber einer Weltausstellung: 1970 und 2025.', s: 'star' },
+  ], [
+    ['Warum nennt man Osaka „Küche der Nation“?', 'Es war das Handelszentrum für Reis und Waren', ['Dort steht Japans größte Restaurantkette', 'Der Kaiser kochte dort', 'Es hat die meisten Kochschulen'], 'In der Edo-Zeit liefen die Warenströme des Landes in Osaka zusammen.'],
+    ['Was wurde 1958 in Osaka erfunden?', 'Instant-Nudeln', ['Sushi-Förderbänder', 'Der Walkman', 'Karaoke'], 'Momofuku Andō, „Chicken Ramen“. (Das Sushi-Förderband stammt übrigens AUCH aus Osaka – 1958!)'],
+    ['Auf welcher Seite steht man in Osaka auf der Rolltreppe?', 'Rechts', ['Links', 'In der Mitte', 'Egal'], 'In Tokio links – in Osaka rechts.'],
+    ['Woraus besteht der heutige Hauptturm der Burg Osaka?', 'Stahlbeton (Nachbau von 1931)', ['Original-Holz von 1583', 'Stein und Lehm', 'Glas und Stahl'], 'Bezahlt aus Bürgerspenden; innen ein Museum mit Aufzug.'],
+    ['Was ist an der Reisbörse von Dōjima besonders?', 'Einer der ersten Terminmärkte der Welt', ['Die erste Bank Japans', 'Der erste Supermarkt', 'Die erste Münzprägung'], 'Ab 1730 wurde dort offiziell mit Reis-Terminkontrakten gehandelt.'],
+  ]),
+  28: CL('k28', 'Hyōgo entdecken', [
+    { t: 'Der weiße Reiher', x: 'Die Burg Himeji heißt wegen ihrer strahlend weißen Mauern auch 白鷺城 (Shirasagi-jō, „Burg des weißen Reihers“).\n\nSie ist im Original erhalten – sie überstand Kriege, Brände und die Bombenangriffe 1945. Seit 1993 ist sie eines der ersten UNESCO-Welterbe Japans.', s: 'torii' },
+    { t: 'Kobe – Hafen & Rind', x: 'Kobe öffnete 1868 seinen Hafen für Ausländer. Im Viertel Kitano stehen noch heute die Villen der damaligen Händler (異人館).\n\nKobe-Rind stammt von Tajima-Rindern aus Hyōgo – nur Fleisch, das strenge Regeln erfüllt, darf so heißen.', s: 'wave' },
+    { t: 'Das Erdbeben 1995', x: 'Am 17. Januar 1995 um 5:46 Uhr erschütterte das Große Hanshin-Erdbeben (Stärke 7,3) Kobe. Über 6.400 Menschen starben, eine Stadtautobahn kippte auf über 600 m Länge um.\n\nDanach wurden in Japan die Bauvorschriften für Erdbebensicherheit deutlich verschärft.', s: 'heart' },
+    { t: 'Ingenieurskunst: Akashi-Brücke', x: 'Die Akashi-Kaikyō-Brücke (1998) verbindet Kobe mit der Insel Awaji. Mit 1.991 m hatte sie 24 Jahre lang die größte Spannweite aller Hängebrücken der Welt.\n\nDurch Akashi läuft außerdem der Längengrad 135° Ost – nach ihm richtet sich die japanische Uhrzeit.', s: 'star' },
+    { t: 'Onsen, Theater & Baseball', x: 'Arima gehört zu den ältesten Onsen Japans – mit goldbraunem 金泉 (Eisen) und klarem 銀泉.\n\nIn Takarazuka spielt seit 1914 eine Theatertruppe, in der Frauen alle Rollen spielen. Und im Kōshien-Stadion findet das landesweite Schul-Baseballturnier statt.', s: 'flame' },
+  ], [
+    ['Warum heißt die Burg Himeji „weißer Reiher“?', 'Wegen ihrer weißen Mauern', ['Weil dort Reiher nisten', 'Nach ihrem Erbauer', 'Weil sie auf einer Insel steht'], 'Die Burg ist im Original erhalten – eine echte Seltenheit.'],
+    ['Wann war das Große Hanshin-Erdbeben?', '1995', ['1923', '2011', '1964'], '1923 war das Kantō-Erdbeben (Tokio), 2011 das Tōhoku-Erdbeben.'],
+    ['Was verbindet die Akashi-Kaikyō-Brücke?', 'Kobe und die Insel Awaji', ['Honshū und Hokkaidō', 'Osaka und Kyoto', 'Kyūshū und Okinawa'], 'Spannweite 1.991 m – lange Weltrekord.'],
+    ['Wonach richtet sich die japanische Uhrzeit?', 'Nach dem Längengrad 135° Ost bei Akashi', ['Nach dem Fuji', 'Nach dem Kaiserpalast in Tokio', 'Nach Greenwich'], 'JST = UTC+9 → 9 × 15° = 135°.'],
+    ['Wer spielt in der Takarazuka-Revue die Männerrollen?', 'Frauen', ['Männer', 'Kinder', 'Puppen'], 'Beim klassischen Kabuki ist es genau umgekehrt: Dort spielen Männer alle Rollen.'],
+  ]),
+  34: CL('k34', 'Hiroshima entdecken', [
+    { t: '6. August 1945', x: 'Um 8:15 Uhr fiel die erste Atombombe der Geschichte auf Hiroshima. Bis Ende 1945 starben schätzungsweise 140.000 Menschen.\n\nDie Ruine der Industrie-Ausstellungshalle blieb stehen – der 原爆ドーム (Atombombenkuppel) ist heute UNESCO-Welterbe und Mahnmal für den Frieden.', s: 'heart' },
+    { t: 'Tausend Kraniche', x: 'Das Mädchen Sadako Sasaki erkrankte als Folge der Strahlung an Leukämie. Sie faltete Papierkraniche (折り鶴) – nach einer Legende geht ein Wunsch in Erfüllung, wenn man 1000 faltet. Sie starb 1955 mit 12 Jahren.\n\nBis heute schicken Schulkinder aus aller Welt Kraniche zum Kinder-Friedensdenkmal.', s: 'star' },
+    { t: 'Das schwimmende Torii', x: 'Vor der Insel Miyajima steht das große Torii des Itsukushima-Schreins im Meer. Es ist nicht im Boden verankert – es steht durch sein eigenes Gewicht.\n\nMiyajima zählt zu den drei schönsten Landschaften Japans (日本三景). Auch hier laufen zahme Rehe herum.', s: 'torii' },
+    { t: 'Von Kork zu Mazda', x: 'Mazda hat seinen Sitz bei Hiroshima. Gegründet wurde die Firma 1920 als „Tōyō Cork“ – sie stellte Kork her!\n\nMazda entwickelte den Wankel-Kreiskolbenmotor weiter. 1991 gewann der Mazda 787B als erstes japanisches Auto die 24 Stunden von Le Mans – bis heute als einziges mit Kreiskolbenmotor.', s: 'flame' },
+    { t: 'Essen', x: 'Hiroshima-Okonomiyaki wird geschichtet statt gemischt – mit Nudeln mittendrin.\n\nMehr als die Hälfte der gezüchteten Austern Japans kommt aus Hiroshima. Und auf Miyajima gibt es もみじまんじゅう: Küchlein in Form eines Ahornblatts.', s: 'coin' },
+  ], [
+    ['Was ist der 原爆ドーム?', 'Die Ruine einer Ausstellungshalle, heute Mahnmal', ['Ein Planetarium', 'Ein Bahnhof', 'Ein Tempel'], 'Sie stand fast direkt unter der Explosion und blieb als Skelett stehen.'],
+    ['Warum faltete Sadako Papierkraniche?', 'Wer 1000 faltet, dem soll ein Wunsch erfüllt werden', ['Als Schulaufgabe', 'Um sie zu verkaufen', 'Für ein Neujahrsfest'], 'Der Kranich ist heute ein weltweites Friedenssymbol.'],
+    ['Wie hält das große Torii von Miyajima im Meer?', 'Durch sein eigenes Gewicht', ['Mit Betonfundament', 'Mit Stahlseilen', 'Es schwimmt wirklich'], 'Es ist einfach nur aufgestellt.'],
+    ['Was stellte Mazda ursprünglich her?', 'Kork', ['Fahrräder', 'Nähmaschinen', 'Webstühle'], 'Webstühle waren der Anfang von Toyota (Aichi).'],
+    ['Wie unterscheidet sich Hiroshima-Okonomiyaki?', 'Geschichtet, mit Nudeln', ['Mit Fisch statt Kohl', 'Es ist süß', 'Es wird roh gegessen'], 'Beim Osaka-Stil wird alles zusammengerührt.'],
+  ]),
+  33: CL('k33', 'Okayama entdecken', [
+    { t: 'Momotarō', x: 'Ein alter Mann findet einen riesigen Pfirsich im Fluss – darin: ein Junge, Momotarō (桃太郎). Mit きびだんご (Hirseklößen) gewinnt er einen Hund, einen Affen und einen Fasan als Freunde und besiegt die Oni auf der Dämoneninsel.\n\nOkayama sieht sich als Heimat der Sage – am Bahnhof steht seine Statue.', s: 'tama' },
+    { t: 'Kōraku-en & die Krähenburg', x: 'Der Kōraku-en (fertig um 1700) gehört zu den drei berühmtesten Gärten Japans (日本三名園) – zusammen mit Kenroku-en (Kanazawa) und Kairaku-en (Mito).\n\nGleich daneben steht die Burg Okayama. Wegen ihrer schwarzen Wände heißt sie 烏城 – „Krähenburg“.', s: 'tree' },
+    { t: 'Jeans aus Kojima', x: 'In Kojima (Stadt Kurashiki) wurden 1965 die ersten Jeans Japans hergestellt. Die Textilstadt nähte vorher Tabi-Socken und Schuluniformen.\n\nHeute ist japanischer Denim weltweit berühmt – es gibt sogar eine „Jeans-Straße“.', s: 'star' },
+    { t: 'Kurashiki', x: 'Im Altstadtviertel Bikan säumen weiße Speicherhäuser (蔵) und Weiden einen Kanal.\n\nDas Ōhara-Kunstmuseum (1930) war das erste Museum für westliche Kunst in Japan – mit Werken u. a. von El Greco und Monet.', s: 'lantern' },
+    { t: 'Land der Sonne', x: 'Okayama nennt sich 晴れの国 – „Land des schönen Wetters“: Es hat besonders wenige Regentage.\n\nDas Klima ist perfekt für weiße Pfirsiche (白桃) und Muskat-Trauben.', s: 'fuji' },
+  ], [
+    ['Wo wurde Momotarō gefunden?', 'In einem Pfirsich', ['In einem Bambus', 'In einer Muschel', 'In einem Ei'], 'Das Mädchen aus dem Bambus ist die Prinzessin Kaguya.'],
+    ['Womit gewinnt Momotarō seine Tierfreunde?', 'Mit Kibi-Dango', ['Mit Reisbällchen', 'Mit Gold', 'Mit Sake'], 'きびだんご sind bis heute das Souvenir aus Okayama.'],
+    ['Was wurde 1965 in Kojima zum ersten Mal in Japan hergestellt?', 'Jeans', ['Turnschuhe', 'Radios', 'Kugelschreiber'], 'Vorher: Tabi-Socken und Schuluniformen.'],
+    ['Warum heißt die Burg Okayama „Krähenburg“?', 'Wegen ihrer schwarzen Wände', ['Weil dort Krähen leben', 'Nach einem Fürsten namens Karasu', 'Weil sie auf einem Felsen steht'], 'Das Gegenstück ist die weiße „Reiher-Burg“ Himeji.'],
+    ['Welcher Garten gehört NICHT zu den drei berühmtesten Gärten Japans?', 'Ryōan-ji (Kyoto)', ['Kōraku-en (Okayama)', 'Kenroku-en (Kanazawa)', 'Kairaku-en (Mito)'], 'Der Ryōan-ji ist berühmt für seinen Steingarten – zählt aber nicht zu den 三名園.'],
+  ]),
+  40: CL('k40', 'Fukuoka entdecken', [
+    { t: 'Hakata-Ramen & Yatai', x: 'Hakata-Ramen: trübe Brühe aus Schweineknochen (とんこつ) und sehr dünne Nudeln. Noch Hunger? Bestell 替え玉 (kaedama) – eine Extraportion Nudeln für die Restbrühe.\n\nFukuoka hat die meisten Straßenstände (屋台) Japans – rund 100 Stück, vor allem am Fluss in Nakasu.', s: 'lantern' },
+    { t: 'Gott des Lernens', x: 'Der Gelehrte Sugawara no Michizane wurde 901 aus Kyoto nach Dazaifu verbannt und starb dort.\n\nHeute wird er als 天神 (Tenjin), Gott des Lernens, verehrt. Vor Prüfungen pilgern Schüler und Studenten zum Dazaifu Tenman-gū. Der Legende nach flog sein Lieblings-Pflaumenbaum ihm von Kyoto hinterher.', s: 'torii' },
+    { t: 'Das goldene Siegel', x: '1784 fand ein Bauer auf der Insel Shikanoshima ein goldenes Siegel mit der Inschrift 漢委奴国王.\n\nEs soll das Siegel sein, das ein chinesischer Kaiser im Jahr 57 einem König aus Japan schenkte – heute ein Nationalschatz.', s: 'coin' },
+    { t: 'Göttlicher Wind', x: '1274 und 1281 versuchten die Mongolen, in der Bucht von Hakata zu landen. Beide Male zerstörten Stürme große Teile ihrer Flotte.\n\nDie Japaner nannten diese Stürme 神風 (kamikaze) – „göttlicher Wind“.', s: 'wave' },
+    { t: 'Kurios', x: 'Der Flughafen Fukuoka liegt so zentral, dass man in 5 Minuten mit der U-Bahn am Bahnhof Hakata ist.\n\nDie Hafenstadt Busan in Korea ist nur rund 200 km entfernt – näher als Osaka! Und das scharfe 明太子 (Fischrogen) ist das typische Souvenir.', s: 'plane' },
+  ], [
+    ['Was ist 替え玉?', 'Eine Extraportion Nudeln', ['Ein Ei in der Suppe', 'Eine zweite Suppe', 'Die Rechnung'], 'Man bestellt es, wenn die Nudeln aufgegessen, die Brühe aber noch da ist.'],
+    ['Wer wird im Dazaifu Tenman-gū verehrt?', 'Sugawara no Michizane, Gott des Lernens', ['Der erste Kaiser', 'Ein Samurai-General', 'Die Sonnengöttin'], 'Darum beten dort Schüler vor Prüfungen.'],
+    ['Was bedeutet 神風 ursprünglich?', 'Göttlicher Wind (Stürme gegen die Mongolen)', ['Kalter Nordwind', 'Ein Tanz', 'Ein Schwertstil'], '1274 und 1281 retteten Stürme Japan vor der Invasion.'],
+    ['Welche Stadt ist von Fukuoka aus näher?', 'Busan (Korea)', ['Osaka', 'Tokio', 'Sapporo'], 'Bis Busan sind es rund 200 km.'],
+    ['Wie viele Yatai-Stände gibt es ungefähr in Fukuoka?', 'Rund 100', ['Rund 10', 'Rund 1.000', 'Keine mehr'], 'Die meisten in ganz Japan.'],
+  ]),
+  42: CL('k42', 'Nagasaki entdecken', [
+    { t: 'Dejima', x: 'Während der Abschottung (1641–1859) durften Europäer nur auf Dejima handeln – einer künstlichen, fächerförmigen Insel im Hafen von Nagasaki. Nur die Niederländer waren zugelassen.\n\nÜber sie kam westliches Wissen nach Japan (蘭学, „Holland-Wissenschaft“): Medizin, Astronomie, Technik.', s: 'wave' },
+    { t: 'Portugiesische Spuren', x: 'Schon ab dem 16. Jahrhundert kamen portugiesische Händler und Missionare. Von ihnen stammen die カステラ (Biskuitkuchen) und das Wort パン (pão = Brot).\n\nViele Christen mussten ihren Glauben später über 200 Jahre geheim halten (潜伏キリシタン). Ihre Stätten sind seit 2018 UNESCO-Welterbe.', s: 'torii' },
+    { t: '9. August 1945', x: 'Um 11:02 Uhr fiel die zweite Atombombe auf Nagasaki. Bis Ende 1945 starben etwa 74.000 Menschen.\n\nIm Friedenspark zeigt die große Friedensstatue mit der rechten Hand nach oben (Gefahr der Atombombe) und mit der linken zur Seite (Frieden).', s: 'heart' },
+    { t: 'Kriegsschiffinsel Gunkanjima', x: 'Auf der Insel Hashima (480 × 160 m) wurde unter dem Meer Kohle abgebaut. 1916 entstand hier das erste große Wohnhaus aus Stahlbeton in Japan.\n\nUm 1960 lebten über 5.000 Menschen auf der winzigen Insel – eine der höchsten Bevölkerungsdichten der Welt. 1974 wurde die Mine geschlossen, die Insel ist seither verlassen.', s: 'tower' },
+    { t: 'Werft & Glover', x: 'Der Schotte Thomas Glover half beim Aufbau der modernen Industrie in Japan. Sein Haus (1863) ist das älteste erhaltene Holzhaus im westlichen Stil in Japan.\n\nDie Werft von Mitsubishi in Nagasaki (seit 1884) baute u. a. das Schlachtschiff Musashi. Sie gehört zum UNESCO-Welterbe „Industrielle Revolution der Meiji-Zeit“.', s: 'star' },
+  ], [
+    ['Welches europäische Land durfte während der Abschottung auf Dejima handeln?', 'Die Niederlande', ['Portugal', 'England', 'Spanien'], 'Die Portugiesen wurden 1639 ausgewiesen.'],
+    ['Welches japanische Wort kommt aus dem Portugiesischen?', 'パン (Brot)', ['すし', 'テレビ', 'アルバイト'], 'テレビ kommt aus dem Englischen, アルバイト aus dem Deutschen (Arbeit)!'],
+    ['Was war auf Gunkanjima?', 'Ein Kohlebergwerk mit Wohnblöcken', ['Ein Militärhafen', 'Ein Gefängnis', 'Ein Leuchtturm'], 'Den Spitznamen „Kriegsschiff“ hat sie von ihrer Silhouette.'],
+    ['Woher kommt der Kuchen カステラ?', 'Von portugiesischen Händlern', ['Aus Frankreich', 'Aus China', 'Aus Deutschland'], 'Nagasaki-Kasutera ist bis heute ein beliebtes Souvenir.'],
+    ['Wann fiel die Atombombe auf Nagasaki?', '9. August 1945', ['6. August 1945', '15. August 1945', '1. September 1945'], 'Am 6. August traf es Hiroshima, am 15. August kapitulierte Japan.'],
+  ]),
+  43: CL('k43', 'Kumamoto entdecken', [
+    { t: 'Die Burg Kumamoto', x: 'Der Feldherr Katō Kiyomasa ließ die Burg bis 1607 bauen. Ihre Mauern sind unten flach und werden oben immer steiler – fast senkrecht. So konnte kein Angreifer hinaufklettern (武者返し).\n\n1877 hielt die Burg der Belagerung durch Saigō Takamoris Armee stand.', s: 'torii' },
+    { t: 'Erdbeben 2016', x: 'Im April 2016 beschädigten zwei starke Erdbeben die Burg schwer. Ein Eckturm stand danach nur noch auf einer einzigen Steinreihe – das Bild ging um die Welt.\n\nDer Hauptturm ist seit 2021 wieder offen. Die gesamte Reparatur soll bis etwa 2052 dauern.', s: 'heart' },
+    { t: 'Kumamon', x: 'くまモン, der schwarze Bär mit roten Wangen, wurde 2010 für die Eröffnung des Kyūshū-Shinkansen erfunden.\n\nOffiziell ist er Angestellter der Präfektur – als „Verkaufsleiter und Glücksbeauftragter“. Er bringt Kumamoto jedes Jahr Milliarden Yen an Umsatz.', s: 'tama' },
+    { t: 'Vulkan Aso', x: 'Der Aso hat eine der größten Calderas der Welt – etwa 25 km × 18 km. Darin liegen Städte, Felder und Bahnlinien, rund 50.000 Menschen leben im Krater!\n\nDer Nakadake im Zentrum ist bis heute aktiv.', s: 'fuji' },
+    { t: 'Wasser & Musashi', x: 'Kumamoto-Stadt bezieht ihr Trinkwasser fast vollständig aus Grundwasser – für rund 740.000 Menschen.\n\nIn seinen letzten Lebensjahren schrieb der Schwertkämpfer Miyamoto Musashi in einer Höhle bei Kumamoto das „Buch der fünf Ringe“ (五輪書).', s: 'sword' },
+  ], [
+    ['Wer ist くまモン?', 'Das Bären-Maskottchen der Präfektur', ['Ein Samurai', 'Ein Berggott', 'Ein Anime-Held'], 'Erfunden 2010 für den Kyūshū-Shinkansen.'],
+    ['Was ist besonders an der Caldera des Aso?', 'Darin leben rund 50.000 Menschen', ['Sie ist mit Meerwasser gefüllt', 'Sie ist ganz aus Eis', 'Sie liegt unter dem Meer'], 'Eine der größten Calderas der Welt.'],
+    ['Wann wurde die Burg Kumamoto durch Erdbeben schwer beschädigt?', '2016', ['1995', '2011', '1923'], 'Die Reparatur dauert voraussichtlich bis etwa 2052.'],
+    ['Woher kommt das Trinkwasser von Kumamoto-Stadt?', 'Fast komplett aus Grundwasser', ['Aus dem Meer (entsalzt)', 'Aus Regentonnen', 'Aus dem Vulkansee'], 'Eine der größten Grundwasser-Städte der Welt.'],
+    ['Was schrieb Miyamoto Musashi in Kumamoto?', 'Das Buch der fünf Ringe', ['Die Geschichte vom Prinzen Genji', 'Ein Kochbuch', 'Die erste Landkarte Japans'], 'Die Genji-Geschichte schrieb die Hofdame Murasaki Shikibu um das Jahr 1000.'],
+  ]),
+  44: CL('k44', 'Ōita entdecken', [
+    { t: 'Onsen-Präfektur Nr. 1', x: 'Ōita hat die meisten heißen Quellen Japans – über 5.000 Quellen und die größte Menge an Thermalwasser. Die Präfektur nennt sich selbst おんせん県 („Onsen-Präfektur“).\n\nAllein in Beppu steigt aus über 2.000 Quellen Dampf auf.', s: 'flame' },
+    { t: 'Die Höllen von Beppu', x: 'Die 地獄 (jigoku, „Höllen“) sind heiße Quellen, in denen man nicht baden kann – zum Anschauen: der kobaltblaue Meeres-Höllenteich, der rote Blut-Teich und ein Geysir, der alle 30–40 Minuten ausbricht.\n\nMit dem Dampf wird gekocht: 地獄蒸し – Gemüse, Eier und Fisch aus dem Dampfkorb.', s: 'wave' },
+    { t: 'Yufuin', x: 'Das Onsen-Dorf Yufuin liegt am Fuß des Berges Yufu. Auf dem See Kinrin-ko steigt an kalten Morgen Nebel auf, weil warmes Quellwasser in den See fließt.\n\nYufuin gilt als eines der beliebtesten Onsen-Ziele Japans.', s: 'fuji' },
+    { t: 'Hachiman', x: 'Der Usa-Schrein ist der Hauptschrein von rund 44.000 Hachiman-Schreinen in Japan. Hachiman ist der Gott des Krieges und Beschützer des Landes.\n\nIm Kunisaki-Gebiet stehen uralte Buddha-Figuren, direkt aus dem Fels gehauen.', s: 'torii' },
+    { t: 'Essen', x: 'Ōita ist eine Hochburg für からあげ (frittiertes Hähnchen) und とり天 (Hähnchen-Tempura).\n\nDie Zitrusfrucht かぼす kommt fast nur aus Ōita – man träufelt sie auf Fisch, Suppe und sogar ins Bier.', s: 'coin' },
+  ], [
+    ['Wofür ist Ōita Japans Nummer 1?', 'Heiße Quellen', ['Reisanbau', 'Autoproduktion', 'Fischfang'], 'Über 5.000 Quellen – Japans „Onsen-Präfektur“.'],
+    ['Was sind die „Höllen“ von Beppu?', 'Heiße Quellen zum Anschauen', ['Gefängnisse', 'Achterbahnen', 'Vulkankrater auf dem Mond'], 'Zum Baden sind sie zu heiß.'],
+    ['Was ist 地獄蒸し?', 'Im Quell-Dampf gegartes Essen', ['Ein Dampfbad', 'Ein Volkstanz', 'Ein scharfer Schnaps'], 'Gemüse, Eier und Meeresfrüchte aus dem Dampfkorb.'],
+    ['Was ist かぼす?', 'Eine Zitrusfrucht', ['Ein Kürbis', 'Ein Fisch', 'Ein Pilz'], 'Fast die gesamte Ernte Japans kommt aus Ōita.'],
+  ]),
+  46: CL('k46', 'Kagoshima entdecken', [
+    { t: 'Sakurajima', x: 'Der Vulkan Sakurajima liegt mitten in der Bucht, gegenüber der Stadt – und bricht sehr oft aus. Die Asche regnet dann auf die Stadt; die Bewohner sammeln sie in gelben Spezialsäcken.\n\n1914 floss so viel Lava, dass die Insel seitdem mit dem Festland verbunden ist.', s: 'fuji' },
+    { t: 'Der letzte Samurai', x: 'Saigō Takamori aus Satsuma (heute Kagoshima) half 1868, das Shogunat zu stürzen. Später wandte er sich gegen die neue Regierung: 1877 führte er den Satsuma-Aufstand – den letzten großen Samurai-Aufstand. Er starb am Shiroyama-Hügel.\n\nSeine Statue im Ueno-Park (Tokio) zeigt ihn mit seinem Hund.', s: 'sword' },
+    { t: 'Yakushima', x: 'Auf der Insel Yakushima wachsen uralte Zedern (屋久杉). Der Jōmon-Sugi ist mehrere tausend Jahre alt.\n\nEs regnet dort so viel, dass eine Schriftstellerin schrieb: „Es regnet 35 Tage im Monat.“ Seit 1993 UNESCO-Welterbe; der moosige Wald gilt als Vorbild für „Prinzessin Mononoke“.', s: 'tree' },
+    { t: 'Gewehre & Raketen', x: '1543 brachten Portugiesen die ersten Feuerwaffen auf die Insel Tanegashima – Gewehre hießen in Japan danach einfach „Tanegashima“.\n\nHeute startet genau dort Japan ins All: Das Tanegashima Space Center der JAXA ist der größte Raketenstartplatz des Landes (H-IIA, H3).', s: 'plane' },
+    { t: 'Süßkartoffeln', x: 'Die Süßkartoffel heißt in Japan さつまいも – „Satsuma-Kartoffel“. Kagoshima ist der größte Erzeuger.\n\nDaraus wird auch 焼酎 (Shōchū, Branntwein) gebrannt. Und: Kagoshima ist berühmt für schwarzes Schweinefleisch (黒豚).', s: 'coin' },
+  ], [
+    ['Was passierte 1914 am Sakurajima?', 'Lava verband die Insel mit dem Festland', ['Die Insel versank', 'Der Vulkan erlosch', 'Eine Brücke wurde gebaut'], 'Der Ausbruch von 1914 war einer der größten des 20. Jahrhunderts in Japan.'],
+    ['Wer war Saigō Takamori?', 'Anführer des letzten großen Samurai-Aufstands', ['Der erste Premierminister', 'Ein berühmter Koch', 'Ein Zen-Mönch'], 'Satsuma-Aufstand 1877.'],
+    ['Was startet heute auf Tanegashima?', 'Raketen', ['Kreuzfahrtschiffe', 'Heißluftballons', 'Formel-1-Rennen'], 'Das Tanegashima Space Center der JAXA.'],
+    ['Wie heißt die Süßkartoffel auf Japanisch?', 'さつまいも', ['じゃがいも', 'さといも', 'やまいも'], 'じゃがいも ist die normale Kartoffel – von „Jakarta“!'],
+    ['Wofür ist Yakushima berühmt?', 'Uralte Zedern und viel Regen', ['Schneeaffen', 'Rote Torii im Meer', 'Wüstendünen'], 'Die Sanddünen Japans liegen übrigens in Tottori.'],
+  ]),
+  47: CL('k47', 'Okinawa entdecken', [
+    { t: 'Das Königreich Ryūkyū', x: 'Okinawa war von 1429 bis 1879 ein eigenes Königreich mit eigener Sprache, Kultur und regem Handel mit China und Südostasien. Hauptstadt war Shuri.\n\nDie rote Burg Shuri brannte 2019 ab und wird seit 2022 wieder aufgebaut.', s: 'torii' },
+    { t: 'Nach dem Krieg', x: '1945 tobte hier die Schlacht um Okinawa. Danach verwalteten die USA die Inseln bis 1972 – ab 1958 bezahlte man sogar mit US-Dollar.\n\nBis zum 30. Juli 1978 herrschte Rechtsverkehr! An einem einzigen Morgen wurde ganz Okinawa auf Linksverkehr umgestellt („730“ nana-san-maru).', s: 'star' },
+    { t: 'Shīsā & Sanshin', x: 'Auf Dächern und an Toren wachen シーサー – Löwenhund-Figuren, meist als Paar: einer mit offenem Maul (fängt das Glück), einer mit geschlossenem (hält es fest).\n\nDas Instrument 三線 (sanshin) ist mit Schlangenhaut bespannt. Auch Karate stammt aus Okinawa.', s: 'lantern' },
+    { t: 'Inselsprache', x: 'Auf Okinawa hörst du Wörter der Uchinā-Sprache:\n\nめんそーれ = Willkommen\nはいさい = Hallo\nなんくるないさ = Wird schon gut gehen\nちゅら = schön (美ら海 = schönes Meer)', s: 'wave' },
+    { t: 'Langes Leben', x: 'Okinawa war jahrzehntelang für die vielen Hundertjährigen bekannt. Zur Ernährung gehören viel Gemüse, Tofu und ゴーヤー (Bittergurke) – z. B. als ゴーヤーチャンプルー.\n\nIm Churaumi-Aquarium schwimmen Walhaie hinter einer der größten Acrylglasscheiben der Welt (8,2 × 22,5 m, 60 cm dick).', s: 'heart' },
+  ], [
+    ['Was war Okinawa bis 1879?', 'Ein eigenes Königreich (Ryūkyū)', ['Eine chinesische Provinz', 'Unbewohnt', 'Eine portugiesische Kolonie'], 'Mit eigener Sprache und Kultur.'],
+    ['Was änderte sich in Okinawa am 30. Juli 1978?', 'Umstellung von Rechts- auf Linksverkehr', ['Einführung des Yen', 'Eröffnung des Flughafens', 'Erster Schnee'], 'Den Yen gibt es dort seit der Rückgabe 1972.'],
+    ['Was bedeutet めんそーれ?', 'Willkommen', ['Auf Wiedersehen', 'Danke', 'Prost'], 'Du hörst es am Flughafen von Naha.'],
+    ['Warum hat ein Shīsā-Paar ein offenes und ein geschlossenes Maul?', 'Glück einfangen und festhalten', ['Ein Mann, eine Frau', 'Tag und Nacht', 'Sommer und Winter'], 'Eine verbreitete Deutung – sie schützen vor bösen Geistern.'],
+    ['Welche Kampfkunst stammt aus Okinawa?', 'Karate', ['Judo', 'Sumo', 'Kendo'], '空手 = „leere Hand“.'],
+  ]),
+};

@@ -41,6 +41,29 @@ export const VFORMS = {
   teoku: ['〜ておく', 'im Voraus … (vorbereitend)'],
   temiru: ['〜てみる', '… (aus)probieren'],
   sou: ['〜そう (Verb)', 'sieht aus, als ob gleich …'],
+  // N3
+  teiru: ['〜ている', 'tut gerade / Zustand'],
+  causpass: ['Passiv-Kausativ (〜させられる)', 'wird gezwungen, … zu tun'],
+  tame: ['〜ために', 'um … zu (Zweck)'],
+  youni: ['〜ように', 'damit … / so dass …'],
+  naiyouni: ['〜ないように', 'damit nicht …'],
+  hazu: ['〜はず', 'müsste eigentlich … (Erwartung)'],
+  beki: ['〜べき', 'sollte … (Pflicht, Rat)'],
+  zuni: ['〜ずに', 'ohne … zu tun'],
+  yasui: ['〜やすい', 'leicht zu …'],
+  nikui: ['〜にくい', 'schwer zu …'],
+  hajimeru: ['〜はじめる', 'anfangen zu …'],
+  owaru: ['〜おわる', 'fertig … (zu Ende tun)'],
+  tsuzukeru: ['〜つづける', 'weiter / ununterbrochen …'],
+  tehoshii: ['〜てほしい', 'möchte, dass (jemand) …'],
+  tagaru: ['〜たがる', '(er/sie) möchte gern … (von außen gesehen)'],
+  youtosuru: ['〜ようとする', 'versucht gerade / ist dabei …'],
+  tabakari: ['〜たばかり', 'hat gerade erst …'],
+  rutokoro: ['〜るところ', 'ist im Begriff zu …'],
+  tatokoro: ['〜たところ', 'hat gerade eben …'],
+  bahodo: ['〜ば〜ほど', 'je mehr …, desto …'],
+  sonkei: ['Respektsprache (尊敬語)', 'Handlung einer höhergestellten Person'],
+  kenjou: ['Bescheidenheitssprache (謙譲語)', 'eigene Handlung, bescheiden'],
 };
 // Abgeleitete Formen: [Grundform, Umwandlung, Regel]
 const DERIVED = {
@@ -55,7 +78,32 @@ const DERIVED = {
   teoku: ['te', s => s + 'おく', 'て-Form + おく.'],
   temiru: ['te', s => s + 'みる', 'て-Form + みる.'],
   sou: ['masu', s => s.replace(/ます$/, 'そう'), 'ます-Stamm (ます weg) + そう.'],
+  teiru: ['te', s => s + 'いる', 'て-Form + いる.'],
+  causpass: ['caus', s => s.replace(/る$/, 'られる'), 'Kausativ (〜せる/〜させる) → る weg + られる. Bei u-Verben hört man auch die Kurzform 〜される (のまされる).'],
+  tame: ['dict', s => s + 'ために', 'Wörterbuchform + ために.'],
+  youni: ['dict', s => s + 'ように', 'Wörterbuchform (oft Potential) + ように.'],
+  naiyouni: ['nai', s => s + 'ように', 'ない-Form + ように.'],
+  hazu: ['dict', s => s + 'はず', 'Einfache Form + はず (です).'],
+  beki: ['dict', s => s + 'べき', 'Wörterbuchform + べき (です). する → するべき / すべき.'],
+  zuni: ['nai', s => s.replace(/ない$/, 'ずに'), 'ない-Form: ない → ずに. Achtung: する → せずに!'],
+  yasui: ['masu', s => s.replace(/ます$/, 'やすい'), 'ます-Stamm + やすい (wird ein い-Adjektiv).'],
+  nikui: ['masu', s => s.replace(/ます$/, 'にくい'), 'ます-Stamm + にくい (wird ein い-Adjektiv).'],
+  hajimeru: ['masu', s => s.replace(/ます$/, 'はじめる'), 'ます-Stamm + はじめる.'],
+  owaru: ['masu', s => s.replace(/ます$/, 'おわる'), 'ます-Stamm + おわる.'],
+  tsuzukeru: ['masu', s => s.replace(/ます$/, 'つづける'), 'ます-Stamm + つづける.'],
+  tehoshii: ['te', s => s + 'ほしい', 'て-Form + ほしい (Person + に).'],
+  tagaru: ['masu', s => s.replace(/ます$/, 'たがる'), 'ます-Stamm + たがる (nur für andere Personen).'],
+  youtosuru: ['vol', s => s + 'とする', 'Volitional (〜よう/〜おう) + とする.'],
+  tabakari: ['ta', s => s + 'ばかり', 'た-Form + ばかり.'],
+  rutokoro: ['dict', s => s + 'ところ', 'Wörterbuchform + ところ (だ).'],
+  tatokoro: ['ta', s => s + 'ところ', 'た-Form + ところ (だ).'],
 };
+// Sonderformen der Höflichkeitssprache (eigene Wörter statt Regel)
+const KEIGO = {
+  sonkei: { いく: 'いらっしゃる', くる: 'いらっしゃる', いる: 'いらっしゃる', たべる: 'めしあがる', のむ: 'めしあがる', いう: 'おっしゃる', みる: 'ごらんになる', する: 'なさる', しる: 'ごぞんじだ', くれる: 'くださる', ねる: 'おやすみになる' },
+  kenjou: { いく: 'まいる', くる: 'まいる', いる: 'おる', たべる: 'いただく', のむ: 'いただく', もらう: 'いただく', いう: 'もうす', みる: 'はいけんする', する: 'いたす', しる: 'ぞんじる', あう: 'おめにかかる', きく: 'うかがう', あげる: 'さしあげる' },
+};
+const KEIGO_KJ = { いらっしゃる: null, めしあがる: '召し上がる', おっしゃる: null, ごらんになる: 'ご覧になる', なさる: null, ごぞんじだ: 'ご存じだ', くださる: '下さる', おやすみになる: 'お休みになる', まいる: '参る', おる: null, いただく: '頂く', もうす: '申す', はいけんする: '拝見する', いたす: '致す', ぞんじる: '存じる', おめにかかる: 'お目にかかる', うかがう: '伺う', さしあげる: '差し上げる' };
 export const AFORMS = {
   aneg: ['verneint (〜くない / 〜じゃない)', 'ist nicht …'],
   apast: ['Vergangenheit (〜かった / 〜だった)', 'war …'],
@@ -71,6 +119,14 @@ export const CLASS_DE = { u: 'Gruppe 1 (u-Verb)', ru: 'Gruppe 2 (る-Verb)', sur
 // Verb in Kana konjugieren
 function conjKana(v, cls, f) {
   if (f === 'dict') return v;
+  if (KEIGO[f]) {
+    if (KEIGO[f][v]) return KEIGO[f][v];
+    if (cls === 'suru') return v.slice(0, -2) + (f === 'sonkei' ? 'なさる' : 'いたす');
+    return 'お' + conjKana(v, cls, 'masu').replace(/ます$/, f === 'sonkei' ? 'になる' : 'する');
+  }
+  if (f === 'zuni' && cls === 'suru') return v.slice(0, -2) + 'せずに';
+  if (f === 'zuni' && cls === 'kuru') return v.slice(0, -2) + 'こずに';
+  if (f === 'bahodo') return conjKana(v, cls, 'ba') + ' ' + v + 'ほど';
   if (DERIVED[f]) return DERIVED[f][1](conjKana(v, cls, DERIVED[f][0]));
   if (cls === 'suru' || cls === 'kuru') {
     const base = v.slice(0, -2), k = cls === 'kuru';
@@ -114,7 +170,10 @@ export function conjugate(word, f) {
   const isAdj = f in AFORMS;
   const res = isAdj ? conjAdjKana(kana, cls, f) : conjKana(kana, cls, f);
   let kj = null;
-  if (kanji) kj = cls === 'kuru' ? kanji.slice(0, -2) + '来' + res.slice(kana.length - 2 + 1) : toKanji(kana, kanji, res, cls);
+  if (KEIGO[f]?.[kana]) kj = KEIGO_KJ[res] ?? null;
+  else if (KEIGO[f]) { const m = kanji && conjugate(word, 'masu').kanji; kj = !m ? null : cls === 'suru' ? m.replace(/します$/, f === 'sonkei' ? 'なさる' : '致す') : 'お' + m.replace(/ます$/, f === 'sonkei' ? 'になる' : 'する'); }
+  else if (f === 'bahodo') { const b = conjugate(word, 'ba'); kj = b.kanji && kanji ? b.kanji + ' ' + kanji + 'ほど' : null; }
+  else if (kanji) kj = cls === 'kuru' ? kanji.slice(0, -2) + '来' + res.slice(kana.length - 2 + 1) : toKanji(kana, kanji, res, cls);
   return { kana: res, kanji: kj };
 }
 
@@ -127,6 +186,10 @@ function rule(word, f) {
     if (cls === 'ii') return [head, 'いい wird beim Konjugieren zu よ-: よくない, よかった, よくて, よく, よさそう, よければ.'];
     return [head, 'い-Adjektive: い weg + くない (nicht), かった (war), くなかった (war nicht), くて (und), く (Adverb), そう (sieht … aus), すぎる (zu …), ければ (wenn). Höflich einfach です anhängen.'];
   }
+  if (KEIGO[f]) return KEIGO[f][kana] ? [head, `${kana} hat eine eigene ${f === 'sonkei' ? 'Respekt' : 'Bescheidenheits'}form: ${KEIGO[f][kana]}. Diese Sonderwörter muss man auswendig lernen.`]
+    : [head, f === 'sonkei' ? 'Respekt: お + ます-Stamm + に なる (おまちに なる = (Sie) warten). する-Verben: 〜なさる.' : 'Bescheiden: お + ます-Stamm + する (おもちします = ich trage es für Sie). する-Verben: 〜いたす.'];
+  if (f === 'bahodo') return [...rule(word, 'ba'), 'ば-Form + Wörterbuchform + ほど: のめば のむ ほど = je mehr man trinkt, desto …'];
+  if (f === 'zuni' && cls === 'suru') return [head, 'Ausnahme: する → せずに (nicht しずに). Bedeutung wie 〜ないで.'];
   if (DERIVED[f]) return [...rule(word, DERIVED[f][0]), DERIVED[f][2]];
   if (cls === 'ru') return [head, 'る-Verben: る weg und Endung anhängen – たべる → たべます, たべない, たべて, たべた, たべられる.', 'Erkennen: endet auf -iru/-eru (aber Achtung, manche -iru/-eru sind u-Verben: かえる, はいる, はしる, しる, きる (schneiden)).'];
   if (cls === 'suru' || cls === 'kuru') return [head, 'Nur zwei Verben sind unregelmäßig: する (します, しない, して, した, できる) und くる (きます, こない, きて, きた, こられる).'];

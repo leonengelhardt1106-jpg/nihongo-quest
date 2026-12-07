@@ -117,7 +117,34 @@ const V = `あう|au|treffen|会う|u
 せつめいする|setsumei suru|erklären|説明する|suru
 うんてんする|unten suru|(Auto) fahren|運転する|suru
 そうじする|sōji suru|putzen|掃除する|suru
-けっこんする|kekkon suru|heiraten|結婚する|suru`;
+けっこんする|kekkon suru|heiraten|結婚する|suru
+おる|oru|falten|折る|u
+ひく|hiku|ziehen; (Erkältung) bekommen|引く|u
+はれる|hareru|sonnig werden|晴れる|ru
+やく|yaku|braten, grillen|焼く|u
+かさねる|kasaneru|aufschichten|重ねる|ru
+わける|wakeru|teilen|分ける|ru
+くばる|kubaru|verteilen|配る|u
+そめる|someru|färben|染める|ru
+うける|ukeru|(Prüfung) ablegen; erhalten|受ける|ru
+おちる|ochiru|herunterfallen; durchfallen|落ちる|ru
+まにあう|maniau|rechtzeitig schaffen|間に合う|u
+ころぶ|korobu|hinfallen|転ぶ|u
+こわれる|kowareru|kaputtgehen|壊れる|ru
+かえす|kaesu|zurückgeben|返す|u
+すてる|suteru|wegwerfen|捨てる|ru
+あたる|ataru|treffen, gewinnen|当たる|u
+ほす|hosu|trocknen, aufhängen|干す|u
+つづける|tsuzukeru|weitermachen|続ける|ru
+もどる|modoru|zurückkommen|戻る|u
+さわる|sawaru|anfassen, berühren|触る|u
+かよう|kayou|pendeln, regelmäßig hingehen|通う|u
+とおる|tōru|durchgehen, passieren|通る|u
+ふむ|fumu|treten (auf)|踏む|u
+しかる|shikaru|schimpfen|叱る|u
+ほめる|homeru|loben|褒める|ru
+ならべる|naraberu|aufreihen|並べる|ru
+はる|haru|kleben|貼る|u`;
 
 const AD = `あたらしい|atarashii|neu|新しい|i
 ふるい|furui|alt (Dinge)|古い|i
@@ -177,7 +204,12 @@ const AD = `あたらしい|atarashii|neu|新しい|i
 たいへん|taihen|anstrengend, schlimm|大変|na
 だいじょうぶ|daijōbu|in Ordnung|大丈夫|na
 あんぜん|anzen|sicher|安全|na
-ひつよう|hitsuyō|nötig|必要|na`;
+ひつよう|hitsuyō|nötig|必要|na
+あかい|akai|rot|赤い|i
+くろい|kuroi|schwarz|黒い|i
+おおい|ōi|viel(e)|多い|i
+すくない|sukunai|wenig(e)|少ない|i
+ただしい|tadashii|richtig|正しい|i`;
 
 const parse = t => t.split('\n').map(l => { const [k, r, d, kj, c] = l.split('|'); return [k, r, d, kj || null, c]; });
 export const GVERBS = parse(V);

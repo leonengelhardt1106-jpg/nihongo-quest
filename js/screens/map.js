@@ -62,7 +62,9 @@ export function prefShape(code, status = 'later', px = 2) {
 }
 
 // ---------- Grundkarte (einmal gezeichnet, pixelig hochskaliert) ----------
-const SUB = 3;
+const SUB = 4; // Unterpixel je Rasterzelle (Küsten werden darin geglättet)
+const SEA = ['#2f67a8', '#26508c', '#203a74', '#1b2d62', '#1b2d62', '#172552', '#152049'];
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const SNOW = { 1: 1, 2: 0.75, 5: 0.6, 3: 0.5, 6: 0.4, 15: 0.3, 20: 0.35, 16: 0.25, 21: 0.25, 17: 0.15, 4: 0.15, 7: 0.15 };
 const ALPS = new Set([20, 21, 16, 19, 10, 9]);
 const TROPIC = new Set([47, 46, 45]);
@@ -72,7 +74,7 @@ function noise(x, y, s) { // weiches Werte-Rauschen
   const l = (a, b, t) => a + (b - a) * t * t * (3 - 2 * t);
   return l(l(hash(x0, y0), hash(x0 + 1, y0), fx), l(hash(x0, y0 + 1), hash(x0 + 1, y0 + 1), fx), fy);
 }
-let baseCanvas = null, seaDist = null;
+let baseCanvas = null, seaDist = null, sub = null;
 function distances() {
   if (seaDist) return seaDist;
   seaDist = new Uint8Array(W * H).fill(255);
@@ -88,9 +90,32 @@ function distances() {
   }
   return seaDist;
 }
+// Unterpixel-Karte: 0 = Meer, sonst Präfektur-Index + 1. Küsten werden bilinear geglättet und leicht verrauscht,
+// dadurch runde, natürliche Küstenlinien statt Treppenstufen.
+function subGrid() {
+  if (sub) return sub;
+  const w = W * SUB, h = H * SUB, m = new Uint8Array(w * h), idx = {};
+  PREFS.forEach((p, i) => { idx[p.ch] = i + 1; });
+  for (let Y = 0; Y < h; Y++) {
+    const fy = (Y + 0.5) / SUB - 0.5, y0 = Math.floor(fy), ty = fy - y0;
+    for (let X = 0; X < w; X++) {
+      const fx = (X + 0.5) / SUB - 0.5, x0 = Math.floor(fx), tx = fx - x0;
+      const a = cell(x0, y0), b = cell(x0 + 1, y0), c = cell(x0, y0 + 1), d = cell(x0 + 1, y0 + 1);
+      const wa = (1 - tx) * (1 - ty), wb = tx * (1 - ty), wc = (1 - tx) * ty, wd = tx * ty;
+      let v = (a !== '.' ? wa : 0) + (b !== '.' ? wb : 0) + (c !== '.' ? wc : 0) + (d !== '.' ? wd : 0);
+      if (v > 0 && v < 1) v += (noise(X, Y, 3) - 0.5) * 0.36;
+      if (v <= 0.5) continue;
+      const own = cell(Math.floor(X / SUB), Math.floor(Y / SUB));
+      let ch = own;
+      if (own === '.') { let bw = -1; for (const [q, wq] of [[a, wa], [b, wb], [c, wc], [d, wd]]) if (q !== '.' && wq > bw) { bw = wq; ch = q; } }
+      m[Y * w + X] = idx[ch];
+    }
+  }
+  return (sub = { m, w, h });
+}
 function drawBase() {
   if (baseCanvas) return baseCanvas;
-  const D = distances();
+  const D = distances(), { m } = subGrid(), K = SUB / 3;
   const c = document.createElement('canvas');
   c.width = W * SUB; c.height = H * SUB;
   const g = c.getContext('2d'), img = g.createImageData(c.width, c.height), px = img.data;
@@ -98,34 +123,33 @@ function drawBase() {
   const C = {};
   const col = s => (C[s] ||= hex(s));
   const put = (X, Y, s) => { const i = (Y * c.width + X) * 4, k = col(s); px[i] = k[0]; px[i + 1] = k[1]; px[i + 2] = k[2]; px[i + 3] = 255; };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const ch = cell(x, y), d = D[y * W + x];
-    for (let j = 0; j < SUB; j++) for (let i = 0; i < SUB; i++) {
-      const X = x * SUB + i, Y = y * SUB + j, r = hash(X, Y);
-      if (ch === '.') {
-        let s = d >= 6 ? '#172552' : d >= 4 ? '#1b2d62' : d >= 3 ? '#203a74' : d === 2 ? '#26508c' : '#2f67a8';
-        if (d === 1) {
-          // Brandung: Subpixel zur Küste hin heller
-          const nx = i === 0 ? -1 : i === SUB - 1 ? 1 : 0, ny = j === 0 ? -1 : j === SUB - 1 ? 1 : 0;
-          if ((nx && cell(x + nx, y) !== '.') || (ny && cell(x, y + ny) !== '.')) s = r < 0.5 ? '#73eff7' : '#4fb6e3';
-        }
-        if (d >= 3 && r < 0.012) s = '#3b5dc9';
-        put(X, Y, s);
-        continue;
-      }
-      const code = PREF[ch].code;
-      // Strand: Subpixel, die zum Meer zeigen
-      const nx = i === 0 ? -1 : i === SUB - 1 ? 1 : 0, ny = j === 0 ? -1 : j === SUB - 1 ? 1 : 0;
-      const beach = (nx && cell(x + nx, y) === '.') || (ny && cell(x, y + ny) === '.');
-      const snow = (SNOW[code] || 0) > noise(X, Y, 7) * 0.9 + 0.05;
-      if (beach) { put(X, Y, snow ? (r < 0.5 ? '#f4f4f4' : '#dfe8f5') : r < 0.6 ? '#f2d899' : '#e3c27e'); continue; }
-      // Präfekturgrenze: gepunktete dunkle Linie
-      const bx = i === SUB - 1 && cell(x + 1, y) !== '.' && cell(x + 1, y) !== ch, by = j === SUB - 1 && cell(x, y + 1) !== '.' && cell(x, y + 1) !== ch;
-      if ((bx || by) && (X + Y) % 2 === 0) { put(X, Y, snow ? '#8fa3c4' : '#1d5a38'); continue; }
+  const sw = W * SUB, sh = H * SUB, at = (X, Y) => (X < 0 || Y < 0 || X >= sw || Y >= sh ? 0 : m[Y * sw + X]);
+  for (let Y = 0; Y < sh; Y++) for (let X = 0; X < sw; X++) {
+    const v = m[Y * sw + X], r = hash(X, Y);
+    const nE = at(X + 1, Y), nW = at(X - 1, Y), nS = at(X, Y + 1), nN = at(X, Y - 1);
+    if (!v) {
+      // Meerestiefe weich interpoliert, Übergänge mit geordnetem Dithering
+      const fx = (X + 0.5) / SUB - 0.5, fy = (Y + 0.5) / SUB - 0.5, x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
+      const dv = (x, y) => Math.min(7, Math.max(1, x < 0 || y < 0 || x >= W || y >= H ? 7 : D[y * W + x]));
+      const dd = (dv(x0, y0) * (1 - tx) + dv(x0 + 1, y0) * tx) * (1 - ty) + (dv(x0, y0 + 1) * (1 - tx) + dv(x0 + 1, y0 + 1) * tx) * ty;
+      const d = Math.round(dd), lo = Math.min(SEA.length - 1, Math.floor(dd - 1)), hi = Math.min(SEA.length - 1, lo + 1);
+      let s = BAYER[(Y & 3) * 4 + (X & 3)] < (dd - 1 - lo) * 16 ? SEA[hi] : SEA[lo];
+      if (nE || nW || nS || nN) s = r < 0.5 ? '#73eff7' : '#4fb6e3';   // Brandung direkt an der Küste
+      else if (d === 1 && r < 0.35 && (at(X + 2, Y) || at(X - 2, Y) || at(X, Y + 2) || at(X, Y - 2))) s = '#3f86c8';
+      if (d >= 3 && r < 0.01) s = '#3b5dc9';
+      put(X, Y, s);
+      continue;
+    }
+    const code = PREFS[v - 1].code;
+    const snow = !!SNOW[code] && SNOW[code] > noise(X, Y, 7 * K) * 0.9 + 0.05;
+    if (!nE || !nW || !nS || !nN) { put(X, Y, snow ? (r < 0.5 ? '#f4f4f4' : '#dfe8f5') : r < 0.6 ? '#f2d899' : '#e3c27e'); continue; }   // Strand
+    // Präfekturgrenze: gepunktete dunkle Linie
+    if ((nE && nE !== v || nS && nS !== v) && (X + Y) % 2 === 0) { put(X, Y, snow ? '#8fa3c4' : '#1d5a38'); continue; }
+    {
       if (snow) { put(X, Y, r < 0.06 ? '#2a6f4a' : r < 0.45 ? '#dfe8f5' : r < 0.9 ? '#f4f4f4' : '#c4d3ea'); continue; }
-      const forest = noise(X, Y, 11), n2 = noise(X + 97, Y + 31, 4);
+      const forest = noise(X, Y, 11 * K), n2 = noise(X + 97, Y + 31, 4 * K);
       let s;
-      if (ALPS.has(code) && noise(X + 300, Y, 9) > 0.45) s = r < 0.12 ? '#9aa6b8' : r < 0.2 ? '#f4f4f4' : forest > 0.5 ? '#4b7a45' : '#5c8a4c';
+      if (ALPS.has(code) && noise(X + 300, Y, 9 * K) > 0.45) s = r < 0.12 ? '#9aa6b8' : r < 0.2 ? '#f4f4f4' : forest > 0.5 ? '#4b7a45' : '#5c8a4c';
       else if (TROPIC.has(code)) s = forest > 0.62 ? '#2f9e58' : r < 0.1 ? '#a7f070' : n2 > 0.5 ? '#52c96a' : '#48bd62';
       else s = forest > 0.64 ? (r < 0.3 ? '#1f6e45' : '#2a8a52') : r < 0.05 ? '#a7f070' : n2 > 0.55 ? '#3fbf6a' : '#38b764';
       put(X, Y, s);
@@ -134,27 +158,24 @@ function drawBase() {
   g.putImageData(img, 0, 0);
   return (baseCanvas = c);
 }
-let baseUrl = null;
 // Status-Ebene (pro Zelle eine Tönung)
 function statusCanvas(statusOf) {
-  const c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const g = c.getContext('2d');
-  const TINT = { done: 'rgba(255,205,117,.30)', current: 'rgba(245,163,199,.34)', ready: 'rgba(65,166,246,.12)', later: 'rgba(10,12,30,.30)' };
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const ch = cell(x, y); if (ch === '.') continue;
-    g.fillStyle = TINT[statusOf(PREF[ch].code)];
-    g.fillRect(x, y, 1, 1);
-  }
+  const { m, w, h } = subGrid(), c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d'), img = g.createImageData(w, h), px = new Uint32Array(img.data.buffer);
+  const TINT = { done: [255, 205, 117, 0.30], current: [245, 163, 199, 0.34], ready: [65, 166, 246, 0.12], later: [10, 12, 30, 0.30] };
+  const per = [0, ...PREFS.map(p => { const [r, gg, b, a] = TINT[statusOf(p.code)]; return ((Math.round(a * 255) << 24) | (b << 16) | (gg << 8) | r) >>> 0; })];
+  for (let i = 0; i < m.length; i++) if (m[i]) px[i] = per[m[i]];
+  g.putImageData(img, 0, 0);
   return c;
 }
 // Leuchten nur um die aktuelle Präfektur (kleines Element → wenig Speicher, flüssig)
 function glowFor(p) {
   const { box } = mainBoxes()[p.ch], m = 6, b = [box[0] - m, box[1] - m, box[2] + m, box[3] + m];
-  const c = document.createElement('canvas');
-  c.width = b[2] - b[0]; c.height = b[3] - b[1];
+  const c = document.createElement('canvas'), { m: sm, w: sw } = subGrid(), me = PREFS.findIndex(q => q.ch === p.ch) + 1;
+  c.width = (b[2] - b[0]) * SUB; c.height = (b[3] - b[1]) * SUB;
   const g = c.getContext('2d'); g.fillStyle = '#ff9ecf';
-  for (let y = box[1]; y < box[3]; y++) for (let x = box[0]; x < box[2]; x++) if (cell(x, y) === p.ch) g.fillRect(x - b[0], y - b[1], 1, 1);
+  for (let Y = box[1] * SUB; Y < box[3] * SUB; Y++) for (let X = box[0] * SUB; X < box[2] * SUB; X++) if (sm[Y * sw + X] === me) g.fillRect(X - b[0] * SUB, Y - b[1] * SUB, 1, 1);
   const a = area(b, 'wm-glow'); a.append(c);
   return a;
 }
@@ -193,7 +214,7 @@ function weather(world) {
   // Wolken ziehen langsam über die Karte
   for (let i = 0; i < 6; i++) {
     world.append(el('div.cloud-track', { style: { top: pct(rnd(10, H - 40), H), animationDuration: rnd(90, 150) + 's', animationDelay: -rnd(0, 150) + 's' } },
-      el('div.cloud', { style: { transform: `scale(${rnd(0.7, 1.3).toFixed(2)})` } }, pixelArt(CLOUD, 6))));
+      el('div.cloud', { style: { transform: `scale(${rnd(0.7, 1.3).toFixed(2)})` } }, pixelArt(CLOUD, 6, '', true))));
   }
   // Fähre in der Seto-Inlandsee & Shinkansen-Strecke Tokio–Osaka
   const ferry = area([86, 226, 106, 230], 'ferry-track');
@@ -232,9 +253,9 @@ export function openMap({ statusOf, info, curCode }) {
   scroller.append(world);
 
   // Ebenen
-  baseUrl ||= drawBase().toDataURL();
+  const base = drawBase(); base.className = 'wm-base';
   const tint = statusCanvas(statusOf); tint.className = 'wm-tint';
-  world.append(el('img.wm-base', { src: baseUrl, alt: '' }), tint, glowFor(cur));
+  world.append(base, tint, glowFor(cur));
   // Route als gepunktete Linie
   const pts = PREFS.map(p => `${p.cx},${p.cy}`), ci = cur.n - 1;
   world.append(el('div.wm-route', { html: `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
@@ -244,7 +265,7 @@ export function openMap({ statusOf, info, curCode }) {
   const marks = {};
   for (const p of PREFS.map(q => PREF[q.code])) {
     const L = LANDMARKS[p.code], st = statusOf(p.code), [ox, oy] = LM_OFFSET[p.code] || [0, 0];
-    const art = L.sprite ? pixelArt(L.sprite, 3) : pixelArt(L.rows, 3);
+    const art = L.sprite ? pixelArt(L.sprite, 3) : pixelArt(L.rows, 3, '', true);
     const m = el('button.lm.st-' + st, { style: { left: pct(p.cx + ox, W), top: pct(p.cy + oy, H) }, onclick: e => { e.stopPropagation(); select(p.code); } },
       el('div.lm-in', el('div.lm-art' + (L.a ? '.a-' + L.a : ''), art, L.fx && fxFor(L.fx)),
         el('div.lm-lab', el('span.lm-n', String(p.n)), el('span.jp', p.jp), st === 'done' && el('span.lm-ok', '✓'))));
@@ -268,7 +289,7 @@ export function openMap({ statusOf, info, curCode }) {
     sel = code; marks[code]?.classList.add('sel');
     const p = PREF[code], L = LANDMARKS[code], inf = info(code), st = statusOf(code);
     clear(panel).append(
-      el('div.wp-art', L.sprite ? pixelArt(L.sprite, 3) : pixelArt(L.rows, 3)),
+      el('div.wp-art', L.sprite ? pixelArt(L.sprite, 3) : pixelArt(L.rows, 3, '', true)),
       el('div.wp-txt',
         el('small', `Kapitel ${p.n} von 47 · ${regionOf(p.region).de}`),
         el('b', el('span.jp', p.jp), ' ' + p.de, st === 'done' ? ' ✓' : st === 'current' ? ' ★' : ''),

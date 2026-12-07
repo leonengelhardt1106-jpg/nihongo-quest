@@ -1,5 +1,6 @@
 // Lernpfad: Abschnitte → Kapitel → Lektionen
 import { N5_PREFS, CULTURE2 } from './course2.js';
+import { N4_PREFS, CULTURE3 } from './course3.js';
 // Wort-Format: [kana, romaji, deutsch, kanji?]
 
 const N = {
@@ -568,7 +569,7 @@ const CULTURE = {
     ['Von wo aus regierten die Samurai 1185–1333 Japan?', 'Kamakura', ['Kyoto', 'Osaka', 'Edo'], 'Der Kaiserhof blieb in Kyoto, die Macht lag aber beim Shogun in Kamakura.'],
   ]),
 };
-Object.assign(CULTURE, CULTURE2);
+Object.assign(CULTURE, CULTURE2, CULTURE3);
 const cultureChapter = code => ({ id: 'k' + code + 'c', title: 'Kultur & Geschichte', jp: 'ぶんか', culture: true, lessons: [CULTURE[code]] });
 
 // Präfekturen = Kapitel der Reise (Lektions-IDs bleiben stabil → Fortschritt bleibt erhalten)
@@ -577,7 +578,7 @@ export const SECTIONS = [
   { id: 'p13', pref: 13, title: 'Tokio – Neonlichter & erste Schritte', jp: '東京', subtitle: 'Katakana, Begrüßen, Vorstellen, Zahlen, Restaurant', theme: 'tokyo',
     chapters: [...RAW[1].chapters, ...RAW[2].chapters, cultureChapter(13)] },
   { ...KANAGAWA, chapters: [...KANAGAWA.chapters, cultureChapter(14)] },
-  ...N5_PREFS.map(p => ({ ...p, chapters: [...p.chapters, ...(CULTURE[p.pref] ? [cultureChapter(p.pref)] : [])] })),
+  ...[...N5_PREFS, ...N4_PREFS].map(p => ({ ...p, chapters: [...p.chapters, ...(CULTURE[p.pref] ? [cultureChapter(p.pref)] : [])] })),
 ];
 SECTIONS.forEach((s, i) => { s.num = i + 1; });
 
@@ -615,6 +616,10 @@ for (const s of SECTIONS) {
     }
   }
 }
+// Gleich gelesene Wörter mit anderer Schreibung (はる 春 / 貼る) bekommen eine eigene ID 'w:はる#貼る'.
+// Das erste Vorkommen behält die einfache ID 'w:はる' → bestehender Fortschritt bleibt gültig.
+const PRIMARY = new Map();
+LESSONS.forEach(l => (l.words || []).forEach(w => { if (!PRIMARY.has(w[0])) PRIMARY.set(w[0], w[3] || ''); }));
 // Vokabel-Check fragt Wörter aus den Lektionen seit dem letzten Check ab
 { let from = 0; LESSONS.forEach(l => { if (l.type === 'vocab') { l.from = from; from = l.index + 1; } }); }
 export const lessonById = id => LESSONS.find(l => l.id === id);
@@ -630,15 +635,15 @@ export function chapterKana(ch) {
 }
 export function chapterWords(ch) {
   const m = new Map();
-  ch.lessons.forEach(l => (l.words || []).forEach(w => m.set(w[0], w)));
+  ch.lessons.forEach(l => (l.words || []).forEach(w => m.set(wordId(w), w)));
   return [...m.values()];
 }
 export function wordsUpTo(idx) {
   const m = new Map();
-  for (let i = 0; i <= idx && i < LESSONS.length; i++) (LESSONS[i].words || []).forEach(w => m.set(w[0], w));
+  for (let i = 0; i <= idx && i < LESSONS.length; i++) (LESSONS[i].words || []).forEach(w => m.set(wordId(w), w));
   return [...m.values()];
 }
-export const wordId = w => 'w:' + w[0];
+export const wordId = w => { const p = PRIMARY.get(w[0]); return p === undefined || !w[3] || w[3] === p ? 'w:' + w[0] : 'w:' + w[0] + '#' + w[3]; };
 
 export function sentsUpTo(idx) {
   const out = [];

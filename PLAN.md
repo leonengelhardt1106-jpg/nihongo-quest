@@ -176,3 +176,26 @@ Lernzeit-Schätzung (für den Bericht): bei ~30–45 Min./Tag
 - N4: + ca. 5–7 Monate → ca. 1 Jahr gesamt
 - N3: + ca. 8–12 Monate · N2: + ca. 1–1,5 Jahre · N1: + ca. 1,5–2 Jahre
 - → fließend (N1) realistisch 4–5 Jahre bei täglicher Übung; Gesprächsfähigkeit im Alltag nach ~1–1,5 Jahren.
+
+## ▶ RUNDE 5 (nach Pause) – Stand
+Erledigt (Branch wip-dojo): N4 eingebunden + validiert (c40b173), CULTURE3, Homonym-IDs (wordId mit PRIMARY), Prüfung „seit letzter Prüfung“ (buildExam from), Musik (js/music.js: Chiptune-Composer + Sakura/Kōjō no Tsuki, Modus Aus/Leise/An, Ducking bei Sprachausgabe), Quellen&Lizenzen im Profil, neue Erfolge (n5 n4 kanji50/150 words300/800 culture10 lv20), N3-Grammatikformen in grammar.js (teiru causpass tame youni naiyouni hazu beki zuni yasui nikui hajimeru owaru tehoshii tagaru youtosuru tabakari rutokoro tatokoro bahodo sonkei kenjou + KEIGO-Tabellen).
+Pfadtest N4: p40–p42 ERRORS 0, Rest lief fehlerfrei (Logs scratchpad/path4*.log).
+
+### NUTZERWUNSCH (Unterbrechung): Grafik höher aufgelöst
+„Pixel-Look behalten, aber mehr Bit/Detail (wie Minecraft-Texturpakete 16x→32x→64x). Tokio-Hintergrund: Skytree kaum erkennbar. Bitte alle Sprites updaten; Karte ggf. auch etwas überholen.“
+✅ ERLEDIGT:
+- Hintergründe (js/screens/scene.js) komplett neu: Pixelpuffer 640×180 (vorher 240×90), Himmel als Farbbänder mit Bayer-Dithering, Ebenen als <img> in .sc-frame (Seitenverhältnis 32:9, Höhe max(46%, 28.125vw), unten mittig; Handys sehen x≈210–430 → Hauptmotive dort). Themen werden erst bei Bedarf gezeichnet + gecacht (BUILT). Leucht-Ebenen nur opacity (sc-bl1/sc-bl2/sc-shim/sc-neo/sc-lava), Meer/Züge/Flugzeug/Wolken nur transform.
+  sakura: Diamant-Fuji, Kirschbäume, Torii, Flugzeug · tokyo: Skytree (634 m, Decks) + Tokyo Tower (Gitter, Bögen), Fluss-Spiegelungen · neon (NEU, Akihabara): Katakana-Leuchtschilder (8×8-Pixelfont KANA in scene.js), Hochbahn mit Zug · wave: große Welle, Fuji, Enoshima-Leuchtturm · fuji: Fuji, Chūreitō-Pagode, Teefelder, Shinkansen · temple: Pagode, Tempelhalle, Ahorn, Laternen · beach: Palmen, Sonnenspiegelung, Shīsā · night: verschneite Alpen, Gasshō-Häuser, Schneefall · boss: Vulkan mit Lava, Burg.
+- UI-Sprites: tools/sprites.mjs erzeugt js/data/sprites.js (HD, doppeltes Raster, res 2). ui.js: SPRITES = {res, rows}, sprite()/pixelArt() teilen px durch res; neue Palettenfarben R O Y W S N T L E F Q M H. Neu generieren: `node tools/sprites.mjs`.
+- Karte: SUB 3→4, Küsten bilinear geglättet (subGrid), Meerestiefe interpoliert + gedithert, Tönung/Leuchten im Unterpixel-Raster, Basis als Canvas (kein PNG-Kodieren); Wahrzeichen per Scale2x (pixelArt(rows, px, cls, true)).
+
+### N3 (js/data/course4.js – TEILWEISE, noch NICHT importiert)
+Fertig: MIYAZAKI p45, SAGA p41, YAMAGUCHI p35, SHIMANE p32, TOTTORI p31, EHIME p38.
+Fehlt (Route-Reihenfolge):
+- KAGAWA p37 (sakura): 〜やすい/にくい, 〜はじめる/おわる/つづける, 〜たびに · Uni: 講義 単位 履修 必修 期末試験 過去問 休講 学食 掲示板 サークル · Udon, Konpira 785 Stufen, Naoshima · Kanji 細続最降 単位必復期 美段息階
+- TOKUSHIMA p36 (neon): 〜ずに(せずに), 〜まま, 〜だけでなく · Awa Odori, blaue LED (Nichia/Nakamura, Nobel 2014), E-Technik 電圧 電流 回路 半導体 発明 開発 特許 節電, Naruto-Strudel ~20 m, Indigo/職人 · Kanji 晩断眠得 流路消費失敗 直職観客布
+- KOCHI p39 (wave): 〜ようとする, 〜ことにする/なる/している · Ryōma, Wohnen 寮 家賃 契約 保証人 引っ越す ゴミ分別 共用 当番 迷惑, Shimanto 沈下橋, Katsuo-Tataki, Yosakoi (〜とか) · Kanji 勇決変未定 引共迷当番 泳鳴戻押 · KEIN conj auf 変える (GALL かえる=帰る)
+- WAKAYAMA p30 (temple): 〜ば〜ほど, 〜さえ〜ば, くらい/ほど (kein Wort くらい – Homonym 暗い) · Kōyasan (816 Kūkai, 宿坊 精進料理 座禅), Nebenjob 時給 面接 履歴書 募集 応募 店長 シフト レジ 接客 交代, Kumano Kodō (UNESCO 2004, Nachi 133 m, Partnerweg Jakobsweg), Ume Nr.1 · Kanji 寺深泊辞訳 給面接次交 坂落全量登
+- MIE p24 (temple): 〜おかげで/せいで, 〜くせに · Ise Jingū alle 20 J. neu (Handwerk weitergeben), Mikimoto-Perlen 1893 Toba, Ama, Iga-Ninja, Suzuka (Achterkurs), Maschinen: 整備 修理 故障 交換 歯車 軸 回転 摩擦 油 · Kanji 助合遅寝 養貝命情報 整故速油回
+- SHIGA p25 (sakura): 〜べき, 〜わけにはいかない, 〜ことはない, 〜にしては · Biwa-See (1/6 Fläche, Wasser für ~14 Mio.), Biwako-Kanal 1890 + erstes kommerzielles Wasserkraftwerk Keage 1891, Ōmi-Händler 三方よし, Wirtschaft 経済 経営 利益 売上 市場 需要 価格 コスト 値上げ 値下げ, Hikone · Kanji 湖積供約束 商済営利価値 卒達責任頼 · c4 = Prüfung { id:'p25n3', type:'exam', title:'JLPT-N3-Probeprüfung', level:'N3', notes:[G.n3] } (N3: 文字・語彙 30 min, 文法・読解 70, 聴解 40; bestanden ab 95/180, je Teil ≥ 19).
+Danach: alle N3-Kanji als Gruppen „N3 · <Präfektur>“ in js/data/dojo.js (Format k|de|on|kun), CULTURE4 (12 Präfekturen), export N3_PREFS, course.js [...N5,...N4,...N3], sw.js FILES+VERSION, Validator (scratchpad/validate.mjs p45) → fehlende GALL-Verben ergänzen (vermutl. かくれる おどる もうしこむ ほる ながす たてる さばく かたづける ひろがる くみたてる まもる しんじる あつまる はかる まとめる みとめる のこる まわる こわがる へる ふえる すすむ てつだう こぐ へらす しぼる やわらかい よる), strokes neu, pathtest p45→p25.

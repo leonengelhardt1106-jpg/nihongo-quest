@@ -7,6 +7,7 @@ import { renderPath } from './screens/path.js';
 import { renderDojo } from './screens/dojo.js';
 import { renderProfile } from './screens/profile.js';
 import { renderWords } from './screens/words.js';
+import { startMusic } from './music.js';
 
 const TABS = [
   ['path', 'Lernpfad', () => spr('torii', 2), renderPath],
@@ -63,7 +64,7 @@ onAudioPause(renderHead);
 setInterval(() => { if (audioPaused() || document.querySelector('.hud-chip.mute')) renderHead(); }, 30000);
 onStatus(s => { if (s.state === 'ok' && s.changed && !document.body.classList.contains('in-session')) app.refresh(true); });
 
-document.addEventListener('pointerdown', unlockAudio, { once: true, capture: true });
+document.addEventListener('pointerdown', () => { unlockAudio(); startMusic(); }, { once: true, capture: true });
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('visibilitychange', () => { if (getConfig()?.token) autoSync(); if (document.visibilityState === 'visible' && !document.body.classList.contains('in-session')) renderHead(); });
 
