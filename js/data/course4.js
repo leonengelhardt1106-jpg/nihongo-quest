@@ -762,3 +762,140 @@ export const EHIME = {
     ]),
   ],
 };
+
+// ================= 25 · Kagawa =================
+Object.assign(G, {
+  sanuki: { title: 'Sanuki-Udon – die Udon-Präfektur', text: 'Kagawa ist die kleinste Präfektur Japans – und nennt sich selbst stolz „うどん県“ (Udon-Präfektur). Die Sanuki-Udon sind dick, eckig und haben viel こし (Bissfestigkeit).\n\nIn vielen Läden bedient man sich selbst (セルフ): Nudeln bestellen, selbst kurz in heißem Wasser erwärmen, つゆ (Brühe) darüber, Tempura und ねぎ (Lauchzwiebeln) nehmen, am Ende zahlen. Eine Schüssel kostet oft nur 300–500 Yen.\n\nPro Kopf isst man in Kagawa mit Abstand die meisten Udon in ganz Japan.' },
+  yasui: { title: '〜やすい / 〜にくい – leicht / schwer zu …', text: 'ます-Stamm + やすい = leicht zu …\nます-Stamm + にくい = schwer zu …\n\nたべます → たべやすい (leicht zu essen)\nよみます → よみにくい (schwer zu lesen)\nわかります → わかりやすい (leicht verständlich)\n\nDas Ergebnis ist ein い-Adjektiv: たべやすくない, よみにくかった …\n\nAchtung: Bei Personen heißt 〜やすい oft „neigt zu“: かぜ を ひきやすい = erkältet sich leicht.' },
+  tsuzukeru: { title: '〜つづける – weiter …, ununterbrochen', text: 'ます-Stamm + つづける = etwas weiter / ununterbrochen tun\n\nあめ が ふりつづけて います。= Es regnet ununterbrochen.\n3じかん あるきつづけました。= Ich bin drei Stunden durchgelaufen.\n\nAuch für lange Zeiträume:\nにほんご を べんきょう しつづけたい。= Ich möchte weiter Japanisch lernen.\n\nPassend dazu: さいご まで = bis zum Ende · ずっと = die ganze Zeit' },
+  rishu: { title: 'Studieren in Japan: Kurse & Punkte', text: 'じゅぎょう / こうぎ (授業 / 講義) = Unterricht / Vorlesung\nたんい (単位) = Leistungspunkt (ähnlich wie ECTS)\nりしゅう する (履修) = einen Kurs belegen · りしゅうとうろく = Kursanmeldung\nひっしゅう (必修) = Pflichtfach · せんたく (選択) = Wahlfach\nきまつしけん (期末試験) = Semesterabschlussprüfung\nかこもん (過去問) = Altklausuren – heiß begehrt!\nきゅうこう (休講) = Vorlesung fällt aus\n\nIn Japan beginnt das Studienjahr im April. Das Semester heißt がっき (学期), die Unterrichtseinheit こま (meist 90 Minuten).' },
+  hajimeru: { title: '〜はじめる / 〜おわる – anfangen / fertig werden', text: 'ます-Stamm + はじめる = anfangen zu …\nます-Stamm + おわる = mit … fertig werden\n\nレポート を かきはじめました。= Ich habe angefangen, die Hausarbeit zu schreiben.\nこの ほん、やっと よみおわった！= Endlich habe ich das Buch durchgelesen!\n\nZusammen mit 〜つづける kann man den ganzen Ablauf beschreiben:\nかきはじめる → かきつづける → かきおわる' },
+  tabini: { title: '〜たびに – jedes Mal, wenn …', text: 'Wörterbuchform / Nomen + の + たびに = jedes Mal, wenn …\n\nこの きょく を きく たびに、にほん を おもいだす。\n= Jedes Mal, wenn ich dieses Lied höre, denke ich an Japan.\nりょこう の たびに おみやげ を かいます。\n= Bei jeder Reise kaufe ich Souvenirs.\n\nKlingt etwas gehobener als 〜とき は いつも.' },
+  konpira: { title: 'Konpira-san – 785 Stufen', text: 'Der Schrein Kotohira-gū (こんぴらさん) ist der Schutzschrein der Seeleute. Bis zum Haupthaus steigt man 785 Steinstufen hinauf, bis zum inneren Schrein sind es sogar 1368.\n\nFrüher konnten Menschen, die selbst nicht reisen konnten, einen Hund mit einem Geldbeutel am Hals losschicken – den こんぴらいぬ. Pilger unterwegs halfen ihm weiter.\n\nUnterwegs: いき が きれる = außer Atem sein.' },
+  naoshima: { title: 'Naoshima – die Kunstinsel', text: 'Auf der kleinen Insel Naoshima im Seto-Binnenmeer stehen Museen des Architekten 安藤忠雄 (Andō Tadao), oft halb in den Boden gebaut, damit sie die Landschaft nicht stören.\n\nBerühmt ist der gelbe Kürbis mit schwarzen Punkten von 草間彌生 (Kusama Yayoi) am Steg.\n\nAlle drei Jahre findet das Setouchi-Kunstfestival auf vielen Inseln statt.' },
+  rashii: { title: '〜らしい & 〜っぽい', text: 'Nomen + らしい = typisch für …, wie es sich gehört\nこども らしい え = ein typisch kindliches Bild\nきょう は はる らしい てんき です。= Heute ist richtiges Frühlingswetter.\n\nNomen / ます-Stamm + っぽい = wirkt wie …, -ig (umgangssprachlich)\nこどもっぽい = kindisch · わすれっぽい = vergesslich · あきっぽい = verliert schnell die Lust\n\nらしい = positiv „so wie es sein soll“ · っぽい = „sieht so aus, ist es aber nicht ganz“' },
+});
+export const KAGAWA = {
+  id: 'p37', pref: 37, title: 'Kagawa – Udon, Uni & Kunst', jp: '香川', subtitle: '〜やすい/にくい, 〜はじめる/おわる/つづける, 〜たびに, 〜らしい · Studienalltag', theme: 'sakura',
+  chapters: [
+    C('p37c1', 'Die Udon-Präfektur', 'うどんけん', [
+      L('p37c1l1', 'Udon selbst gemacht', `うどん|udon|Udon (dicke Weizennudeln)
+こし|koshi|Bissfestigkeit (Nudeln)
+ゆでる|yuderu|(in Wasser) kochen|茹でる
+つゆ|tsuyu|Nudelbrühe
+セルフ|serufu|Selbstbedienung`, [
+        ['かがわ|香川 は うどん で ゆうめい|有名 です', 'Kagawa ist berühmt für Udon.'],
+        ['この うどん は こし が あって おいしい です', 'Diese Udon sind schön bissfest und lecker.'],
+        ['セルフ の みせ|店 では じぶん|自分 で めん|麺 を あたためます|温めます', 'In Selbstbedienungsläden wärmt man die Nudeln selbst auf.'],
+        ['めん|麺 を ゆでて|茹でて から つゆ を かけます', 'Man kocht die Nudeln und gießt dann die Brühe darüber.'],
+      ], G.sanuki, { conj: 'ゆでる:te ta' }),
+      L('p37c1l2', 'Leicht / schwer zu …', `ほそい|hosoi|dünn, schmal|細い
+すべる|suberu|rutschen, ausrutschen|滑る
+わかりやすい|wakariyasui|leicht verständlich|分かりやすい
+じ|ji|Schriftzeichen; Handschrift|字
+せつめい|setsumei|Erklärung|説明`, [
+        ['ほそい|細い めん|麺 は たべやすい|食べやすい です', 'Dünne Nudeln sind leicht zu essen.'],
+        ['ふとい|太い うどん は はし|箸 で つかみにくい です', 'Dicke Udon kann man schwer mit Stäbchen greifen.'],
+        ['せんせい|先生 の せつめい|説明 は わかりやすい|分かりやすい です', 'Die Erklärungen des Lehrers sind leicht verständlich.'],
+        ['かれ|彼 の じ|字 は よみにくい|読みにくい です', 'Seine Handschrift ist schwer zu lesen.'],
+        ['この みち|道 は すべりやすい|滑りやすい から き|気 を つけて', 'Dieser Weg ist rutschig, pass auf!'],
+      ], G.yasui, { conj: 'たべる よむ つかう:yasui nikui' }),
+      L('p37c1l3', 'Es regnet und regnet', `ためいけ|tameike|Wasserspeicherteich|溜め池
+みずぶそく|mizubusoku|Wassermangel|水不足
+つづく|tsuzuku|andauern, weitergehen|続く
+さいご|saigo|Ende, zuletzt|最後
+めんせき|menseki|Fläche|面積`, [
+        ['かがわ|香川 は めんせき|面積 が いちばん|一番 ちいさい|小さい けん|県 です', 'Kagawa ist die Präfektur mit der kleinsten Fläche.'],
+        ['あめ|雨 が すくない|少ない ので ためいけ|溜め池 が たくさん あります', 'Weil es wenig regnet, gibt es viele Wasserspeicherteiche.'],
+        ['なつ|夏 に みずぶそく|水不足 が つづきました|続きました', 'Im Sommer hielt der Wassermangel an.'],
+        ['さいご|最後 まで あきらめないで はしりつづけました|走り続けました', 'Ich bin bis zum Schluss weitergelaufen, ohne aufzugeben.'],
+      ], G.tsuzukeru, { conj: 'つづく:te ta' }),
+      KL('p37c1k', 'Kanji: dünn & weiter', '細続最降', `ほそい|hosoi|dünn|細い
+こまかい|komakai|fein, detailliert|細かい
+つづく|tsuzuku|andauern|続く
+さいご|saigo|zuletzt|最後
+ふる|furu|(Regen) fallen|降る
+おりる|oriru|aussteigen|降りる`),
+      T('p37c1t'),
+    ]),
+    C('p37c2', 'Uni-Alltag', 'だいがく', [
+      L('p37c2l1', 'Kurse belegen', `こうぎ|kōgi|Vorlesung|講義
+たんい|tan'i|Leistungspunkt|単位
+りしゅう|rishū|(Kurs) belegen|履修
+ひっしゅう|hisshū|Pflichtfach|必修
+せんたく|sentaku|Wahl; Wahlfach|選択`, [
+        ['この こうぎ|講義 は ひっしゅう|必修 です', 'Diese Vorlesung ist ein Pflichtfach.'],
+        ['そつぎょう|卒業 する には 124 たんい|単位 が ひつよう|必要 です', 'Für den Abschluss braucht man 124 Leistungspunkte.'],
+        ['こんがっき|今学期 は 6 つ の じゅぎょう|授業 を りしゅう|履修 します', 'Dieses Semester belege ich sechs Kurse.'],
+        ['せんたく|選択 の じゅぎょう|授業 は じぶん|自分 で えらべます|選べます', 'Wahlfächer kann man selbst auswählen.'],
+      ], G.rishu, { conj: 'えらぶ:pot' }),
+      L('p37c2l2', 'Prüfungszeit', `きまつしけん|kimatsu shiken|Semesterabschlussprüfung|期末試験
+かこもん|kakomon|Altklausur|過去問
+ふくしゅう|fukushū|Wiederholung (Lernstoff)|復習
+よしゅう|yoshū|Vorbereitung (Lernstoff)|予習
+てつや|tetsuya|die Nacht durchmachen|徹夜`, [
+        ['きまつしけん|期末試験 の べんきょう|勉強 を はじめました|始めました', 'Ich habe angefangen, für die Abschlussprüfungen zu lernen.'],
+        ['せんぱい|先輩 に かこもん|過去問 を もらいました', 'Ich habe von einem älteren Studenten Altklausuren bekommen.'],
+        ['やっと レポート を かきおわりました|書き終わりました', 'Endlich habe ich die Hausarbeit fertig geschrieben.'],
+        ['てつや|徹夜 する より まいにち|毎日 ふくしゅう|復習 した ほう が いい です', 'Statt die Nacht durchzumachen, ist es besser, täglich zu wiederholen.'],
+      ], G.hajimeru, { conj: 'よむ かく たべる:hajimeru owaru' }),
+      L('p37c2l3', 'Auf dem Campus', `きゅうこう|kyūkō|Ausfall (Vorlesung)|休講
+がくしょく|gakushoku|Mensa|学食
+けいじばん|keijiban|Schwarzes Brett|掲示板
+サークル|sākuru|Uni-Club, AG
+たびに|tabi ni|jedes Mal, wenn`, [
+        ['きょう の こうぎ|講義 は きゅうこう|休講 だ と けいじばん|掲示板 に かいて|書いて ありました', 'Am Schwarzen Brett stand, dass die Vorlesung heute ausfällt.'],
+        ['がくしょく|学食 の カレー は やすくて|安くて おいしい です', 'Das Curry in der Mensa ist billig und lecker.'],
+        ['テニス の サークル に はいりました|入りました', 'Ich bin in den Tennis-Club eingetreten.'],
+        ['しけん|試験 の たびに きんちょう|緊張 します', 'Vor jeder Prüfung bin ich nervös.'],
+        ['この うた|歌 を きく|聞く たびに ドイツ を おもいだします|思い出します', 'Jedes Mal, wenn ich dieses Lied höre, denke ich an Deutschland.'],
+      ], G.tabini),
+      KL('p37c2k', 'Kanji: Studium', '単位必復期', `たんい|tan'i|Leistungspunkt|単位
+かんたん|kantan|einfach|簡単
+ひっしゅう|hisshū|Pflichtfach|必修
+かならず|kanarazu|unbedingt|必ず
+ふくしゅう|fukushū|Wiederholung|復習
+きまつ|kimatsu|Semesterende|期末`),
+      T('p37c2t'),
+    ]),
+    C('p37c3', 'Stufen & Kunst', 'こんぴら', [
+      L('p37c3l1', '785 Stufen hinauf', `いしだん|ishidan|Steinstufen|石段
+かいだん|kaidan|Treppe|階段
+いき|iki|Atem|息
+きれる|kireru|ausgehen (Atem); reißen|切れる
+ちょうじょう|chōjō|Gipfel, oberstes Ende|頂上`, [
+        ['こんぴらさん の いしだん|石段 は 785 だん|段 あります', 'Die Steintreppe von Konpira-san hat 785 Stufen.'],
+        ['かいだん|階段 を のぼりつづけて|登り続けて いき|息 が きれました|切れました', 'Vom ständigen Treppensteigen war ich außer Atem.'],
+        ['ちょうじょう|頂上 から うみ|海 が みえました|見えました', 'Von oben konnte man das Meer sehen.'],
+        ['むかし|昔 は いぬ|犬 が かいぬし|飼い主 の かわり|代わり に おまいり|お参り しました', 'Früher pilgerten Hunde stellvertretend für ihre Besitzer.'],
+      ], G.konpira, { conj: 'のぼる あるく:tsuzukeru' }),
+      L('p37c3l2', 'Die Kunstinsel', `げいじゅつ|geijutsu|Kunst|芸術
+さくひん|sakuhin|Werk (Kunst)|作品
+てんじ|tenji|Ausstellung, ausstellen|展示
+かぼちゃ|kabocha|Kürbis
+けんちくか|kenchikuka|Architekt/in|建築家`, [
+        ['なおしま|直島 は げいじゅつ|芸術 の しま|島 です', 'Naoshima ist eine Kunstinsel.'],
+        ['ゆうめい|有名 な けんちくか|建築家 が びじゅつかん|美術館 を つくりました|作りました', 'Ein berühmter Architekt hat die Museen gebaut.'],
+        ['みなと|港 に きいろい|黄色い かぼちゃ の さくひん|作品 が あります', 'Am Hafen steht ein gelbes Kürbis-Kunstwerk.'],
+        ['この びじゅつかん|美術館 は ちか|地下 に てんじ|展示 されて います', 'In diesem Museum wird unterirdisch ausgestellt.'],
+      ], G.naoshima, { conj: 'つくる:pass' }),
+      L('p37c3l3', 'Typisch & -ig: 〜らしい / 〜っぽい', `うつくしい|utsukushii|schön|美しい
+わすれっぽい|wasureppoi|vergesslich|忘れっぽい
+こどもっぽい|kodomoppoi|kindisch|子供っぽい
+しぜん|shizen|Natur|自然
+けしき|keshiki|Landschaft|景色`, [
+        ['きょう は はる|春 らしい いい てんき|天気 です', 'Heute ist richtiges Frühlingswetter.'],
+        ['せとないかい|瀬戸内海 の けしき|景色 は うつくしい|美しい です', 'Die Landschaft am Seto-Binnenmeer ist wunderschön.'],
+        ['わたし は わすれっぽい|忘れっぽい ので メモ を します', 'Ich bin vergesslich, deshalb mache ich mir Notizen.'],
+        ['そんな こどもっぽい|子供っぽい こと を いわないで|言わないで', 'Sag doch nicht so kindische Sachen.'],
+      ], G.rashii),
+      KL('p37c3k', 'Kanji: Schönheit & Stufen', '美段息階', `うつくしい|utsukushii|schön|美しい
+びじゅつかん|bijutsukan|Kunstmuseum|美術館
+いしだん|ishidan|Steinstufen|石段
+いき|iki|Atem|息
+かいだん|kaidan|Treppe|階段
+にかい|nikai|erster Stock|二階`),
+      T('p37c3t'),
+    ]),
+  ],
+};
