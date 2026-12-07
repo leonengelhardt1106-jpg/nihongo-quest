@@ -2,6 +2,7 @@
 import { KANA, tables, rowsFor } from '../data/kana.js';
 import { KANJI, KANJI_GROUPS, kunShow } from '../data/dojo.js';
 import * as S from '../store.js';
+import { playTheme } from '../music.js';
 import { sfx, speak, audioPaused, resumeAudio, pauseMinutesLeft } from '../audio.js';
 import { el, modal, toast, confirmBox } from '../ui.js';
 import { runSession, resultScreen, levelUpFx, exKana, exTypeKana, shuffle, rand, soundOk, speakBtn, W, WORDS } from '../engine.js';
@@ -28,6 +29,7 @@ const MODES = [
 ];
 
 export function renderDojo(root, app) {
+  playTheme('dojo');
   const refresh = () => { keep(); app.refresh(true); };
   root.append(el('h1.screen-title', '道場 Dojo'),
     el('p.small.center.dojo-sub', 'Wähle eine oder mehrere Schriften – alles lässt sich mischen.'),

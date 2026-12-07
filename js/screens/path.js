@@ -9,6 +9,7 @@ import { startLesson, startReview, startPlacement, currentIndex, dueItems } from
 import { flight } from '../fx.js';
 import { PREF, regionOf, prefShape, openMap } from './map.js';
 import { sceneBg } from './scene.js';
+import { playTheme } from '../music.js';
 
 const OFFSETS = [0, 70, 110, 70, 0, -70, -110, -70];
 const TYPE_INFO = {
@@ -53,6 +54,7 @@ export function renderPath(root, app) {
   bg.el.style.top = (document.getElementById('top')?.offsetHeight || 0) + 'px';
   bg.el.style.bottom = (document.getElementById('tabs')?.offsetHeight || 0) + 'px';
   bg.set(curSec.theme);
+  playTheme(curSec.theme);
   watchScene(bg);
 
   // Leiste oben (bleibt beim Scrollen sichtbar)

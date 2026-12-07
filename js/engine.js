@@ -6,6 +6,7 @@ import * as S from './store.js';
 import { sfx, speak, say, audioPaused, pauseAudio } from './audio.js';
 import { el, clear, spr, sprite, shake, flash, confirmBox, confetti, toast } from './ui.js';
 import { sparksAt, celebrate, calmFx, lightRays } from './fx.js';
+import { musicMode } from './music.js';
 
 // ---------- Hilfsfunktionen ----------
 export const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -733,12 +734,13 @@ export function runSession(opts) {
   root.append(top, body, foot);
   document.body.append(root);
   document.body.classList.add('in-session');
+  musicMode('lesson');
 
   const res = { graded: 0, firstTry: 0, mistakes: 0, wrongItems: [], answered: 0, correct: 0 };
   let i = 0, ended = false, pending = null, endAt = 0, tick = null, combo = 0, best = 0;
   const ctl = {
     root,
-    close() { root.remove(); document.body.classList.remove('in-session'); },
+    close() { root.remove(); document.body.classList.remove('in-session'); musicMode('map'); },
   };
 
   if (fast) {

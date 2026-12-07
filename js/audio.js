@@ -13,6 +13,12 @@ function ac() {
   return ctx;
 }
 
+export const audioCtx = ac;
+// Musik leiser stellen, solange gesprochen wird (music.js meldet sich hier an)
+let duck = () => {};
+export const setDuck = fn => { duck = fn; };
+let duckT = 0;
+
 // iOS gibt Audio erst nach einer Berührung frei
 export function unlockAudio() {
   const c = ac(); if (!c) return;
@@ -116,6 +122,9 @@ export function speak(text, rate) {
     u.lang = 'ja-JP';
     if (voice) u.voice = voice;
     u.rate = rate || state.settings.rate || 0.85;
+    duck(true); clearTimeout(duckT);
+    const up = () => { clearTimeout(duckT); duckT = setTimeout(() => duck(false), 250); };
+    u.onend = up; u.onerror = up; duckT = setTimeout(() => duck(false), 1500 + text.length * 260);
     synth.speak(u);
   } catch (e) { /* ignorieren */ }
 }

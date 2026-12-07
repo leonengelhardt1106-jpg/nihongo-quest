@@ -50,7 +50,7 @@ export function renderProfile(root, app) {
     setRow('Tagesziel', seg('goal', [[10, '10'], [20, '20'], [30, '30'], [50, '50 XP']])),
     setRow('Soundeffekte', seg('sound', [[true, 'An'], [false, 'Aus']])),
     setRow('Pixel-Umrandung', seg('outline', [[true, 'An'], [false, 'Aus']]), 'Dünne schwarze Kontur um alle Figuren.'),
-    setRow('Musik', seg('music', [[true, 'An'], [false, 'Aus']]), 'Chiptune-Musik kommt in Phase 5.'),
+    setRow('Musik', seg('music', [[false, 'Aus'], ['low', 'Leise'], [true, 'An']]), 'Eigene Chiptune-Stücke in japanischen Tonleitern + gemeinfreie Lieder (Sakura Sakura, Kōjō no Tsuki). Jede Gegend klingt anders; in Lektionen leiser, beim Vorlesen wird sie gedämpft.'),
     setRow('Sprechtempo', el('div.row', seg('rate', [[0.6, 'Langsam'], [0.85, 'Normal'], [1, 'Schnell']]),
       el('button.btn.ghost.small', { onclick: () => speak('こんにちは。にほんごを べんきょう しましょう。') }, 'Test')),
     hasJapaneseVoice() ? null : '⚠️ Keine japanische Stimme gefunden. iPad: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Japanisch → z. B. „Kyoko“ laden.')));
@@ -63,7 +63,10 @@ export function renderProfile(root, app) {
     el('p.small', 'Sicherheitskopie deines Spielstands als Datei – zusätzlich zum Sync.'),
     el('div.row', el('button.btn.blue.small', { onclick: exportFile }, 'Exportieren'), el('button.btn.ghost.small', { onclick: () => file.click() }, 'Importieren'), file),
     el('div.row', el('button.btn.red.small', { onclick: () => resetAll(app) }, 'Alles zurücksetzen'))));
-  root.append(el('p.small.center.ver', 'Nihongo Quest · Phase 1 · がんばって！'));
+  root.append(el('h3.tbl-title', 'Quellen & Lizenzen'), el('div.card.settings.credits',
+    el('p.small', 'Strichfolgen der Kana & Kanji: KanjiVG von Ulrich Apel (kanjivg.tagaini.net), Lizenz CC BY-SA 3.0 – für die App in Punktlisten umgewandelt.'),
+    el('p.small', 'Karte: Natural Earth (gemeinfrei) · Schrift: DotGothic16 (SIL Open Font License) · Musik & Sounds: live erzeugt.')));
+  root.append(el('p.small.center.ver', 'Nihongo Quest · がんばって！'));
 }
 
 const stat = (icon, val, label) => el('div.stat', spr(icon, 3), el('b', String(val)), el('small', label));
