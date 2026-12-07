@@ -183,7 +183,11 @@ Pfadtest N4: p40–p42 ERRORS 0, Rest lief fehlerfrei (Logs scratchpad/path4*.lo
 
 ### NUTZERWUNSCH (Unterbrechung): Grafik höher aufgelöst
 „Pixel-Look behalten, aber mehr Bit/Detail (wie Minecraft-Texturpakete 16x→32x→64x). Tokio-Hintergrund: Skytree kaum erkennbar. Bitte alle Sprites updaten; Karte ggf. auch etwas überholen.“
-→ SPRITES in js/ui.js, Hintergründe js/screens/scene.js, Karte js/screens/map.js + js/data/landmarks.js. Animationsregel beachten.
+✅ ERLEDIGT:
+- Hintergründe (js/screens/scene.js) komplett neu: Pixelpuffer 640×180 (vorher 240×90), Himmel als Farbbänder mit Bayer-Dithering, Ebenen als <img> in .sc-frame (Seitenverhältnis 32:9, Höhe max(46%, 28.125vw), unten mittig; Handys sehen x≈210–430 → Hauptmotive dort). Themen werden erst bei Bedarf gezeichnet + gecacht (BUILT). Leucht-Ebenen nur opacity (sc-bl1/sc-bl2/sc-shim/sc-neo/sc-lava), Meer/Züge/Flugzeug/Wolken nur transform.
+  sakura: Diamant-Fuji, Kirschbäume, Torii, Flugzeug · tokyo: Skytree (634 m, Decks) + Tokyo Tower (Gitter, Bögen), Fluss-Spiegelungen · neon (NEU, Akihabara): Katakana-Leuchtschilder (8×8-Pixelfont KANA in scene.js), Hochbahn mit Zug · wave: große Welle, Fuji, Enoshima-Leuchtturm · fuji: Fuji, Chūreitō-Pagode, Teefelder, Shinkansen · temple: Pagode, Tempelhalle, Ahorn, Laternen · beach: Palmen, Sonnenspiegelung, Shīsā · night: verschneite Alpen, Gasshō-Häuser, Schneefall · boss: Vulkan mit Lava, Burg.
+- UI-Sprites: tools/sprites.mjs erzeugt js/data/sprites.js (HD, doppeltes Raster, res 2). ui.js: SPRITES = {res, rows}, sprite()/pixelArt() teilen px durch res; neue Palettenfarben R O Y W S N T L E F Q M H. Neu generieren: `node tools/sprites.mjs`.
+- Karte: SUB 3→4, Küsten bilinear geglättet (subGrid), Meerestiefe interpoliert + gedithert, Tönung/Leuchten im Unterpixel-Raster, Basis als Canvas (kein PNG-Kodieren); Wahrzeichen per Scale2x (pixelArt(rows, px, cls, true)).
 
 ### N3 (js/data/course4.js – TEILWEISE, noch NICHT importiert)
 Fertig: MIYAZAKI p45, SAGA p41, YAMAGUCHI p35, SHIMANE p32, TOTTORI p31, EHIME p38.

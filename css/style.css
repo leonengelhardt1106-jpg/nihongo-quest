@@ -583,34 +583,42 @@ details ol { padding-left: 22px; } details li { margin: 4px 0; }
 .scene { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
 .scene.on { opacity: 1; }
 .scene:not(.on) * { animation-play-state: paused !important; }
-.sc-svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; display: block; }
-.sc-land, .sc-sea { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; }
-.sc-sakura { background: linear-gradient(180deg, #24173f 0%, #4a2552 30%, #8a3a62 58%, #d9708a 78%, #f0a07a 100%); }
-.sc-tokyo { background: linear-gradient(180deg, #070a22 0%, #121845 45%, #2a2160 75%, #4a2a6e 100%); }
-.sc-wave { background: linear-gradient(180deg, #121c46 0%, #24387a 45%, #3f6fb5 75%, #7fb3e0 100%); }
-.sc-night { background: linear-gradient(180deg, #070918 0%, #10163a 50%, #1c2350 100%); }
-.sc-fuji { background: linear-gradient(180deg, #1d2a5e 0%, #3f5aa6 38%, #9fb0e0 66%, #f5c39a 88%, #ffd9a8 100%); }
-.sc-temple { background: linear-gradient(180deg, #1c1030 0%, #4a1f45 35%, #9a3a3a 65%, #f07a3a 88%, #ffb35a 100%); }
-.sc-beach { background: linear-gradient(180deg, #14205a 0%, #2a5fa6 40%, #f08a6a 75%, #ffd38a 100%); }
-.sc-sun-hi { bottom: 48%; opacity: .8; }
-.sc-clouds i { position: absolute; left: -30%; width: 90px; height: 14px; background: rgba(255,255,255,.55); box-shadow: 30px -8px 0 2px rgba(255,255,255,.45), 60px 0 0 rgba(255,255,255,.4);
-  animation: cloudMove linear infinite; will-change: transform; }
+.scene { background-repeat: repeat-x; background-size: auto 100%; image-rendering: pixelated; }
+/* Landschafts-Rahmen: Seitenverhältnis des Rasters (640×180), unten mittig, deckt immer die volle Breite */
+.sc-frame { position: absolute; left: 50%; bottom: 0; height: max(46%, 28.125vw); aspect-ratio: 32 / 9; transform: translateX(-50%); }
+.sc-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; -webkit-user-drag: none; user-select: none; }
+.sc-img.sc-sea { width: 200%; animation: seaMove 40s linear infinite; will-change: transform; }
+@keyframes seaMove { to { transform: translateX(-50%); } }
+.sc-bl1 { animation: winBlink 5s ease-in-out infinite; will-change: opacity; }
+@keyframes winBlink { 0%, 100% { opacity: 1; } 50% { opacity: .1; } }
+.sc-bl2 { animation: pxBlink 1.6s ease-in-out infinite; will-change: opacity; }
+.sc-shim { animation: shim 2.4s ease-in-out infinite; will-change: opacity; }
+@keyframes shim { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+.sc-neo { animation: neoFlick 4.3s ease-in-out infinite; will-change: opacity; }
+.sc-neo2 { animation: neoFlick 3.1s ease-in-out -1.4s infinite; will-change: opacity; }
+@keyframes neoFlick { 0%, 40%, 50%, 58%, 100% { opacity: 1; } 44% { opacity: .35; } 54% { opacity: .55; } 75% { opacity: .85; } }
+.sc-lava { animation: lava 3.2s ease-in-out infinite; will-change: opacity; }
+@keyframes lava { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.sc-glow { position: absolute; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,226,160,.5) 0, rgba(255,170,120,.2) 40%, rgba(255,150,120,0) 70%); }
+.sc-glow-red { background: radial-gradient(circle, rgba(255,120,60,.45) 0, rgba(255,60,40,.15) 40%, rgba(255,60,40,0) 70%); }
+.sc-mover { position: absolute; left: 0; width: 100%; animation: scDrive linear infinite; will-change: transform; }
+.sc-mover img { position: absolute; left: 0; top: 0; height: 100%; display: block; image-rendering: pixelated; }
+@keyframes scDrive { 0% { transform: translateX(-32%); } 70%, 100% { transform: translateX(102%); } }
+.sc-fly { position: absolute; top: 13%; left: 0; animation: scFly 64s linear infinite; will-change: transform; }
+.sc-fly img { width: 64px; display: block; image-rendering: pixelated; }
+@keyframes scFly { 0% { transform: translate(-80px, 6vh); } 60%, 100% { transform: translate(110vw, -4vh); } }
+.sc-clouds img { position: absolute; left: -30%; width: 150px; image-rendering: pixelated; opacity: .9; animation: cloudMove linear infinite; will-change: transform; }
 @keyframes cloudMove { to { transform: translateX(160vw); } }
-.sc-leaves i { background: #f06a3a; box-shadow: 0 0 6px rgba(240,120,60,.8); }
-.sc-boss { background: linear-gradient(180deg, #12030a 0%, #2c0716 45%, #5a1226 80%, #8a2a2a 100%); }
-.sc-sun { position: absolute; left: 50%; bottom: 30%; width: 120px; height: 120px; margin-left: -60px; border-radius: 50%; background: radial-gradient(circle, #ffd38a 0 42%, rgba(255,180,120,.45) 43%, rgba(255,150,120,0) 70%); }
-.sc-moon { position: absolute; right: 14%; top: 12%; width: 38px; height: 38px; background: #f4f4f4; box-shadow: 0 0 22px 6px rgba(220,235,255,.35);
-  clip-path: polygon(30% 0, 70% 0, 70% 10%, 90% 10%, 90% 30%, 100% 30%, 100% 70%, 90% 70%, 90% 90%, 70% 90%, 70% 100%, 30% 100%, 30% 90%, 10% 90%, 10% 70%, 0 70%, 0 30%, 10% 30%, 10% 10%, 30% 10%); }
+.sc-moon { position: absolute; right: 14%; top: 10%; width: 52px; image-rendering: pixelated; filter: drop-shadow(0 0 14px rgba(220,235,255,.45)); }
 .stars { position: absolute; left: 0; top: 0; width: 2px; height: 2px; }
 .stars.tw { animation: twinkle 3.4s ease-in-out infinite; will-change: opacity; }
 @keyframes twinkle { 50% { opacity: .2; } }
-.sc-winb { animation: winBlink 4s ease-in-out infinite; will-change: opacity; }
-@keyframes winBlink { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
-.sc-beacon { position: absolute; left: 70.8%; bottom: calc(46% * .5); width: 5px; height: 5px; background: #ff5050; box-shadow: 0 0 10px 3px rgba(255,80,80,.8); animation: pxBlink 1.6s ease-in-out infinite; }
-.sc-sea .sc-svg { width: 200%; animation: seaMove 24s linear infinite; will-change: transform; }
-@keyframes seaMove { to { transform: translateX(-50%); } }
-.sc-petals i { position: absolute; top: -12px; width: 6px; height: 5px; background: #f5a3c7; box-shadow: 0 0 6px rgba(245,163,199,.9); animation: scPetal linear infinite; will-change: transform, opacity; }
+.sc-petals i { position: absolute; top: -12px; width: 5px; height: 4px; background: #f5a3c7; box-shadow: 0 0 6px rgba(245,163,199,.9); animation: scPetal linear infinite; will-change: transform, opacity; }
 @keyframes scPetal { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 8% { opacity: .9; } 100% { transform: translate(-90px, 100vh) rotate(540deg); opacity: 0; } }
+.sc-leaves i { background: #f06a3a; box-shadow: 0 0 6px rgba(240,120,60,.8); }
+.sc-snow i { width: 4px; height: 4px; background: #f4f8ff; box-shadow: 0 0 5px rgba(220,235,255,.8); animation-name: scSnow; }
+@keyframes scSnow { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: .9; } 50% { transform: translate(24px, 50vh); } 100% { transform: translate(-10px, 100vh); opacity: 0; } }
 .sc-embers i { position: absolute; bottom: 0; width: 4px; height: 4px; background: #ffb347; box-shadow: 0 0 8px 2px rgba(255,120,60,.8); animation: ember linear infinite; will-change: transform, opacity; }
 @keyframes ember { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(30px, -80vh); opacity: 0; } }
 .path-page .chap-head, .path-page .region-div { text-shadow: 0 2px 0 rgba(0,0,0,.6), 0 0 10px rgba(0,0,0,.6); }
